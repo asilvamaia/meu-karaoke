@@ -31,12 +31,14 @@ from pikaraoke.lib.component_updater import prompt_windows_startup_update
 from pikaraoke.lib.current_app import favourite_paths, get_karaoke_instance, is_admin
 from pikaraoke.lib.ffmpeg import is_ffmpeg_installed
 from pikaraoke.lib.file_resolver import delete_tmp_dir
-from pikaraoke.lib.get_platform import get_platform, has_js_runtime, is_windows
+from pikaraoke.lib.get_platform import get_data_directory, get_platform, has_js_runtime, is_windows
 from pikaraoke.lib.login_throttle import LoginThrottle
+from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
 from pikaraoke.lib.song_manager import SongManager
 from pikaraoke.lib.url_prefix import BasePathMiddleware
-from pikaraoke.lib.windows_runtime import configure_runtime_path
+from pikaraoke.lib.windows_runtime import configure_runtime_path, is_frozen
+from pikaraoke.lib.windows_tray import WindowsTray
 from pikaraoke.lib.youtube_dl import upgrade_youtubedl
 from pikaraoke.routes import API_BLUEPRINTS, INTERNAL_BLUEPRINTS
 from pikaraoke.routes.socket_events import setup_socket_events
@@ -226,9 +228,26 @@ def main() -> None:
     args = parse_pikaraoke_args()
 
     # --- LOGGING SETUP ---
-    # Optional: Force the log file to go to AppData too, so you can debug installation issues
-    # log_path = os.path.join(get_data_directory(), 'pikaraoke.log')
-    # logging.basicConfig(filename=log_path, level=logging.INFO)
+    if is_frozen() and is_windows():
+        log_path = os.path.join(get_data_directory(), "meukaraoke.log")
+        logging.basicConfig(
+            filename=log_path,
+            level=int(args.log_level),
+            format="[%(asctime)s] %(levelname)s: %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+            encoding="utf-8",
+        )
+
+    # Respect a custom song folder saved via Settings when --download-path was not explicitly passed
+    cli_has_dl = any(a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:])
+    if not cli_has_dl:
+        try:
+            saved_prefs = PreferenceManager(args.config_file_path)
+            saved_dl = str(saved_prefs.get("download_path") or "").strip()
+            if saved_dl and os.path.isdir(saved_dl):
+                args.download_path = saved_dl
+        except Exception:
+            pass
 
     if not is_ffmpeg_installed():
         logging.error(
@@ -370,14 +389,43 @@ def main() -> None:
         logging.info("Forced to run headless mode in Android")
 
     # Start the splash screen browser
+    browser_holder: dict[str, Browser | None] = {"browser": None}
+
+    def _relaunch_splash(monitor_idx: int | None = None) -> None:
+        if browser_holder["browser"] is not None:
+            try:
+                browser_holder["browser"].close()
+            except Exception:
+                pass
+            browser_holder["browser"] = None
+        chosen = monitor_idx
+        if chosen is None:
+            try:
+                chosen = int(k.preferences.get_or_default("splash_monitor") or 0)
+            except (TypeError, ValueError):
+                chosen = 0
+        b = Browser(k, args.window_size, args.external_monitor, monitor_index=chosen)
+        b.launch_splash_screen()
+        browser_holder["browser"] = b
+
+    with app.app_context():
+        app.config["RELAUNCH_SPLASH"] = _relaunch_splash
+
     if not args.hide_splash_screen:
-        browser = Browser(k, args.window_size, args.external_monitor)
-        browser.launch_splash_screen()
-        if not browser:
+        _relaunch_splash()
+        if not browser_holder["browser"]:
             logging.error("Failed to launch splash screen browser")
             sys.exit()
-    else:
-        browser = None
+
+    # Start Windows System Tray icon (skipped in headless mode)
+    tray: WindowsTray | None = None
+    if is_windows() and not args.hide_splash_screen:
+        tray = WindowsTray(
+            karaoke=k,
+            on_open_splash=lambda: _relaunch_splash(),
+            on_quit=lambda: (k.stop(), os._exit(0)),
+        )
+        tray.start()
 
     if args.enable_swagger:
         logging.info(f"Swagger API docs enabled at {k.url}/apidocs")
@@ -385,9 +433,12 @@ def main() -> None:
     # Start the karaoke process
     k.run()
 
+    if tray is not None:
+        tray.stop()
+
     # Close running browser when done
-    if browser is not None:
-        browser.close()
+    if browser_holder["browser"] is not None:
+        browser_holder["browser"].close()
 
     # Ctrl-C leaves the run loop without going through stop().
     k.stop()

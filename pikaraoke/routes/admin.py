@@ -1,16 +1,22 @@
 """Admin routes for system control and authentication."""
 
+import datetime
 import getpass
+import io
 import logging
 import math
+import os
 import shutil
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import zipfile
 
 import flask_babel
-from flask import Response, flash, jsonify, redirect, request, session, url_for
+from flask import Response, current_app, flash, jsonify, redirect, request, send_file, session, url_for
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
@@ -23,7 +29,8 @@ from pikaraoke.lib.component_updater import (
     get_all_components_status,
 )
 from pikaraoke.lib.current_app import get_admin_auth, get_karaoke_instance
-from pikaraoke.lib.get_platform import is_windows
+from pikaraoke.lib.get_platform import get_data_directory, is_windows
+from pikaraoke.lib.monitors import list_monitors
 from pikaraoke.lib.youtube_dl import get_youtubedl_version, upgrade_youtubedl
 
 _ = flask_babel.gettext
@@ -304,5 +311,184 @@ def components_update():
             "status": "started",
             "component": target,
             "job": component_update_manager.get_job_state(),
+        }
+    )
+
+
+@admin_bp.route("/api/settings/browse_folder", methods=["POST"])
+def browse_song_folder():
+    """Open a native Windows folder picker dialog and return the selected directory."""
+    if not is_windows():
+        return jsonify({"error": "Folder picker dialog is only available on Windows."}), 400
+    ps_script = (
+        "$shell = New-Object -ComObject Shell.Application; "
+        "$folder = $shell.BrowseForFolder(0, 'Selecione a pasta de músicas do Meu Karaokê', 0x40, 0); "
+        "if ($folder) { [Console]::Out.Write($folder.Self.Path) }"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-STA", "-Command", ps_script],
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=120,
+        )
+        chosen = (res.stdout or "").strip()
+        if not chosen:
+            return jsonify({"cancelled": True, "path": ""})
+        return jsonify({"cancelled": False, "path": chosen})
+    except Exception as exc:
+        logging.warning("Folder picker failed: %s", exc)
+        return jsonify({"error": str(exc)}), 500
+
+
+@admin_bp.route("/api/settings/download_path", methods=["POST"])
+def set_download_path():
+    """Change the song library directory, persist it, and trigger a library rescan."""
+    payload = request.get_json(silent=True) or request.form or {}
+    raw_path = str(payload.get("path", "")).strip()
+    if not raw_path:
+        return jsonify({"error": "Path is required"}), 400
+
+    resolved = os.path.abspath(os.path.expanduser(raw_path))
+    try:
+        os.makedirs(resolved, exist_ok=True)
+    except OSError as exc:
+        return jsonify({"error": f"Could not access or create folder: {exc}"}), 400
+
+    k = get_karaoke_instance()
+    k.preferences.set("download_path", resolved)
+    k.download_path = resolved
+    if hasattr(k, "download_manager") and k.download_manager is not None:
+        k.download_manager._download_path = resolved
+    k.sync_library()
+    return jsonify({"success": True, "path": resolved})
+
+
+@admin_bp.route("/api/monitors", methods=["GET"])
+def get_monitors():
+    """Return connected displays and the currently saved splash monitor index."""
+    k = get_karaoke_instance()
+    raw_sel = k.preferences.get_or_default("splash_monitor")
+    selected = int(raw_sel) if isinstance(raw_sel, (int, str)) and str(raw_sel).isdigit() else 0
+    return jsonify({"monitors": list_monitors(), "selected": selected})
+
+
+@admin_bp.route("/api/monitors/launch", methods=["POST"])
+def launch_on_monitor():
+    """Save the chosen monitor index and relaunch the TV splash screen on it."""
+    payload = request.get_json(silent=True) or request.form or {}
+    try:
+        monitor_idx = max(0, int(payload.get("monitor", 0)))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid monitor index"}), 400
+
+    k = get_karaoke_instance()
+    k.preferences.set("splash_monitor", monitor_idx)
+    relaunch = current_app.config.get("RELAUNCH_SPLASH")
+    if callable(relaunch):
+        threading.Thread(target=relaunch, args=(monitor_idx,), daemon=True).start()
+        return jsonify({"success": True, "monitor": monitor_idx, "launched": True})
+    return jsonify({"success": True, "monitor": monitor_idx, "launched": False})
+
+
+@admin_bp.route("/api/backup/export", methods=["GET"])
+def export_backup():
+    """Export config.ini and a consistent SQLite snapshot of pikaraoke.db as a ZIP."""
+    k = get_karaoke_instance()
+    data_dir = get_data_directory()
+    config_path = getattr(k.preferences, "config_file_path", os.path.join(data_dir, "config.ini"))
+    db_path = getattr(k.db, "db_path", os.path.join(data_dir, "pikaraoke.db"))
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if config_path and os.path.isfile(config_path):
+            zf.write(config_path, arcname="config.ini")
+        if db_path and os.path.isfile(db_path):
+            tmp_db = os.path.join(tempfile.gettempdir(), f"meukaraoke_backup_{os.getpid()}.db")
+            try:
+                src_conn = sqlite3.connect(db_path)
+                dst_conn = sqlite3.connect(tmp_db)
+                try:
+                    src_conn.backup(dst_conn)
+                finally:
+                    dst_conn.close()
+                    src_conn.close()
+                zf.write(tmp_db, arcname="pikaraoke.db")
+            finally:
+                if os.path.exists(tmp_db):
+                    try:
+                        os.remove(tmp_db)
+                    except OSError:
+                        pass
+
+    buf.seek(0)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    return send_file(
+        buf,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=f"meukaraoke-backup-{stamp}.zip",
+    )
+
+
+@admin_bp.route("/api/backup/import", methods=["POST"])
+def import_backup():
+    """Restore config.ini and/or pikaraoke.db from an uploaded backup ZIP."""
+    uploaded = request.files.get("backup_file")
+    if not uploaded:
+        return jsonify({"error": "No backup file uploaded."}), 400
+
+    k = get_karaoke_instance()
+    data_dir = get_data_directory()
+    config_path = getattr(k.preferences, "config_file_path", os.path.join(data_dir, "config.ini"))
+    db_path = getattr(k.db, "db_path", os.path.join(data_dir, "pikaraoke.db"))
+
+    restored: list[str] = []
+    try:
+        raw_bytes = uploaded.read()
+        with zipfile.ZipFile(io.BytesIO(raw_bytes), "r") as zf:
+            names = set(zf.namelist())
+            if "config.ini" not in names and "pikaraoke.db" not in names:
+                return jsonify({"error": "ZIP does not contain config.ini or pikaraoke.db."}), 400
+
+            if "config.ini" in names:
+                tmp_cfg = config_path + ".restore"
+                with open(tmp_cfg, "wb") as fh:
+                    fh.write(zf.read("config.ini"))
+                os.replace(tmp_cfg, config_path)
+                restored.append("config.ini")
+
+            if "pikaraoke.db" in names:
+                tmp_db = db_path + ".restore"
+                with open(tmp_db, "wb") as fh:
+                    fh.write(zf.read("pikaraoke.db"))
+                # Validate SQLite integrity before replacing live DB
+                check_conn = sqlite3.connect(tmp_db)
+                try:
+                    check_conn.execute("PRAGMA quick_check").fetchone()
+                finally:
+                    check_conn.close()
+                # Restore into the live DB via SQLite backup API so open connections stay safe
+                src_conn = sqlite3.connect(tmp_db)
+                dst_conn = sqlite3.connect(db_path)
+                try:
+                    src_conn.backup(dst_conn)
+                finally:
+                    dst_conn.close()
+                    src_conn.close()
+                os.remove(tmp_db)
+                restored.append("pikaraoke.db")
+    except zipfile.BadZipFile:
+        return jsonify({"error": "Invalid ZIP file."}), 400
+    except Exception as exc:
+        logging.error("Backup restore failed: %s", exc)
+        return jsonify({"error": f"Restore failed: {exc}"}), 500
+
+    return jsonify(
+        {
+            "success": True,
+            "restored": restored,
+            "restart_required": True,
         }
     )

@@ -46,6 +46,10 @@ hiddenimports = [
     "psutil",
     "requests",
     "sounddevice",
+    "pystray",
+    "pystray._win32",
+    "PIL",
+    "PIL.Image",
 ]
 
 hiddenimports += collect_submodules("pikaraoke")
@@ -89,7 +93,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    console=True,
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

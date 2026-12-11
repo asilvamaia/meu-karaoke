@@ -482,6 +482,100 @@
 			});
 
 			loadComponentsStatus(false);
+
+			// Monitor selector (TV / secondary display)
+			if ($("#pref-splash-monitor").length) {
+				$.getJSON("{{ url_for('admin.get_monitors') }}", function (data) {
+					var $sel = $("#pref-splash-monitor");
+					$sel.empty();
+					$sel.append($("<option>").val("0").text({{ _('Automatic (Primary)') | tojson }}));
+					(data.monitors || []).forEach(function (m) {
+						$sel.append($("<option>").val(String(m.index)).text(m.label));
+					});
+					$sel.val(String(data.selected || 0));
+				});
+
+				$("#launch-monitor-btn").on("click", function () {
+					var $btn = $(this);
+					var mon = parseInt($("#pref-splash-monitor").val(), 10) || 0;
+					$btn.addClass("is-loading").prop("disabled", true);
+					$.ajax({
+						url: "{{ url_for('admin.launch_on_monitor') }}",
+						type: "POST",
+						contentType: "application/json",
+						data: JSON.stringify({ monitor: mon })
+					}).done(function () {
+						showNotification({{ _('TV screen launched on selected monitor!') | tojson }}, "is-success");
+					}).fail(function () {
+						showNotification({{ _('Could not launch TV screen on monitor.') | tojson }}, "is-danger");
+					}).always(function () {
+						$btn.removeClass("is-loading").prop("disabled", false);
+					});
+				});
+			}
+
+			// Song folder picker + apply
+			$("#browse-songs-folder-btn").on("click", function () {
+				var $btn = $(this);
+				$btn.addClass("is-loading").prop("disabled", true);
+				$.post("{{ url_for('admin.browse_song_folder') }}", function (data) {
+					if (data && data.path) {
+						$("#songs-folder-input").val(data.path);
+					}
+				}).always(function () {
+					$btn.removeClass("is-loading").prop("disabled", false);
+				});
+			});
+
+			$("#save-songs-folder-btn").on("click", function () {
+				var $btn = $(this);
+				var folderPath = $("#songs-folder-input").val().trim();
+				if (!folderPath) return;
+				$btn.addClass("is-loading").prop("disabled", true);
+				$.ajax({
+					url: "{{ url_for('admin.set_download_path') }}",
+					type: "POST",
+					contentType: "application/json",
+					data: JSON.stringify({ path: folderPath })
+				}).done(function (data) {
+					if (data && data.path) $("#songs-folder-input").val(data.path);
+					showNotification({{ _('Songs folder updated! Syncing library...') | tojson }}, "is-success");
+				}).fail(function (xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.error) || {{ _('Could not update songs folder.') | tojson }};
+					showNotification(msg, "is-danger");
+				}).always(function () {
+					$btn.removeClass("is-loading").prop("disabled", false);
+				});
+			});
+
+			// Backup restore upload
+			$("#restore-backup-btn").on("click", function () {
+				$("#restore-backup-input").trigger("click");
+			});
+
+			$("#restore-backup-input").on("change", function () {
+				var file = this.files && this.files[0];
+				if (!file) return;
+				var fd = new FormData();
+				fd.append("backup_file", file);
+				var $btn = $("#restore-backup-btn");
+				$btn.addClass("is-loading").prop("disabled", true);
+				$.ajax({
+					url: "{{ url_for('admin.import_backup') }}",
+					type: "POST",
+					data: fd,
+					processData: false,
+					contentType: false
+				}).done(function () {
+					showNotification({{ _('Backup restored! Restart the app to apply all settings.') | tojson }}, "is-success");
+				}).fail(function (xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.error) || {{ _('Backup restore failed.') | tojson }};
+					showNotification(msg, "is-danger");
+				}).always(function () {
+					$btn.removeClass("is-loading").prop("disabled", false);
+					$("#restore-backup-input").val("");
+				});
+			});
 		{% endif %}
 		});
 	</script>
@@ -573,6 +667,23 @@
 						<span class="is-block is-size-7 has-text-grey-light">{% trans %}1 is normal size, 1.5 suits a large TV.{% endtrans %}</span>
 					</label>
 					<input id="pref-splash-scale" class="user-preference-input input is-flex-shrink-0 ml-4" type="number" min="0.5" max="4" step="0.1" data-pref="splash_scale" data-start-value="{{ splash_scale }}" value="{{ splash_scale }}" />
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between is-flex-wrap-wrap is-gap-2">
+					<label for="pref-splash-monitor">
+						{% trans %}TV / Display monitor{% endtrans %}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Choose which screen opens the fullscreen TV player.{% endtrans %}</span>
+					</label>
+					<div class="is-flex is-align-items-center is-gap-2 ml-auto">
+						<div class="select is-small">
+							<select id="pref-splash-monitor" class="user-preference-input" data-pref="splash_monitor" data-start-value="{{ splash_monitor }}">
+								<option value="0">{% trans %}Loading...{% endtrans %}</option>
+							</select>
+						</div>
+						<button type="button" id="launch-monitor-btn" class="button is-small is-primary">
+							<span class="icon is-small"><i class="ph ph-television"></i></span>
+							<span>{% trans %}Open on TV{% endtrans %}</span>
+						</button>
+					</div>
 				</div>
 			</div>
 
@@ -823,6 +934,28 @@
 					</span>
 					<input id="pref-enable-title-tidy" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="enable_title_tidy" {% if enable_title_tidy == True %}checked{% endif %}>
 				</label>
+				<div class="panel-block is-block px-5 py-3">
+					<label for="songs-folder-input" class="is-block mb-2">
+						{% trans %}Songs folder{% endtrans %}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Directory where karaoke songs are stored and downloaded.{% endtrans %}</span>
+					</label>
+					<div class="field has-addons mb-0">
+						<div class="control is-expanded">
+							<input id="songs-folder-input" class="input is-small" type="text" value="{{ download_path }}" />
+						</div>
+						{% if is_windows %}
+						<div class="control">
+							<button type="button" id="browse-songs-folder-btn" class="button is-small is-info is-outlined">
+								<span class="icon is-small"><i class="ph ph-folder-open"></i></span>
+								<span>{% trans %}Browse...{% endtrans %}</span>
+							</button>
+						</div>
+						{% endif %}
+						<div class="control">
+							<button type="button" id="save-songs-folder-btn" class="button is-small is-primary">{% trans %}Apply{% endtrans %}</button>
+						</div>
+					</div>
+				</div>
 			</div>
 
 			<hr class="my-0">
@@ -870,6 +1003,23 @@
 							<option value="{{ code }}" {% if itunes_search_country == code %}selected{% endif %}>{{ name }}</option>
 							{% endfor %}
 						</select>
+					</div>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between is-flex-wrap-wrap is-gap-2">
+					<span>
+						{% trans %}Backup & Restore{% endtrans %}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Export or restore settings, favourites, singers and play history (.zip).{% endtrans %}</span>
+					</span>
+					<div class="buttons mb-0">
+						<a class="button is-small is-info is-outlined" href="{{ url_for('admin.export_backup') }}">
+							<span class="icon is-small"><i class="ph ph-download-simple"></i></span>
+							<span>{% trans %}Export backup{% endtrans %}</span>
+						</a>
+						<input id="restore-backup-input" type="file" accept=".zip" class="is-hidden" />
+						<button type="button" id="restore-backup-btn" class="button is-small is-warning is-outlined">
+							<span class="icon is-small"><i class="ph ph-upload-simple"></i></span>
+							<span>{% trans %}Restore backup{% endtrans %}</span>
+						</button>
 					</div>
 				</div>
 			</div>

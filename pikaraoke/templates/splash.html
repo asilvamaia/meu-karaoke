@@ -29,6 +29,87 @@
 </script>
 <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
 {% endblock %} {% block body %}
+<div id="tv-reactions-layer" aria-hidden="true"></div>
+<style>
+  #tv-reactions-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9999;
+  }
+  .tv-reaction-bubble {
+    position: absolute;
+    bottom: -4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: tv-reaction-float 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  .tv-reaction-emoji {
+    font-size: 3.4rem;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    line-height: 1;
+  }
+  .tv-reaction-sender {
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    color: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  @keyframes tv-reaction-float {
+    0% {
+      transform: translateY(0) scale(0.6) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+      transform: translateY(-14vh) scale(1.15) rotate(-4deg);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(-52vh) scale(1.0) rotate(5deg);
+    }
+    100% {
+      transform: translateY(-88vh) scale(0.92) rotate(-3deg);
+      opacity: 0;
+    }
+  }
+</style>
+<script>
+  window.addEventListener("load", function () {
+    var sock = window.socket || (typeof socket !== "undefined" ? socket : null);
+    if (!sock) return;
+    var layer = document.getElementById("tv-reactions-layer");
+    sock.on("tv_reaction", function (data) {
+      if (!layer || !data || !data.emoji) return;
+      var bubble = document.createElement("div");
+      bubble.className = "tv-reaction-bubble";
+      bubble.style.left = (10 + Math.random() * 78) + "vw";
+      var emojiEl = document.createElement("span");
+      emojiEl.className = "tv-reaction-emoji";
+      emojiEl.textContent = data.emoji;
+      bubble.appendChild(emojiEl);
+      if (data.sender) {
+        var senderEl = document.createElement("span");
+        senderEl.className = "tv-reaction-sender";
+        senderEl.textContent = data.sender;
+        bubble.appendChild(senderEl);
+      }
+      layer.appendChild(bubble);
+      setTimeout(function () {
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      }, 3300);
+    });
+  });
+</script>
+
 <div id="top-container" class="overlay">
   <div
     id="now-playing"

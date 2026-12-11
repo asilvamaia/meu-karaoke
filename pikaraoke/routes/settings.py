@@ -83,4 +83,6 @@ def settings():
         mic_passthrough_enabled=k.enable_mic_passthrough,
         keep_awake=k.keep_awake,
         keep_awake_unsupported=keep_awake.unsupported_reason(),
+        download_path=k.download_path,
+        splash_monitor=k.preferences.get_or_default("splash_monitor"),
     )

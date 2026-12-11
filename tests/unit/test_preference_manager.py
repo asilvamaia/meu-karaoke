@@ -299,6 +299,8 @@ def test_preference_manager_defaults_exist():
         "suggestion_name_order",
         "update_manifest_url",
         "update_github_repo",
+        "download_path",
+        "splash_monitor",
     }
 
     assert set(PreferenceManager.DEFAULTS.keys()) == expected_keys

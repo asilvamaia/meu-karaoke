@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: mawkee@gmail.com\n"
-"POT-Creation-Date: 2026-12-11 06:56-0300\n"
+"POT-Creation-Date: 2026-12-11 07:14-0300\n"
 "PO-Revision-Date: 2022-06-28 18:57-0300\n"
 "Last-Translator: FULL NAME <mawkee@gmail.com>\n"
 "Language: pt_BR\n"
@@ -109,19 +109,19 @@ msgstr "Retomando: %s"
 msgid "Pause: %s"
 msgstr "Pausa: %s"
 
-#: lib/preference_manager.py:150
+#: lib/preference_manager.py:152
 msgid "Your preferences were changed successfully"
 msgstr "Suas preferências foram alteradas com sucesso"
 
-#: lib/preference_manager.py:153 templates/settings.html:19
+#: lib/preference_manager.py:155 templates/settings.html:19
 msgid "Something went wrong! Your preferences were not changed"
 msgstr "Algo deu errado! Suas preferências não foram alteradas"
 
-#: lib/preference_manager.py:170
+#: lib/preference_manager.py:172
 msgid "Your preferences were cleared successfully"
 msgstr "Suas preferências foram limpas com sucesso"
 
-#: lib/preference_manager.py:173
+#: lib/preference_manager.py:175
 msgid "Something went wrong! Your preferences were not cleared"
 msgstr "Algo deu errado! Suas preferências não foram limpas"
 
@@ -170,47 +170,47 @@ msgid "Failed to prepare stream"
 msgstr "Falha ao preparar stream"
 
 #. Message shown after starting the yt-dlp update.
-#: routes/admin.py:114
+#: routes/admin.py:121
 msgid "Updating yt-dlp! Should take a minute or two... "
 msgstr "Atualizando o yt-dlp! Isso deve levar um ou dois minutos... "
 
 #. Message shown after quitting pikaraoke.
-#: routes/admin.py:135
+#: routes/admin.py:142
 msgid "Exiting pikaraoke now!"
 msgstr "Fechando o Meu Karaokê!"
 
 #. Message shown after shutting down the system.
-#: routes/admin.py:144
+#: routes/admin.py:151
 msgid "Shutting down system now!"
 msgstr "Desligando o sistema!"
 
 #. Message shown when the system refuses to let pikaraoke shut it down.
-#: routes/admin.py:147
+#: routes/admin.py:154
 msgid "Shutdown failed: pikaraoke does not have permission to power off this system."
 msgstr ""
 "Falha ao desligar: o Meu Karaokê não tem permissão para desligar este "
 "sistema."
 
 #. Message shown after rebooting the system.
-#: routes/admin.py:157
+#: routes/admin.py:164
 msgid "Rebooting system now!"
 msgstr "Reiniciando o sistema!"
 
 #. Message shown when the system refuses to let pikaraoke reboot it.
-#: routes/admin.py:160
+#: routes/admin.py:167
 msgid "Reboot failed: pikaraoke does not have permission to restart this system."
 msgstr ""
 "Falha ao reiniciar: o Meu Karaokê não tem permissão para reiniciar este "
 "sistema."
 
 #. Message shown after expanding the filesystem.
-#: routes/admin.py:170
+#: routes/admin.py:177
 msgid "Expanding filesystem and rebooting system now!"
 msgstr "Expandindo o sistema e reiniciando!"
 
 #. Message shown when the system refuses to let pikaraoke expand the
 #. filesystem.
-#: routes/admin.py:172
+#: routes/admin.py:179
 msgid "Expand failed: pikaraoke does not have permission to resize the filesystem."
 msgstr ""
 "Falha ao expandir: o Meu Karaokê não tem permissão para redimensionar o "
@@ -218,31 +218,31 @@ msgstr ""
 
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
 #. device.
-#: routes/admin.py:176
+#: routes/admin.py:183
 msgid "Cannot expand fs on non-raspberry pi devices!"
 msgstr ""
 "Não é possivel expandir o sistema de arquivos em dispositivos não-raspberry "
 "pi!"
 
 #. Message shown after logging in as admin successfully
-#: routes/admin.py:188
+#: routes/admin.py:195
 msgid "Admin mode granted!"
 msgstr "Modo administrador concedido!"
 
 #. Message shown after too many failed admin login attempts.
-#: routes/admin.py:193
+#: routes/admin.py:200
 #, python-format
 msgid "Too many attempts. Try again in %(seconds)d seconds."
 msgstr "Muitas tentativas. Tente novamente em %(seconds)d segundos."
 
 #. Message shown after failing to login as admin
-#: routes/admin.py:200
+#: routes/admin.py:207
 msgid "Incorrect admin password!"
 msgstr "Senha de administração incorreta!"
 
 # auto-translated
 #. Message shown after setting a new admin password.
-#: routes/admin.py:217
+#: routes/admin.py:224
 msgid "Admin password set. Other devices will need to log in again."
 msgstr ""
 "Senha de administrador definida. Outros dispositivos precisarão fazer login "
@@ -250,12 +250,12 @@ msgstr ""
 
 # auto-translated
 #. Message shown after clearing the admin password, making everyone an admin.
-#: routes/admin.py:220
+#: routes/admin.py:227
 msgid "Admin password cleared. Everyone is an admin again."
 msgstr "Senha de administrador apagada. Todo mundo é administrador novamente."
 
 #. Message shown after logging out as admin successfully
-#: routes/admin.py:232
+#: routes/admin.py:239
 msgid "Logged out of admin mode!"
 msgstr "Você saiu do modo administrador!"
 
@@ -385,7 +385,7 @@ msgstr "Consulta de uso da CPU não suportada"
 #. Navigation link for the queue page.
 #. Header of the settings section for the rules of the song queue.
 #: routes/queue.py:28 templates/base.html:710 templates/base.html:712
-#: templates/base.html:943 templates/settings.html:710
+#: templates/base.html:943 templates/settings.html:821
 msgid "Queue"
 msgstr "Fila"
 
@@ -438,7 +438,7 @@ msgstr "Este nome foi mesclado em %(name)s. Defina seu nome para continuar."
 # auto-translated
 #. Title of the page used to get new songs into the library.
 #. Navigation link for the page used to get new songs into the library.
-#: routes/search.py:127 templates/base.html:725 templates/base.html:728
+#: routes/search.py:131 templates/base.html:725 templates/base.html:728
 #: templates/base.html:952
 msgid "Add New"
 msgstr "Adicionar novo"
@@ -652,7 +652,7 @@ msgstr "Agora você é {name}"
 
 #. Quiet button in the profile dialog that clears the name on this device.
 #. Button which logs the user out of admin mode.
-#: templates/base.html:59 templates/settings.html:1004
+#: templates/base.html:59 templates/settings.html:1154
 msgid "Log out"
 msgstr "Log out"
 
@@ -777,7 +777,7 @@ msgstr ""
 # auto-translated
 #. Button label confirming a skip of the playing track.
 #. Button that drops the waiting song without playing it.
-#: templates/base.html:101 templates/base.html:927 templates/home.html:660
+#: templates/base.html:101 templates/base.html:927 templates/home.html:739
 #: templates/queue.html:778
 msgid "Skip"
 msgstr "Pular"
@@ -876,7 +876,7 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #. Title attribute on the button to play or pause the current song.
-#: templates/base.html:924 templates/home.html:616
+#: templates/base.html:924 templates/home.html:695
 msgid "Play/Pause"
 msgstr "Tocar/Pausar"
 
@@ -981,7 +981,7 @@ msgstr "Sugerir do iTunes"
 
 # auto-translated
 #. Label for iTunes search country dropdown
-#: templates/edit.html:153 templates/settings.html:866
+#: templates/edit.html:153 templates/settings.html:999
 msgid "iTunes search country"
 msgstr "País de pesquisa do iTunes"
 
@@ -1017,7 +1017,7 @@ msgstr "Pesquise por título, artista..."
 
 #. Button which empties the filter box and shows every song again.
 #. Link which clears the text from the search box.
-#: templates/files.html:461 templates/home.html:554 templates/search.html:529
+#: templates/files.html:461 templates/home.html:613 templates/search.html:529
 msgid "Clear"
 msgstr "Limpar"
 
@@ -1165,79 +1165,121 @@ msgid "Nothing is playing"
 msgstr "Nada está tocando"
 
 #. Title text for the icon marking the next person to sing.
-#: templates/home.html:130 templates/home.html:160
+#: templates/home.html:130 templates/home.html:161
 msgid "Next singer"
 msgstr "Próximo cantor"
 
-#: templates/home.html:440
+#: templates/home.html:441
 #, python-brace-format
 msgid "Search YouTube for \"{query}\""
 msgstr "Buscar \"{query}\" no YouTube"
 
-#: templates/home.html:467
+#: templates/home.html:468
 msgid "No matching songs in your library."
 msgstr "Nenhuma música encontrada na sua biblioteca."
 
+#: templates/home.html:519
+msgid "Duet Mode"
+msgstr "Modo Dueto"
+
+#: templates/home.html:520
+msgid "Who is singing with you? Songs you add will show both names."
+msgstr "Quem vai cantar com você? As músicas adicionadas mostrarão os dois nomes."
+
+# auto-translated
+#: templates/home.html:521 templates/home.html:522
+msgid "Partner name"
+msgstr "Nome da dupla"
+
+# auto-translated
+#: templates/home.html:523
+msgid "Activate duet"
+msgstr "Ativar dueto"
+
+# auto-translated
+#: templates/home.html:532
+#, python-brace-format
+msgid "Duet active: {name}"
+msgstr "Dueto ativado: {name}"
+
+# auto-translated
+#: templates/home.html:543
+#, python-brace-format
+msgid "Back to solo: {name}"
+msgstr "Voltou para solo: {name}"
+
 # auto-translated
 #. Title text on the icon that reveals the key and microphone controls.
-#: templates/home.html:498
+#: templates/home.html:557
 msgid "Audio settings"
 msgstr "Configurações de áudio"
 
 #. Title of a control to change the key/pitch of the playing song.
-#: templates/home.html:514
+#: templates/home.html:573
 msgid "Change key"
 msgstr "Mudar tom"
 
 #. Label on the button to confirm the change in key/pitch of the playing song.
-#: templates/home.html:523
+#: templates/home.html:582
 msgid "Change"
 msgstr "Alterar"
 
 # auto-translated
-#: templates/home.html:533 templates/settings.html:664
+#: templates/home.html:592 templates/settings.html:775
 msgid "Microphones"
 msgstr "Microfones"
 
-#: templates/home.html:549 templates/home.html:550
+#: templates/home.html:608 templates/home.html:609
 msgid "Search library or YouTube..."
 msgstr "Buscar na biblioteca ou no YouTube..."
 
 #. Button a guest taps to give their name and join in.
-#: templates/home.html:580
+#: templates/home.html:639
 msgid "Join in to sing"
 msgstr "Entre para cantar"
 
+#: templates/home.html:649
+msgid "React on TV:"
+msgstr "Reagir na TV:"
+
+#: templates/home.html:660
+msgid "Sing as a duet"
+msgstr "Cantar em dueto"
+
+#: templates/home.html:664
+msgid "End duet"
+msgstr "Sair do dueto"
+
 #. Title attribute on the button to restart the current song.
-#: templates/home.html:614
+#: templates/home.html:693
 msgid "Restart song"
 msgstr "Reiniciar música"
 
 #. Title attribute on the button to skip to the next song.
-#: templates/home.html:618
+#: templates/home.html:697
 msgid "Stop current song"
 msgstr "Pular música atual"
 
 # auto-translated
 #. Button that starts the song waiting to play.
-#: templates/home.html:654
+#: templates/home.html:733
 msgid "Start"
 msgstr "Iniciar"
 
 #. Idle-screen link to browse the library; the song count invites a choice.
-#: templates/home.html:680
+#: templates/home.html:759
 #, python-format
 msgid "Choose from %(count)s songs"
 msgstr "Escolha entre %(count)s músicas"
 
 # auto-translated
 #. Idle-screen link to the page used to get new songs into the library.
-#: templates/home.html:685
+#: templates/home.html:764
 msgid "Add a song"
 msgstr "Adicionar música"
 
 #. Title for the section displaying the next song to be played.
-#: templates/home.html:693
+#: templates/home.html:772
 msgid "Next song"
 msgstr "Próxima música"
 
@@ -1332,7 +1374,7 @@ msgstr "CPU:"
 
 # auto-translated
 #: templates/info.html:107 templates/info.html:109 templates/info.html:111
-#: templates/settings.html:966
+#: templates/settings.html:679 templates/settings.html:1116
 msgid "Loading..."
 msgstr "Carregando..."
 
@@ -1524,7 +1566,7 @@ msgstr "Pausando"
 
 # auto-translated
 #. Checkbox label for playing the next queued song automatically
-#: templates/queue.html:696 templates/settings.html:718
+#: templates/queue.html:696 templates/settings.html:829
 msgid "Autoplay"
 msgstr "Reprodução automática"
 
@@ -1920,7 +1962,7 @@ msgstr "Tem certeza que deseja desligar?"
 
 #. Title of the dialog confirming a reset of all settings to their defaults.
 #. Button which returns every preference to its default.
-#: templates/settings.html:104 templates/settings.html:1022
+#: templates/settings.html:104 templates/settings.html:1172
 msgid "Reset settings"
 msgstr "Redefinir configurações"
 
@@ -1934,7 +1976,7 @@ msgstr "Tem certeza de que deseja redefinir todas as configurações para o padr
 #. Button label confirming the reset of all settings.
 #. Title of the card holding the two destructive reset actions, set apart at
 #. the foot of the page.
-#: templates/settings.html:109 templates/settings.html:1015
+#: templates/settings.html:109 templates/settings.html:1165
 msgid "Reset"
 msgstr "Redefinir"
 
@@ -1953,7 +1995,7 @@ msgstr "Tem certeza que deseja reiniciar?"
 #. Title of the dialog confirming an immediate update of yt-dlp.
 #. Text for the link which will try and update yt-dlp on the machine running
 #. Pikaraoke.
-#: templates/settings.html:144 templates/settings.html:932
+#: templates/settings.html:144 templates/settings.html:1082
 msgid "Update yt-dlp"
 msgstr "Atualizar yt-dlp"
 
@@ -1976,7 +2018,7 @@ msgstr "Atualizar"
 #. Button label confirming removal of the administrator password.
 #. Button which removes the administrator password, making everyone an admin.
 #: templates/settings.html:158 templates/settings.html:164
-#: templates/settings.html:1000
+#: templates/settings.html:1150
 msgid "Clear password"
 msgstr "Limpar senha"
 
@@ -1997,7 +2039,7 @@ msgstr ""
 "do player, edição de músicas e desligamento."
 
 # auto-translated
-#: templates/settings.html:232 templates/settings.html:669
+#: templates/settings.html:232 templates/settings.html:780
 msgid "No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
 msgstr ""
 "Nenhum microfone detectado. Conecte um microfone USB ou Bluetooth e clique "
@@ -2009,7 +2051,7 @@ msgid "Scanning..."
 msgstr "Digitalizando..."
 
 # auto-translated
-#: templates/settings.html:300 templates/settings.html:690
+#: templates/settings.html:300 templates/settings.html:801
 msgid "Refresh"
 msgstr "Atualizar"
 
@@ -2066,354 +2108,394 @@ msgstr "Atualizado"
 msgid "Update already in progress or failed to start."
 msgstr "Atualização já em andamento ou falha ao iniciar."
 
+#: templates/settings.html:491
+msgid "Automatic (Primary)"
+msgstr "Automático (Principal)"
+
+#: templates/settings.html:508
+msgid "TV screen launched on selected monitor!"
+msgstr "Tela da TV aberta no monitor selecionado!"
+
+#: templates/settings.html:510
+msgid "Could not launch TV screen on monitor."
+msgstr "Não foi possível abrir a tela da TV no monitor."
+
+#: templates/settings.html:542
+msgid "Songs folder updated! Syncing library..."
+msgstr "Pasta de músicas atualizada! Sincronizando biblioteca..."
+
+#: templates/settings.html:544
+msgid "Could not update songs folder."
+msgstr "Não foi possível atualizar a pasta de músicas."
+
+#: templates/settings.html:570
+msgid "Backup restored! Restart the app to apply all settings."
+msgstr "Backup restaurado! Reinicie o aplicativo para aplicar todas as configurações."
+
+#: templates/settings.html:572
+msgid "Backup restore failed."
+msgstr "Falha ao restaurar o backup."
+
 #. Title of the admin section.
-#: templates/settings.html:496 templates/settings.html:973
+#: templates/settings.html:590 templates/settings.html:1123
 msgid "Admin"
 msgstr "Administração"
 
 #. Title fo the form to enter the administrator password.
-#: templates/settings.html:501
+#: templates/settings.html:595
 msgid "Enter the administrator password"
 msgstr "Digite a senha de administrador"
 
 #. Text on submit button for the admin login form.
-#: templates/settings.html:509
+#: templates/settings.html:603
 msgid "Login"
 msgstr "Login"
 
 # auto-translated
 #. Tells a locked-out host how to reset a forgotten admin password.
-#: templates/settings.html:514
+#: templates/settings.html:608
 msgid "Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
 msgstr "Esqueceu? Reinicie o Meu Karaokê com --admin-password para definir uma nova."
 
 #. Header of the settings section for the screen the videos play on, usually a
 #. TV, and what it shows between songs.
-#: templates/settings.html:526
+#: templates/settings.html:620
 msgid "Splash screen"
 msgstr "Tela da TV (Splash)"
 
 #. One-line summary under the Splash screen heading, naming the controls inside
 #. it.
-#: templates/settings.html:528
+#: templates/settings.html:622
 msgid "Logo, clock, screensaver and overlays"
 msgstr "Logo, relógio, proteção de tela e sobreposições"
 
 #. Checkbox label which enable/disables the URL display
-#: templates/settings.html:533
+#: templates/settings.html:627
 msgid "Hide the URL"
 msgstr "Ocultar endereço (URL)"
 
 #. Checkbox label which enable/disables the QR code display
-#: templates/settings.html:537
+#: templates/settings.html:631
 msgid "Hide the QR code"
 msgstr "Ocultar QR Code"
 
 # auto-translated
 #. Checkbox label which enables/disables the karaoke session name shown under
 #. the logo on the splash screen
-#: templates/settings.html:541
+#: templates/settings.html:635
 msgid "Hide the session name"
 msgstr "Ocultar nome da sessão"
 
 #. Checkbox label which enables/disables the logo in the middle of the splash
 #. screen
-#: templates/settings.html:545
+#: templates/settings.html:639
 msgid "Hide the logo"
 msgstr "Ocultar logo"
 
 #. Checkbox label which enable/disables showing overlay data on the splash
 #. screen
-#: templates/settings.html:550
+#: templates/settings.html:644
 msgid "Hide all overlays"
 msgstr "Ocultar todas as sobreposições"
 
-#: templates/settings.html:551
+#: templates/settings.html:645
 msgid "Now playing, up next and the QR code."
 msgstr "Tocando agora, próxima música e QR Code."
 
 #. Checkbox label which enable/disables notifications on the splash screen
-#: templates/settings.html:556
+#: templates/settings.html:650
 msgid "Hide notifications"
 msgstr "Ocultar notificações"
 
 # auto-translated
 #. Checkbox label which enable/disables the digital clock on the splash screen
-#: templates/settings.html:560
+#: templates/settings.html:654
 msgid "Show the clock"
 msgstr "Mostrar relógio"
 
 #. Numberbox label for setting the inactive delay before showing the
 #. screensaver
-#: templates/settings.html:565
+#: templates/settings.html:659
 msgid "Screensaver after (seconds)"
 msgstr "Proteção de tela após (segundos)"
 
-#: templates/settings.html:566
+#: templates/settings.html:660
 msgid "0 turns it off."
 msgstr "0 desativa."
 
 # auto-translated
 #. Numberbox label for setting how large the text and overlays on the splash
 #. screen are drawn
-#: templates/settings.html:572
+#: templates/settings.html:666
 msgid "Size of the overlays"
 msgstr "Tamanho das sobreposições"
 
-#: templates/settings.html:573
+#: templates/settings.html:667
 msgid "1 is normal size, 1.5 suits a large TV."
 msgstr "1 é o tamanho normal; 1.5 fica ideal para TVs grandes."
 
+#: templates/settings.html:673
+msgid "TV / Display monitor"
+msgstr "Monitor da TV / Tela"
+
+#: templates/settings.html:674
+msgid "Choose which screen opens the fullscreen TV player."
+msgstr "Escolha em qual tela o player do karaokê abre em tela cheia."
+
+#: templates/settings.html:684
+msgid "Open on TV"
+msgstr "Abrir na TV"
+
 #. Header of the settings section for the music and video the splash screen
 #. plays between songs.
-#: templates/settings.html:584
+#: templates/settings.html:695
 msgid "Background music and video"
 msgstr "Música e vídeo de fundo"
 
 #. One-line summary under the Background music and video heading, naming the
 #. controls inside it.
-#: templates/settings.html:586
+#: templates/settings.html:697
 msgid "Idle-time music, video and volume"
 msgstr "Música de espera, vídeo de fundo e volume"
 
 # auto-translated
 #. Checkbox label which enable/disables background music on the Splash Screen
-#: templates/settings.html:591
+#: templates/settings.html:702
 msgid "Disable background music"
 msgstr "Desativar música de fundo"
 
 #. Checkbox label which enable/disables background video on the Splash Screen
-#: templates/settings.html:595
+#: templates/settings.html:706
 msgid "Disable background video"
 msgstr "Desativar vídeo de fundo"
 
 # auto-translated
 #. Numberbox label for setting the background music volume
-#: templates/settings.html:600
+#: templates/settings.html:711
 msgid "Background music volume"
 msgstr "Volume da música de fundo"
 
-#: templates/settings.html:601 templates/settings.html:621
+#: templates/settings.html:712 templates/settings.html:732
 msgid "0 to 100."
 msgstr "De 0 a 100."
 
 #. Header of the settings section for how a song is played: volume, transcoding
 #. and microphones.
-#: templates/settings.html:612
+#: templates/settings.html:723
 msgid "Playback and audio"
 msgstr "Reprodução e áudio"
 
 #. One-line summary under the Playback and audio heading, naming the controls
 #. inside it.
-#: templates/settings.html:614
+#: templates/settings.html:725
 msgid "Volume, next-song delay, transcoding and mics"
 msgstr "Volume, intervalo entre músicas, transcodificação e microfones"
 
 #. Numberbox label for setting the default video volume
-#: templates/settings.html:620
+#: templates/settings.html:731
 msgid "Default volume"
 msgstr "Volume padrão"
 
 #. Numberbox label for setting the delay before playing the next song
-#: templates/settings.html:626
+#: templates/settings.html:737
 msgid "Delay before the next song (seconds)"
 msgstr "Intervalo antes da próxima música (segundos)"
 
 #. Checkbox label which enable/disables audio volume normalization
-#: templates/settings.html:630
+#: templates/settings.html:741
 msgid "Normalize audio volume"
 msgstr "Normalizar volume de audio"
 
 #. Checkbox label which enable/disables full transcode before playback
-#: templates/settings.html:635
+#: templates/settings.html:746
 msgid "Transcode fully before playing"
 msgstr "Transcodificar tudo antes de reproduzir"
 
-#: templates/settings.html:636
+#: templates/settings.html:747
 msgid "Better browser compatibility, slower starts. Ignores the buffer size."
 msgstr ""
 "Melhor compatibilidade com navegadores, início mais lento. Ignora o tamanho "
 "do buffer."
 
 #. Numberbox label for setting the buffer size in kilobytes
-#: templates/settings.html:642
+#: templates/settings.html:753
 msgid "Buffer size (kilobytes)"
 msgstr "Tamanho do buffer (kilobytes)"
 
-#: templates/settings.html:643
+#: templates/settings.html:754
 msgid "How much of a video is transcoded before it is sent to the screen."
 msgstr "Quanto do vídeo é transcodificado antes de ser enviado para a tela."
 
 #. Numberbox label for audio video synchronization
-#: templates/settings.html:649
+#: templates/settings.html:760
 msgid "Audio delay (seconds)"
 msgstr "Atraso de áudio (segundos)"
 
-#: templates/settings.html:650
+#: templates/settings.html:761
 msgid "Negative plays the audio earlier, positive later."
 msgstr "Negativo adianta o áudio; positivo atrasa."
 
 #. Checkbox label which enable/disables CDG pixel scaling
-#: templates/settings.html:656
+#: templates/settings.html:767
 msgid "Enable CDG pixel scaling"
 msgstr "Ativar redimensionamento de pixels CDG"
 
-#: templates/settings.html:657
+#: templates/settings.html:768
 msgid "Crisper visuals for CDG files, may increase CPU usage."
 msgstr "Visual mais nítido para arquivos CDG; pode aumentar o uso de CPU."
 
 # auto-translated
-#: templates/settings.html:666
+#: templates/settings.html:777
 msgid "Microphones detected on the server. Audio is routed directly to speakers."
 msgstr ""
 "Microfones detectados no servidor. O áudio é roteado diretamente para os "
 "alto-falantes."
 
 # auto-translated
-#: templates/settings.html:674
+#: templates/settings.html:785
 msgid "Latency"
 msgstr "Latência"
 
 # auto-translated
-#: templates/settings.html:682
+#: templates/settings.html:793
 msgid "Echo cancellation"
 msgstr "Cancelamento de eco"
 
 # auto-translated
-#: templates/settings.html:684
+#: templates/settings.html:795
 msgid "Experimental"
 msgstr "Experimental"
 
 # auto-translated
-#: templates/settings.html:685
+#: templates/settings.html:796
 msgid "(reduces feedback, adds latency)"
 msgstr "(reduz feedback, adiciona latência)"
 
 # auto-translated
-#: templates/settings.html:693
+#: templates/settings.html:804
 msgid "Microphone support is unavailable. Required audio tools are not installed."
 msgstr ""
 "O suporte para microfone não está disponível. As ferramentas de áudio "
 "necessárias não estão instaladas."
 
 # auto-translated
-#: templates/settings.html:696
+#: templates/settings.html:807
 msgid "On Linux / Raspberry Pi, install it with:"
 msgstr "No Linux/Raspberry Pi, instale-o com:"
 
 # auto-translated
-#: templates/settings.html:698
+#: templates/settings.html:809
 msgid "and restart PiKaraoke."
 msgstr "e reinicie o Meu Karaokê."
 
 #. One-line summary under the Queue heading, naming the controls inside it.
-#: templates/settings.html:712
+#: templates/settings.html:823
 msgid "Autoplay, songs per singer and fair queue"
 msgstr "Reprodução automática, limite por cantor e fila justa"
 
-#: templates/settings.html:719
+#: templates/settings.html:830
 msgid "Play the next song automatically."
 msgstr "Tocar a próxima música automaticamente."
 
 #. Numberbox label for limitting the number of songs for each player
-#: templates/settings.html:725
+#: templates/settings.html:836
 msgid "Songs per singer"
 msgstr "Músicas por cantor"
 
-#: templates/settings.html:726
+#: templates/settings.html:837
 msgid "0 for no limit."
 msgstr "0 para sem limite."
 
 #. Checkbox label which enable/disables fair queue (round-robin) mode
-#: templates/settings.html:732
+#: templates/settings.html:843
 msgid "Enable fair queue"
 msgstr "Ativar fila justa"
 
-#: templates/settings.html:733
+#: templates/settings.html:844
 msgid "Round-robin: singers take turns."
 msgstr "Rodízio: os cantores se revezam por vez."
 
 # auto-translated
 #. Header of the settings section for the score screen shown after each song.
-#: templates/settings.html:744
+#: templates/settings.html:855
 msgid "Scoring"
 msgstr "Pontuação"
 
 #. One-line summary under the Scoring heading, naming the controls inside it.
-#: templates/settings.html:746
+#: templates/settings.html:857
 msgid "The score screen and its phrases"
 msgstr "Tela de pontuação e suas frases"
 
 #. Checkbox label which enable/disables the Score Screen
-#: templates/settings.html:751
+#: templates/settings.html:862
 msgid "Disable the score screen after each song"
 msgstr "Desativar tela de pontuaçãoa após cada música"
 
 #. Help text explaining how to add phrases
-#: templates/settings.html:756
+#: templates/settings.html:867
 msgid "Add one phrase per line in each box and hit save."
 msgstr "Adicione uma frase por linha em cada caixa e clique em salvar."
 
 #. Title for LOW Score Phrases
-#: templates/settings.html:758
+#: templates/settings.html:869
 msgid "LOW Score Phrases (score < 30)"
 msgstr "Frases para notas BAIXAS (nota < 30)"
 
 #. Placeholder for the low score phrases textarea
-#: templates/settings.html:760
+#: templates/settings.html:871
 msgid "Could be better..."
 msgstr "Poderia ser melhor..."
 
 #. Title for MID Score Phrases
-#: templates/settings.html:762
+#: templates/settings.html:873
 msgid "MID Score Phrases (30 <= score < 60)"
 msgstr "Frases para notas MÉDIAS (30 <= nota < 60)"
 
 #. Placeholder for the MID score phrases textarea
-#: templates/settings.html:764
+#: templates/settings.html:875
 msgid "That was ok..."
 msgstr "Foi legalzinho..."
 
 #. Title for HIGH Score Phrases
-#: templates/settings.html:766
+#: templates/settings.html:877
 msgid "HIGH Score Phrases (60 <= score)"
 msgstr "Frases para notas ALTAS (60 <= nota)"
 
 #. Placeholder for the HIGH score phrases textarea
-#: templates/settings.html:768
+#: templates/settings.html:879
 msgid "Wonderful..."
 msgstr "Maravilhoso..."
 
 #. Button which saves the score phrases entered in the three boxes above it.
-#: templates/settings.html:770
+#: templates/settings.html:881
 msgid "Save phrases"
 msgstr "Salvar frases"
 
 #. Header of the settings section for how songs download and how the Songs page
 #. shows them.
-#: templates/settings.html:779
+#: templates/settings.html:890
 msgid "Song display and downloading"
 msgstr "Exibição e download de músicas"
 
 #. One-line summary under the Song display and downloading heading, naming the
 #. controls inside it.
-#: templates/settings.html:781
+#: templates/settings.html:892
 msgid "Download quality, title cleanup and the Songs page"
 msgstr "Qualidade de download, limpeza de títulos e página de Músicas"
 
 #. Checkbox label which enable/disables high quality video downloads
-#: templates/settings.html:786
+#: templates/settings.html:897
 msgid "Download high quality videos"
 msgstr "Baixar videos em alta qualidade"
 
 # auto-translated
 #. Checkbox label which enables browsing the song library by folder
-#: templates/settings.html:791
+#: templates/settings.html:902
 msgid "Enable folder browsing"
 msgstr "Ativar navegação por pastas"
 
 # auto-translated
-#: templates/settings.html:792
+#: templates/settings.html:903
 msgid "Adds a Folders view to the Songs page when the library has subfolders."
 msgstr ""
 "Adiciona visualização de pastas na página Músicas quando a biblioteca tiver "
@@ -2422,98 +2504,134 @@ msgstr ""
 # auto-translated
 #. Label for the dropdown choosing how many songs are shown per page on the
 #. Songs page.
-#: templates/settings.html:797
+#: templates/settings.html:908
 msgid "Songs per page"
 msgstr "Músicas por página"
 
 # auto-translated
 #. Label for the dropdown choosing how many results to show when searching
 #. YouTube to add songs.
-#: templates/settings.html:808
+#: templates/settings.html:919
 msgid "YouTube search results"
 msgstr "Resultados na busca do YouTube"
 
-#: templates/settings.html:809
+#: templates/settings.html:920
 msgid "Number of results shown when searching for new songs."
 msgstr "Quantidade de resultados exibidos ao pesquisar novas músicas."
 
 # auto-translated
 #. Checkbox label which enables automatic cleanup of YouTube song titles
-#: templates/settings.html:821
+#: templates/settings.html:932
 msgid "Enable automatic YouTube title cleanup"
 msgstr "Ativar limpeza automática de títulos do YouTube"
 
 # auto-translated
-#: templates/settings.html:822
+#: templates/settings.html:933
 msgid "Strips noise words like \"Karaoke Version HD\"."
 msgstr "Remove termos desnecessários como \"Karaoke Version HD\"."
 
+# auto-translated
+#: templates/settings.html:939
+msgid "Songs folder"
+msgstr "Pasta de músicas"
+
+#: templates/settings.html:940
+msgid "Directory where karaoke songs are stored and downloaded."
+msgstr "Pasta onde as músicas de karaokê são salvas e baixadas."
+
+#: templates/settings.html:950
+msgid "Browse..."
+msgstr "Procurar..."
+
+# auto-translated
+#: templates/settings.html:955
+msgid "Apply"
+msgstr "Aplicar"
+
 #. Header of the settings section for operations on the song database.
-#: templates/settings.html:837
+#: templates/settings.html:970
 msgid "Database"
 msgstr "Banco de dados"
 
 #. One-line summary under the Database heading. Kept general on purpose,
 #. so it still fits as backup, restore and metadata tools join the section.
-#: templates/settings.html:840
+#: templates/settings.html:973
 msgid "The song database and its upkeep"
 msgstr "Banco de dados de músicas e manutenção"
 
 # auto-translated
 #. Song count display in the database section.
-#: templates/settings.html:847
+#: templates/settings.html:980
 msgid "Songs in database:"
 msgstr "Músicas no banco de dados:"
 
 # auto-translated
 #. Help text explaining what Sync Now does.
-#: templates/settings.html:849
+#: templates/settings.html:982
 msgid "Reconciles the library with the song directory in the background."
 msgstr "Reconcilia a biblioteca com o diretório de músicas em segundo plano."
 
 # auto-translated
 #. Button to trigger a background library scan.
-#: templates/settings.html:852
+#: templates/settings.html:985
 msgid "Sync Now"
 msgstr "Sincronizar agora"
 
 # auto-translated
 #. Label for the suggestion name order dropdown
-#: templates/settings.html:855
+#: templates/settings.html:988
 msgid "Order of iTunes suggested song names"
 msgstr "Ordem dos nomes das músicas sugeridas pelo iTunes"
 
 # auto-translated
 #. Option for naming songs artist first, e.g. "Abba - Waterloo".
-#: templates/settings.html:859
+#: templates/settings.html:992
 msgid "Artist - Title"
 msgstr "Artista - Título"
 
 # auto-translated
 #. Option for naming songs title first, e.g. "Waterloo - Abba".
-#: templates/settings.html:861
+#: templates/settings.html:994
 msgid "Title - Artist"
 msgstr "Título - Artista"
 
+#: templates/settings.html:1010
+msgid "Backup & Restore"
+msgstr "Backup e Restauração"
+
+#: templates/settings.html:1011
+msgid "Export or restore settings, favourites, singers and play history (.zip)."
+msgstr "Exporte ou restaure configurações, favoritos, cantores e histórico (.zip)."
+
+# auto-translated
+#: templates/settings.html:1016
+msgid "Export backup"
+msgstr "Exportar backup"
+
+# auto-translated
+#: templates/settings.html:1021
+msgid "Restore backup"
+msgstr "Restaurar backup"
+
 #. Header of the settings section for the interface language and the computer
 #. running Pikaraoke.
-#: templates/settings.html:882
+#: templates/settings.html:1032
 msgid "System"
 msgstr "Sistema"
 
 #. One-line summary under the System heading, naming the controls inside it.
-#: templates/settings.html:884
+#: templates/settings.html:1034
 msgid "Language, keep-awake and yt-dlp updates"
 msgstr "Idioma, manter tela ativa e atualizações"
 
 #. Label for language selection dropdown
-#: templates/settings.html:889
+#: templates/settings.html:1039
 msgid "Language"
 msgstr "Idioma"
 
 # auto-translated
 #. Shown instead of the keep-awake checkbox when running in a container.
-#: templates/settings.html:901
+#: templates/settings.html:1051
 msgid "Keep the server awake: unavailable in a container. Disable sleep on the host."
 msgstr ""
 "Mantenha o servidor ativo: indisponível em um contêiner. Desative a "
@@ -2521,7 +2639,7 @@ msgstr ""
 
 # auto-translated
 #. Shown instead of the keep-awake checkbox when the required tool is missing.
-#: templates/settings.html:903
+#: templates/settings.html:1053
 msgid "Keep the server awake: needs systemd-inhibit (Linux) or caffeinate (macOS)."
 msgstr ""
 "Mantenha o servidor ativo: precisa de inibição do systemd (Linux) ou cafeína"
@@ -2529,23 +2647,23 @@ msgstr ""
 
 # auto-translated
 #. Shown instead of the keep-awake checkbox on platforms without a wake lock.
-#: templates/settings.html:905
+#: templates/settings.html:1055
 msgid "Keep the server awake: not supported on this platform."
 msgstr "Mantenha o servidor ativo: não é compatível com esta plataforma."
 
 # auto-translated
 #. Checkbox label which stops the server machine from sleeping
-#: templates/settings.html:910
+#: templates/settings.html:1060
 msgid "Keep the server awake while PiKaraoke is running"
 msgstr "Mantenha o servidor ativo enquanto o Meu Karaokê estiver em execução"
 
 #. Label for the YT-DLP update on the updates section
-#: templates/settings.html:919
+#: templates/settings.html:1069
 msgid "YT-DLP update"
 msgstr "Atualização do YT-DLP"
 
 #. Text explaining why you might want to update yt-dlp.
-#: templates/settings.html:921
+#: templates/settings.html:1071
 #, python-format
 msgid ""
 "\n"
@@ -2562,7 +2680,7 @@ msgstr ""
 
 #. Help text which explains why updating yt-dlp can fail. The log is a file on
 #. the machine running Pikaraoke.
-#: templates/settings.html:926
+#: templates/settings.html:1076
 msgid ""
 "* This update link above may fail if you don't have proper file permissions."
 "\n"
@@ -2574,13 +2692,13 @@ msgstr ""
 
 #. Title for section containing a few other options on the Info page.
 #. Text for button
-#: templates/settings.html:939 templates/settings.html:948
+#: templates/settings.html:1089 templates/settings.html:1098
 msgid "Expand Raspberry Pi filesystem"
 msgstr "Expandir sistema de arquivos do Raspberry Pi"
 
 #. Explainitory text which explains why you might want to expand the
 #. filesystem.
-#: templates/settings.html:941
+#: templates/settings.html:1091
 msgid ""
 "If you just installed the pre-built pikaraoke pi image and your SD card is "
 "larger than 4GB,\n"
@@ -2595,21 +2713,21 @@ msgstr ""
 "\t\t\t\t\t\t\tIsto reiniciará o sistema."
 
 #. Title of the component updates section on the settings page.
-#: templates/settings.html:958
+#: templates/settings.html:1108
 msgid "Component Updates"
 msgstr "Atualização de Componentes"
 
-#: templates/settings.html:960
+#: templates/settings.html:1110
 msgid "Check for updates"
 msgstr "Verificar atualizações"
 
-#: templates/settings.html:961
+#: templates/settings.html:1111
 msgid "Update all"
 msgstr "Atualizar tudo"
 
 # auto-translated
 #. Explains the admin password field when a password is already set.
-#: templates/settings.html:979
+#: templates/settings.html:1129
 msgid ""
 "Change the administrator password. Every other device will need to log in "
 "again."
@@ -2619,7 +2737,7 @@ msgstr ""
 
 # auto-translated
 #. Explains the admin password field when no password has been set.
-#: templates/settings.html:982
+#: templates/settings.html:1132
 msgid ""
 "Everyone on the network is an admin. Set a password to keep the player "
 "controls, song editing and shutdown to yourself."
@@ -2629,18 +2747,18 @@ msgstr ""
 
 # auto-translated
 #. Button which saves a new administrator password.
-#: templates/settings.html:991
+#: templates/settings.html:1141
 msgid "Save password"
 msgstr "Salvar senha"
 
 #. Help text explaining what Reset settings does.
-#: templates/settings.html:1020
+#: templates/settings.html:1170
 msgid "Returns every setting to its default."
 msgstr "Restaura todas as configurações para o padrão."
 
 # auto-translated
 #. Help text explaining what Reset all history does.
-#: templates/settings.html:1026
+#: templates/settings.html:1176
 msgid "Deletes every session and every play on record. This cannot be undone."
 msgstr ""
 "Exclui todas as sessões e todas as jogadas registradas. Isto não pode ser "
@@ -2648,18 +2766,18 @@ msgstr ""
 
 # auto-translated
 #. Button which deletes the entire play history, every session and every play.
-#: templates/settings.html:1028
+#: templates/settings.html:1178
 msgid "Reset all history"
 msgstr "Redefinir todo o histórico"
 
 #. Title of the section on shutting down / turning off the machine running
 #. Pikaraoke.
-#: templates/settings.html:1036
+#: templates/settings.html:1186
 msgid "Shutdown"
 msgstr "Desligar"
 
 #. Explainitory text which explains why to use the shutdown link.
-#: templates/settings.html:1042
+#: templates/settings.html:1192
 msgid ""
 "Don't just pull the plug! Always shut down your server properly to avoid "
 "data corruption."
@@ -2669,17 +2787,17 @@ msgstr ""
 
 #. Text for button which turns off Pikaraoke for everyone using it at your
 #. house.
-#: templates/settings.html:1049
+#: templates/settings.html:1199
 msgid "Quit Pikaraoke"
 msgstr "Sair do Meu Karaokê"
 
 #. Text for button which reboots the machine running Pikaraoke.
-#: templates/settings.html:1053
+#: templates/settings.html:1203
 msgid "Reboot System"
 msgstr "Reiniciar sistema"
 
 #. Text for button which turn soff the machine running Pikaraoke.
-#: templates/settings.html:1056
+#: templates/settings.html:1206
 msgid "Shutdown System"
 msgstr "Desligar sistema"
 
@@ -2804,22 +2922,22 @@ msgstr ""
 " streaming. Use Chrome/Safari/Firefox/Edge para obter melhores resultados."
 
 #. Label for the next song to be played in the queue.
-#: templates/splash.html:94
+#: templates/splash.html:175
 msgid "Up next:"
 msgstr "A seguir:"
 
 #. Label for the next singer in the queue.
-#: templates/splash.html:101
+#: templates/splash.html:182
 msgid "Next singer:"
 msgstr "Próximo cantor:"
 
 #. The title of the score screen, telling the user their singing score
-#: templates/splash.html:121
+#: templates/splash.html:202
 msgid "Your Score"
 msgstr "Sua nota"
 
 #. Prompt for interaction in order to enable video autoplay.
-#: templates/splash.html:135
+#: templates/splash.html:216
 msgid ""
 "Due to limitations with browser permissions, you must interact\n"
 "      with the page once before it allows autoplay of videos. Pikaraoke will"
@@ -2833,7 +2951,7 @@ msgstr ""
 "onClick=\"handleConfirmation()\">confirmar</a> ."
 
 #. Button to confirm to enable video autoplay.
-#: templates/splash.html:148
+#: templates/splash.html:229
 msgid "Confirm"
 msgstr "Confirmar"
 

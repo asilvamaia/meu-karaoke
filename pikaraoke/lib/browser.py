@@ -14,6 +14,7 @@ from pikaraoke.lib.get_platform import (
     is_macos,
     is_windows,
 )
+from pikaraoke.lib.monitors import get_monitor_position
 
 if TYPE_CHECKING:
     from pikaraoke.karaoke import Karaoke
@@ -21,7 +22,11 @@ if TYPE_CHECKING:
 
 class Browser:
     def __init__(
-        self, karaoke: "Karaoke", window_size: str | None = None, external_monitor: bool = False
+        self,
+        karaoke: "Karaoke",
+        window_size: str | None = None,
+        external_monitor: bool = False,
+        monitor_index: int = 0,
     ):
         """Initialize the browser with the splash screen in kiosk mode.
 
@@ -29,10 +34,12 @@ class Browser:
             karaoke: Karaoke instance with URL and platform configuration.
             window_size: Optional window geometry as "width,height" string.
             external_monitor: If True, position window on external monitor.
+            monitor_index: Optional 1-based display index (0 = auto/primary).
         """
         self.karaoke = karaoke
         self.window_size = window_size
         self.external_monitor = external_monitor
+        self.monitor_index = monitor_index
         self.browser_process: subprocess.Popen | None = None
         self.browser_profile_dir = os.path.join(get_data_directory(), "browser_profile")
         # Loopback literal, not localhost (which can resolve to ::1, unserved by the
@@ -133,10 +140,8 @@ class Browser:
                 ]
             )
 
-            if self.external_monitor:
-                cmd.append("--window-position=2000,0")
-            else:
-                cmd.append("--window-position=0,0")
+            mon_x, mon_y = get_monitor_position(self.monitor_index, self.external_monitor)
+            cmd.append(f"--window-position={mon_x},{mon_y}")
 
             # Pi optimizations
             if self.karaoke.is_raspberry_pi:

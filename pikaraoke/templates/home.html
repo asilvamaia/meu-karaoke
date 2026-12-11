@@ -138,6 +138,7 @@
 
 		// The ways-in: shown only on the idle screen, so a guest has somewhere to go.
 		$("#home-signpost").toggle(idle);
+		$("#tv-reactions-bar").toggle(playing);
 
 		// Progress bar: on screen whenever there is a focus song - an empty track
 		// before playback, filling once a position and duration arrive. Seed from
@@ -484,6 +485,64 @@
 		$qsClear.on("click", function () {
 			$qsInput.val("").trigger("input").trigger("focus");
 		});
+
+		// Live TV reactions
+		$(".tv-react-btn").on("click", function () {
+			var emoji = $(this).data("emoji");
+			if (!emoji || typeof window.socket === "undefined") return;
+			var sender = (typeof getUserCookie === "function") ? (getUserCookie() || "") : "";
+			window.socket.emit("send_reaction", { emoji: emoji, sender: sender });
+			var $btn = $(this);
+			$btn.addClass("is-link");
+			setTimeout(function () { $btn.removeClass("is-link"); }, 220);
+		});
+
+		// Duet Mode toggle (sings as "You & Partner", switch back to solo in 1 tap)
+		function syncDuetUi() {
+			var solo = localStorage.getItem("meukaraoke_solo_name") || "";
+			var current = (typeof getUserCookie === "function") ? (getUserCookie() || "") : "";
+			var inDuet = Boolean(solo && current && current.indexOf(" & ") !== -1);
+			$("#duet-active-label").text(current);
+			$("#duet-start-btn").toggleClass("is-hidden", inDuet);
+			$("#duet-stop-btn").toggleClass("is-hidden", !inDuet);
+		}
+		syncDuetUi();
+
+		$("#duet-start-btn").on("click", function () {
+			var current = (typeof getUserCookie === "function") ? (getUserCookie() || "").trim() : "";
+			if (!current) {
+				$(".js-open-identity").first().trigger("click");
+				return;
+			}
+			var baseName = localStorage.getItem("meukaraoke_solo_name") || current.split(" & ")[0].trim();
+			window.promptForText({
+				title: {{ _('Duet Mode') | tojson }},
+				message: {{ _('Who is singing with you? Songs you add will show both names.') | tojson }},
+				label: {{ _('Partner name') | tojson }},
+				placeholder: {{ _('Partner name') | tojson }},
+				submitLabel: {{ _('Activate duet') | tojson }}
+			}).done(function (partner) {
+				partner = partner.trim();
+				if (!partner) return;
+				localStorage.setItem("meukaraoke_solo_name", baseName);
+				var duetName = (baseName + " & " + partner).slice(0, window.pikaraokeConfig.singerNameMaxLength || 40);
+				Cookies.set("user", duetName, { expires: 3650, path: window.pikaraokeConfig.cookiePath || "/" });
+				if (typeof updateCurrentUserDisplay === "function") updateCurrentUserDisplay();
+				syncDuetUi();
+				showNotification({{ _('Duet active: {name}') | tojson }}.replace("{name}", duetName), "is-success");
+			});
+		});
+
+		$("#duet-stop-btn").on("click", function () {
+			var solo = localStorage.getItem("meukaraoke_solo_name") || "";
+			if (solo) {
+				Cookies.set("user", solo, { expires: 3650, path: window.pikaraokeConfig.cookiePath || "/" });
+				localStorage.removeItem("meukaraoke_solo_name");
+				if (typeof updateCurrentUserDisplay === "function") updateCurrentUserDisplay();
+				syncDuetUi();
+				showNotification({{ _('Back to solo: {name}') | tojson }}.replace("{name}", solo), "is-info");
+			}
+		});
 	});
 </script>
 {% endblock %} {% block heading %}<span id="page-heading">{{ title }}</span>{% endblock %}
@@ -585,6 +644,26 @@
 	</div>
 
 	<div id="focus-song"><p class="is-size-4 has-text-warning mb-1">&nbsp;</p></div>
+
+	<div id="tv-reactions-bar" class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-2 mt-2" style="display: none">
+		<span class="is-size-7 has-text-grey-light mr-1">{% trans %}React on TV:{% endtrans %}</span>
+		<button type="button" class="button is-small tv-react-btn" data-emoji="👏" aria-label="👏">👏</button>
+		<button type="button" class="button is-small tv-react-btn" data-emoji="❤️" aria-label="❤️">❤️</button>
+		<button type="button" class="button is-small tv-react-btn" data-emoji="🔥" aria-label="🔥">🔥</button>
+		<button type="button" class="button is-small tv-react-btn" data-emoji="⭐" aria-label="⭐">⭐</button>
+		<button type="button" class="button is-small tv-react-btn" data-emoji="🎉" aria-label="🎉">🎉</button>
+	</div>
+
+	<div class="mt-3 mb-2">
+		<button type="button" id="duet-start-btn" class="button is-small is-info is-outlined">
+			<span class="icon"><i class="ph ph-users"></i></span>
+			<span>{% trans %}Sing as a duet{% endtrans %}</span>
+		</button>
+		<button type="button" id="duet-stop-btn" class="button is-small is-warning is-outlined is-hidden">
+			<span class="icon"><i class="ph ph-users"></i></span>
+			<span>{% trans %}End duet{% endtrans %} (<span id="duet-active-label"></span>)</span>
+		</button>
+	</div>
 
 	{# The bar is on screen whenever there is a focus song: an empty track before
 	   playback, filling once a position and duration arrive, so it never pops in

@@ -322,3 +322,22 @@ def setup_socket_events(socketio):
 
         logging.info(f"Mic update: {label} enabled={enabled} volume={volume}")
         socketio.emit("mic_update", data)
+
+    _ALLOWED_REACTIONS = {"👏", "❤️", "🔥", "⭐", "🎉", "🎤"}
+    _reaction_last_sent: dict[str, float] = {}
+
+    @open_to_room("send_reaction")
+    def handle_send_reaction(data: dict) -> None:
+        """Broadcast a live audience reaction emoji to the TV splash screen."""
+        if not isinstance(data, dict):
+            return
+        emoji = str(data.get("emoji", "")).strip()
+        if emoji not in _ALLOWED_REACTIONS:
+            return
+        sid = request.sid
+        now = time.monotonic()
+        if now - _reaction_last_sent.get(sid, 0.0) < 0.4:
+            return
+        _reaction_last_sent[sid] = now
+        sender = str(data.get("sender", "")).strip()[:24]
+        socketio.emit("tv_reaction", {"emoji": emoji, "sender": sender})
