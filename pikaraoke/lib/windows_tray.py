@@ -93,7 +93,16 @@ class WindowsTray:
                 f"{APP_NAME} ({self._k.url})",
                 menu,
             )
-            self._thread = threading.Thread(target=self._icon.run, name="WindowsTray", daemon=True)
+            # CRITICAL: Use an unpatched native OS thread, NOT a gevent greenlet!
+            # pystray's Win32 GetMessageW loop blocks in C and would freeze gevent's
+            # WSGIServer if run inside a monkey-patched threading.Thread.
+            try:
+                from gevent.monkey import get_original
+
+                RealThread = get_original("threading", "Thread")
+            except Exception:
+                RealThread = threading.Thread
+            self._thread = RealThread(target=self._icon.run, name="WindowsTray", daemon=True)
             self._thread.start()
             return True
         except Exception as exc:
