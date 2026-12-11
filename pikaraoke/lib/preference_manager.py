@@ -44,6 +44,7 @@ class PreferenceManager:
         "cdg_pixel_scaling": False,
         "avsync": 0,
         "browse_results_per_page": 100,
+        "youtube_search_results": 10,
         "low_score_phrases": "",
         "mid_score_phrases": "",
         "high_score_phrases": "",
@@ -57,6 +58,8 @@ class PreferenceManager:
         "metadata_provider": "itunes",
         "itunes_search_country": "US",
         "suggestion_name_order": "artist_title",
+        "update_manifest_url": "",
+        "update_github_repo": "",
     }
 
     def __init__(self, config_file_path: str = "config.ini", target: object | None = None) -> None:

@@ -424,6 +424,66 @@
 		// Request mic state on load
 		window.socket.emit("request_mic_devices");
 		{% endif %}
+
+		// Unified instant search (local library + YouTube shortcut)
+		var quickSearchXhr = null;
+		var $qsInput = $("#home-quick-search-input");
+		var $qsResults = $("#home-quick-search-results");
+		var $qsLocal = $("#home-quick-search-local");
+		var $qsYt = $("#home-quick-search-yt");
+		var $qsClear = $("#home-quick-search-clear");
+
+		function updateYtLink(term) {
+			var ytUrl = "{{ url_for('search.search') }}?search_string=" + encodeURIComponent(term);
+			$qsYt.attr("href", ytUrl);
+			$("#home-quick-search-yt-label").text(
+				{{ _('Search YouTube for "{query}"') | tojson }}.replace("{query}", term)
+			);
+		}
+
+		$qsInput.on("input", debounce(function () {
+			var term = $qsInput.val().trim();
+			$qsClear.toggleClass("is-hidden", !term);
+			if (quickSearchXhr) {
+				quickSearchXhr.abort();
+				quickSearchXhr = null;
+			}
+			if (!term) {
+				$qsResults.addClass("is-hidden");
+				$qsLocal.empty();
+				return;
+			}
+			updateYtLink(term);
+			$qsResults.removeClass("is-hidden");
+			quickSearchXhr = $.get("{{ url_for('files.browse') }}", { q: term, partial: 1 }, function (html) {
+				var $parsed = $("<div>").html(html);
+				var $rows = $parsed.find("table.songs-table tbody tr").slice(0, 6);
+				if ($rows.length) {
+					var $tbl = $('<table class="table is-striped is-fullwidth songs-table"><tbody></tbody></table>');
+					$tbl.find("tbody").append($rows);
+					$qsLocal.empty().append($tbl);
+				} else {
+					$qsLocal.html('<p class="p-3 is-size-7 has-text-grey-light mb-0">' +
+						escapeHtml({{ _('No matching songs in your library.') | tojson }}) + '</p>');
+				}
+			});
+		}, 250));
+
+		$qsInput.on("keydown", function (e) {
+			if (e.key === "Enter") {
+				var term = $qsInput.val().trim();
+				if (term) {
+					e.preventDefault();
+					window.location.href = "{{ url_for('search.search') }}?search_string=" + encodeURIComponent(term);
+				}
+			} else if (e.key === "Escape") {
+				$qsInput.val("").trigger("input");
+			}
+		});
+
+		$qsClear.on("click", function () {
+			$qsInput.val("").trigger("input").trigger("focus");
+		});
 	});
 </script>
 {% endblock %} {% block heading %}<span id="page-heading">{{ title }}</span>{% endblock %}
@@ -482,6 +542,32 @@
    lifecycle. Not a nested .box - base.html already wraps the page in one, so the
    content aligns to the same left edge as the heading and every other page. When
    idle it holds the ways-in instead of tearing down. #}
+<div class="home-quick-search">
+	<div class="field has-addons mb-0">
+		<div class="control has-icons-left is-expanded">
+			<input id="home-quick-search-input" class="input" type="search" autocomplete="off"
+				placeholder="{{ _('Search library or YouTube...') }}"
+				aria-label="{{ _('Search library or YouTube...') }}" />
+			<span class="icon is-left"><i class="ph ph-magnifying-glass"></i></span>
+		</div>
+		<div class="control">
+			<button id="home-quick-search-clear" type="button" class="button is-hidden" aria-label="{{ _('Clear') }}">
+				<span class="icon"><i class="ph ph-x"></i></span>
+			</button>
+		</div>
+	</div>
+	<div id="home-quick-search-results" class="home-quick-search-results is-hidden">
+		<div id="home-quick-search-local"></div>
+		<a id="home-quick-search-yt" class="home-quick-search-yt" href="{{ url_for('search.search') }}">
+			<span>
+				<span class="icon mr-1"><i class="ph ph-youtube-logo"></i></span>
+				<span id="home-quick-search-yt-label"></span>
+			</span>
+			<span class="icon"><i class="ph ph-arrow-right"></i></span>
+		</a>
+	</div>
+</div>
+
 <div id="focus-slot">
 	{# Newcomer welcome: shown only before this device has joined, in every state,
 	   so a guest gets one clear way in. The big "Welcome to ..." sits in the page

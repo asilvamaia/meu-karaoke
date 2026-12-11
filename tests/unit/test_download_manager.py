@@ -876,3 +876,48 @@ class TestDownloadManagerSpecialCharacters:
         )
 
         queue_manager.enqueue.assert_called_once_with(file_path, "TestUser", log_action=False)
+
+
+class TestDownloadedFilenameNormalization:
+    """Tests for stripping 'karaoke' and formatting downloaded files as 'Artist - Title'."""
+
+    @pytest.mark.parametrize(
+        "raw,expected",
+        [
+            ("KARAOKE - Legião Urbana - Tempo Perdido", "Legião Urbana - Tempo Perdido"),
+            ("Chitãozinho e Xororó - Evidências (Versão Karaokê)", "Chitãozinho e Xororó - Evidências"),
+            ("Queen - Bohemian Rhapsody Karaoke Version HD", "Queen - Bohemian Rhapsody"),
+            ("Adele - Hello [Karaokê Playback]", "Adele - Hello"),
+            ("(Karaoke) Roberto Carlos - Emoções", "Roberto Carlos - Emoções"),
+        ],
+    )
+    def test_clean_downloaded_stem_removes_karaoke(self, raw, expected):
+        from pikaraoke.lib.download_manager import clean_downloaded_stem
+
+        result = clean_downloaded_stem(raw)
+        assert "karaok" not in result.lower()
+        assert result == expected
+
+    def test_normalize_renames_to_artist_title_from_itunes(self, tmp_path, download_manager):
+        raw_file = tmp_path / "KARAOKE - Evidências - Chitãozinho & Xororó---dQw4w9WgXcQ.mp4"
+        raw_file.write_bytes(b"video")
+
+        with patch(
+            "pikaraoke.lib.download_manager.suggest_metadata",
+            return_value=[{"display": "Chitãozinho & Xororó - Evidências", "score": 95}],
+        ):
+            new_path = download_manager._normalize_downloaded_filename(str(raw_file))
+
+        assert new_path == str(tmp_path / "Chitãozinho & Xororó - Evidências---dQw4w9WgXcQ.mp4")
+        assert (tmp_path / "Chitãozinho & Xororó - Evidências---dQw4w9WgXcQ.mp4").exists()
+        assert not raw_file.exists()
+
+    def test_normalize_falls_back_to_cleaned_stem_when_offline(self, tmp_path, download_manager):
+        raw_file = tmp_path / "KARAOKE - Banda Local - Minha Música (Karaokê)---abc12345678.mp4"
+        raw_file.write_bytes(b"video")
+
+        with patch("pikaraoke.lib.download_manager.suggest_metadata", side_effect=OSError("offline")):
+            new_path = download_manager._normalize_downloaded_filename(str(raw_file))
+
+        assert new_path == str(tmp_path / "Banda Local - Minha Música---abc12345678.mp4")
+        assert (tmp_path / "Banda Local - Minha Música---abc12345678.mp4").exists()

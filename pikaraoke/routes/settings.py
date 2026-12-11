@@ -13,7 +13,7 @@ from pikaraoke.lib.current_app import (
     get_site_name,
     is_admin,
 )
-from pikaraoke.lib.get_platform import is_linux, is_running_in_docker
+from pikaraoke.lib.get_platform import is_linux, is_running_in_docker, is_windows
 
 _ = flask_babel.gettext
 
@@ -35,6 +35,7 @@ def settings():
         admin_password_set=get_admin_auth().is_password_set(),
         is_pi=k.is_raspberry_pi,
         is_linux=is_linux(),
+        is_windows=is_windows(),
         is_container=is_running_in_docker(),
         youtubedl_version=k.youtubedl_version,
         volume=int(k.volume * 100),
@@ -68,6 +69,8 @@ def settings():
         suggestion_name_order=k.preferences.get_or_default("suggestion_name_order"),
         browse_results_per_page=k.browse_results_per_page,
         per_page_options=per_page_options(k.browse_results_per_page),
+        youtube_search_results=k.preferences.get_or_default("youtube_search_results"),
+        youtube_search_results_options=[5, 10, 15, 20, 30, 50],
         enable_title_tidy=k.enable_title_tidy,
         enable_folder_browsing=k.enable_folder_browsing,
         score_phrases={

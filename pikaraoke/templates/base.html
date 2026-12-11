@@ -7,7 +7,12 @@
   {% else %}
   <title>{{site_title}}</title>
   {% endif %}
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/microphone.png') }}">
   <script type=text/javascript src="{{  url_for('static', filename='jquery-3.7.1.min.js') }}"></script>
   <script src="{{  url_for('static', filename='js.cookie-3.0.5.min.js') }}"></script>
   <script src="{{  url_for('static', filename='socket.io-4.8.3.min.js') }}"></script>
@@ -807,6 +812,19 @@
       {% endfor %}
     </div>
 
+    {% if is_admin() %}
+    <div id="app-update-banner" class="notification is-info is-light is-hidden mb-2 py-2 px-4" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+      <span id="app-update-banner-text" class="is-size-7 has-text-weight-semibold"></span>
+      <div class="buttons mb-0">
+        <button type="button" id="app-update-now-btn" class="button is-small is-primary">
+          <span class="icon is-small"><i class="ph ph-download-simple"></i></span>
+          <span>{% trans %}Update now{% endtrans %}</span>
+        </button>
+        <button type="button" id="app-update-dismiss-btn" class="delete" aria-label="close"></button>
+      </div>
+    </div>
+    {% endif %}
+
     <div class="box" style="margin-top: 5px;">
       {# Written once here rather than per page: the heading is chrome, and its
          text is the same string the <title> tag uses. #}
@@ -881,6 +899,157 @@
       </div>
     </div>
   </div>
+
+  {# Persistent floating mini-player (outside .box so SPA swaps keep it live) #}
+  <div id="mini-player" class="mini-player is-hidden" aria-live="polite">
+    <div class="mini-player-progress">
+      <div class="mini-player-progress-fill" id="mini-player-fill"></div>
+    </div>
+    <div class="mini-player-body">
+      <a class="mini-player-info" href="{{ url_for('home.home') }}">
+        <div class="mini-player-title is-truncated" id="mini-player-title"></div>
+        <div class="mini-player-singer is-truncated">
+          <i class="ph ph-microphone-stage mr-1"></i><span id="mini-player-singer"></span>
+        </div>
+      </a>
+      {% if is_admin() %}
+      <div class="mini-player-controls">
+        <button type="button" id="mini-player-pause" class="mini-player-btn" aria-label="{{ _('Play/Pause') }}" title="{{ _('Play/Pause') }}">
+          <i class="ph ph-pause"></i>
+        </button>
+        <button type="button" id="mini-player-skip" class="mini-player-btn" aria-label="{{ _('Skip') }}" title="{{ _('Skip') }}">
+          <i class="ph ph-skip-forward"></i>
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Fixed mobile bottom navigation bar (outside .box so SPA swaps preserve it) #}
+  <nav class="mobile-bottom-nav" aria-label="{{ _('Mobile navigation') }}">
+    <a href="{{ url_for('home.home') }}" data-nav="home">
+      <i class="ph ph-house"></i>
+      <span>{% trans %}Home{% endtrans %}</span>
+    </a>
+    <a href="{{ url_for('queue.queue') }}" data-nav="queue">
+      <i class="ph ph-queue"></i>
+      <span>{% trans %}Queue{% endtrans %}</span>
+      <span id="mobile-queue-badge" class="nav-badge is-hidden">0</span>
+    </a>
+    <a href="{{ url_for('files.browse') }}" data-nav="browse">
+      <i class="ph ph-vinyl-record"></i>
+      <span>{% trans %}Songs{% endtrans %}</span>
+    </a>
+    <a href="{{ url_for('search.search') }}" data-nav="search">
+      <i class="ph ph-music-notes-plus"></i>
+      <span>{% trans %}Add New{% endtrans %}</span>
+    </a>
+  </nav>
+
+  <script>
+    $(function () {
+      var miniDuration = null;
+
+      function updateMiniPlayer(np) {
+        var $mini = $('#mini-player');
+        if (!$mini.length) return;
+        var hasSong = !!(np && np.now_playing);
+        $mini.toggleClass('is-hidden', !hasSong);
+        var isHome = $mini.hasClass('is-on-home');
+        $('body').toggleClass('has-mini-player', hasSong && !isHome);
+        if (!hasSong) {
+          miniDuration = null;
+          return;
+        }
+        $('#mini-player-title').text(np.now_playing);
+        $('#mini-player-singer').text(np.now_playing_user || '');
+        miniDuration = np.now_playing_duration || null;
+        var pos = np.now_playing_position || 0;
+        var ratio = miniDuration ? Math.max(0, Math.min(1, pos / miniDuration)) : 0;
+        $('#mini-player-fill').css('transform', 'scaleX(' + ratio + ')');
+        var $icon = $('#mini-player-pause i');
+        if ($icon.length) {
+          if (window.isNowPlaying(np)) {
+            $icon.removeClass('ph-play').addClass('ph-pause');
+          } else {
+            $icon.removeClass('ph-pause').addClass('ph-play');
+          }
+        }
+      }
+
+      function refreshQueueBadge() {
+        $.getJSON(window.pikaraokeConfig.basePath + '/api/get_queue', function (q) {
+          var count = Array.isArray(q) ? q.length : 0;
+          var $badge = $('#mobile-queue-badge');
+          $badge.text(count).toggleClass('is-hidden', count === 0);
+        });
+      }
+
+      if (typeof window.socket !== 'undefined') {
+        window.socket.on('now_playing', updateMiniPlayer);
+        window.socket.on('queue_update', refreshQueueBadge);
+        window.socket.on('playback_position', function (data) {
+          if (!miniDuration || !data || typeof data.position !== 'number') return;
+          var ratio = Math.max(0, Math.min(1, data.position / miniDuration));
+          $('#mini-player-fill').css('transform', 'scaleX(' + ratio + ')');
+        });
+      }
+
+      $('#mini-player-pause').on('click', function () {
+        $.post(window.pikaraokeConfig.basePath + '/api/pause');
+      });
+
+      $('#mini-player-skip').on('click', function () {
+        window.confirmAction({
+          title: window.translations.skipTitle,
+          message: window.translations.confirmSkipTrack,
+          confirmLabel: window.translations.skipAction,
+          confirmIcon: 'ph-skip-forward',
+          danger: true
+        }).done(function () {
+          $.post(window.pikaraokeConfig.basePath + '/api/skip');
+        });
+      });
+
+      $.getJSON(window.pikaraokeConfig.basePath + '/api/now_playing', updateMiniPlayer);
+      refreshQueueBadge();
+      if (typeof window.highlightNavItem === 'function') {
+        window.highlightNavItem(window.location.pathname);
+      }
+
+      {% if is_admin() %}
+      // Check once per browser session for a newer Meu Karaoke version
+      if (!sessionStorage.getItem('appUpdateDismissed')) {
+        $.getJSON(window.pikaraokeConfig.basePath + '/api/app_update', function (info) {
+          if (info && info.update_available && info.latest_version) {
+            var msg = {{ _('New version available: {version}') | tojson }}.replace('{version}', info.latest_version);
+            $('#app-update-banner-text').text(msg);
+            $('#app-update-banner').removeClass('is-hidden');
+          }
+        });
+      }
+      $('#app-update-dismiss-btn').on('click', function () {
+        sessionStorage.setItem('appUpdateDismissed', '1');
+        $('#app-update-banner').addClass('is-hidden');
+      });
+      $('#app-update-now-btn').on('click', function () {
+        var $btn = $(this);
+        $btn.addClass('is-loading').prop('disabled', true);
+        $.ajax({
+          url: window.pikaraokeConfig.basePath + '/api/components/update',
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ component: 'pikaraoke' })
+        }).done(function () {
+          showNotification({{ _('Downloading update in background...') | tojson }}, 'is-info');
+        }).fail(function () {
+          $btn.removeClass('is-loading').prop('disabled', false);
+          showNotification({{ _('Could not start update.') | tojson }}, 'is-danger');
+        });
+      });
+      {% endif %}
+    });
+  </script>
   {% endif %}
 
 

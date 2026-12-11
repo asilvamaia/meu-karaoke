@@ -20,6 +20,7 @@ import hashlib
 import logging
 import os
 import platform
+import shutil
 import sys
 
 from pikaraoke.lib.get_platform import (
@@ -91,13 +92,20 @@ def binary_path() -> str:
 def ytdlp_command() -> list[str]:
     """Return the command to invoke yt-dlp.
 
-    Prefers the managed standalone binary once it is on disk; otherwise falls
-    back to the pinned module. Resolved per call so a download that lands after
-    startup is picked up without a restart.
+    Prefers the managed standalone binary once it is on disk; then checks for a
+    bundled/PATH ``yt-dlp`` binary (essential for PyInstaller frozen builds where
+    ``sys.executable`` is PiKaraoke itself); otherwise falls back to the pinned
+    Python module. Resolved per call so a download that lands after startup is
+    picked up without a restart.
     """
     path = binary_path()
     if os.path.exists(path):
         return [path]
+    if getattr(sys, "frozen", False):
+        which_path = shutil.which("yt-dlp")
+        if which_path:
+            return [which_path]
+        return ["yt-dlp"]
     return [sys.executable, "-m", "yt_dlp"]
 
 

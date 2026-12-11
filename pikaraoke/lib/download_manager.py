@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import re
 import subprocess
 import uuid
 from queue import Queue
@@ -13,6 +15,8 @@ from gevent import Greenlet, spawn
 
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.get_platform import is_windows
+from pikaraoke.lib.metadata_parser import regex_tidy, sanitize_filename, youtube_id_suffix
+from pikaraoke.lib.metadata_providers import ITunesProvider, suggest_metadata
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.queue_manager import QueueManager
 from pikaraoke.lib.song_manager import SongManager
@@ -25,6 +29,31 @@ from pikaraoke.lib.youtube_dl import (
     canonical_youtube_url,
     get_youtube_id_from_url,
 )
+
+# Minimum iTunes match score required to auto-format a downloaded filename as "Artist - Title".
+_AUTO_RENAME_MIN_SCORE = 85
+
+_EXTRA_KARAOKE_RE = re.compile(
+    r"(?:\bvers[aã]o\s+karaok[eê]\b|\bkaraok[eê]\s+vers[aã]o\b|\bkaraok[eê]\b|\bplayback\b)",
+    re.IGNORECASE,
+)
+_EMPTY_BRACKETS_RE = re.compile(r"\s*[\(\[\{]\s*[-–—|/,]*\s*[\)\]\}]")
+_MULTI_SEP_RE = re.compile(r"(?:\s*[-–—|]\s*){2,}")
+_EDGE_SEP_RE = re.compile(r"^[\s\-–—|:;,./]+|[\s\-–—|:;,./]+$")
+_MULTI_SPACE_RE = re.compile(r"\s{2,}")
+
+
+def clean_downloaded_stem(raw_stem: str) -> str:
+    """Strip karaoke/noise words from a downloaded video stem while preserving Artist - Title."""
+    tidied = regex_tidy(raw_stem) or raw_stem
+    cleaned = _EXTRA_KARAOKE_RE.sub("", tidied)
+    cleaned = _EMPTY_BRACKETS_RE.sub("", cleaned)
+    cleaned = _MULTI_SEP_RE.sub(" - ", cleaned)
+    cleaned = _MULTI_SPACE_RE.sub(" ", cleaned)
+    cleaned = _EDGE_SEP_RE.sub("", cleaned).strip()
+    cleaned = sanitize_filename(cleaned)
+    return cleaned or sanitize_filename(raw_stem)
+
 
 # YouTube refuses a freshly resolved URL with a 403 on roughly half of all downloads,
 # regardless of the format selected, and re-extracting from scratch is the only known
@@ -529,6 +558,7 @@ class DownloadManager:
                     logging.warning("No video ID available to find downloaded song")
 
             if song_path:
+                song_path = self._normalize_downloaded_filename(song_path)
                 self._events.emit("song_downloaded", song_path, video_id)
             else:
                 logging.warning(
@@ -545,3 +575,55 @@ class DownloadManager:
                     )
 
         return rc
+
+    def _normalize_downloaded_filename(self, song_path: str) -> str:
+        """Clean karaoke noise and format downloaded filename as 'Artist - Title' on disk.
+
+        Preserves the ``---<youtube_id>`` suffix so duplicate detection, format badges,
+        and YouTube thumbnails continue working, while ensuring the file is indexed
+        under the artist's letter in A-Z browsing and never contains 'karaoke'.
+        """
+        if not os.path.exists(song_path):
+            return song_path
+
+        dir_name = os.path.dirname(song_path)
+        stem, ext = os.path.splitext(os.path.basename(song_path))
+        suffix = youtube_id_suffix(song_path) or ""
+        raw_stem = stem[: -len(suffix)] if suffix else stem
+
+        cleaned = clean_downloaded_stem(raw_stem)
+        target_stem = cleaned
+
+        try:
+            country = self._preferences.get_or_default("itunes_search_country") or "BR"
+            suggestions = suggest_metadata(
+                cleaned,
+                provider=ITunesProvider(country=country),
+                limit=1,
+                artist_first=True,
+            )
+            if suggestions and suggestions[0].get("score", 0) >= _AUTO_RENAME_MIN_SCORE:
+                proposal = suggestions[0].get("display", "").strip()
+                if proposal:
+                    target_stem = clean_downloaded_stem(proposal)
+        except Exception as exc:
+            logging.debug("Auto-metadata lookup skipped for '%s': %s", cleaned, exc)
+
+        if not target_stem:
+            return song_path
+
+        new_path = os.path.join(dir_name, f"{target_stem}{suffix}{ext}")
+        if os.path.normcase(new_path) == os.path.normcase(song_path):
+            return song_path
+
+        if os.path.exists(new_path):
+            logging.info("Skipping auto-rename; target already exists: %s", new_path)
+            return song_path
+
+        try:
+            os.rename(song_path, new_path)
+            logging.info("Normalized downloaded filename: '%s' -> '%s'", os.path.basename(song_path), os.path.basename(new_path))
+            return new_path
+        except OSError as exc:
+            logging.warning("Could not rename downloaded file '%s': %s", song_path, exc)
+            return song_path

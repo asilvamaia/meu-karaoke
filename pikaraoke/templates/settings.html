@@ -363,6 +363,125 @@
 				});
 				showNotification({{ _('Library sync complete') | tojson }}, "is-success");
 			});
+
+			// Component updates manager
+			var componentPollTimer = null;
+
+			function renderComponents(data) {
+				var $list = $("#component-updates-list");
+				$list.empty();
+				var job = data.job || {};
+				var isRunning = Boolean(job.running);
+
+				$("#check-updates-btn").prop("disabled", isRunning);
+				$("#update-all-components-btn").prop("disabled", isRunning).toggleClass("is-loading", isRunning);
+
+				if (isRunning && job.current_component) {
+					$("#component-update-status")
+						.removeClass("is-hidden is-danger is-success")
+						.addClass("is-info")
+						.text({{ _('Updating component:') | tojson }} + " " + job.current_component + "...");
+				} else if (job.results && job.results.length > 0) {
+					var anyFailed = job.results.some(function(r) { return !r.success; });
+					var summary = job.results.map(function(r) { return r.message; }).join(" | ");
+					$("#component-update-status")
+						.removeClass("is-hidden is-info is-danger is-success")
+						.addClass(anyFailed ? "is-warning" : "is-success")
+						.text(summary);
+				}
+
+				(data.components || []).forEach(function(comp) {
+					var isThisUpdating = isRunning && job.current_component === comp.id;
+					var $row = $('<div class="panel-block px-5 py-3 is-justify-content-space-between"></div>');
+					var $info = $('<span></span>');
+					var $title = $('<strong></strong>').text(comp.name);
+					$info.append($title);
+
+					var $meta = $('<span class="is-block is-size-7 has-text-grey-light"></span>');
+					var metaText = {{ _('Installed:') | tojson }} + " " + comp.installed_version;
+					if (comp.latest_version) {
+						metaText += " • " + {{ _('Latest:') | tojson }} + " " + comp.latest_version;
+					}
+					$meta.text(metaText);
+					if (comp.update_available) {
+						$meta.append(' ').append($('<span class="tag is-warning is-light ml-1"></span>').text({{ _('Update available') | tojson }}));
+					} else if (comp.latest_version) {
+						$meta.append(' ').append($('<span class="tag is-success is-light ml-1"></span>').text({{ _('Up to date') | tojson }}));
+					}
+					$info.append($meta);
+
+					if (comp.note) {
+						$info.append($('<span class="is-block is-size-7 has-text-warning"></span>').text(comp.note));
+					}
+
+					var $actions = $('<div class="buttons mb-0 ml-4 is-flex-shrink-0"></div>');
+					var $btn = $('<button type="button" class="button is-small is-primary component-update-btn"></button>')
+						.attr("data-component", comp.id)
+						.text({{ _('Update') | tojson }})
+						.prop("disabled", isRunning || !comp.can_auto_update)
+						.toggleClass("is-loading", isThisUpdating);
+					$actions.append($btn);
+
+					if (comp.release_url) {
+						var $link = $('<a class="button is-small is-dark" target="_blank" rel="noopener"></a>')
+							.attr("href", comp.release_url)
+							.text("GitHub");
+						$actions.append($link);
+					}
+
+					$row.append($info).append($actions);
+					$list.append($row);
+				});
+
+				if (isRunning && !componentPollTimer) {
+					componentPollTimer = setInterval(function() { loadComponentsStatus(false); }, 2500);
+				} else if (!isRunning && componentPollTimer) {
+					clearInterval(componentPollTimer);
+					componentPollTimer = null;
+				}
+			}
+
+			function loadComponentsStatus(checkRemote) {
+				var url = "{{ url_for('admin.components_status') }}" + (checkRemote ? "?check=1" : "");
+				if (checkRemote) {
+					$("#check-updates-btn").addClass("is-loading").prop("disabled", true);
+				}
+				$.getJSON(url, function(data) {
+					renderComponents(data);
+				}).always(function() {
+					$("#check-updates-btn").removeClass("is-loading");
+				});
+			}
+
+			function triggerComponentUpdate(target) {
+				$.ajax({
+					url: "{{ url_for('admin.components_update') }}",
+					type: "POST",
+					contentType: "application/json",
+					data: JSON.stringify({ component: target })
+				}).done(function() {
+					loadComponentsStatus(false);
+				}).fail(function(xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.error) || {{ _('Update already in progress or failed to start.') | tojson }};
+					showNotification(msg, "is-warning");
+					loadComponentsStatus(false);
+				});
+			}
+
+			$("#check-updates-btn").click(function() {
+				loadComponentsStatus(true);
+			});
+
+			$("#update-all-components-btn").click(function() {
+				triggerComponentUpdate("all");
+			});
+
+			$(document).on("click", ".component-update-btn", function() {
+				var comp = $(this).data("component");
+				if (comp) triggerComponentUpdate(comp);
+			});
+
+			loadComponentsStatus(false);
 		{% endif %}
 		});
 	</script>
@@ -684,6 +803,19 @@
 						</select>
 					</div>
 				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<label for="pref-youtube-search-results">
+						{# MSG: Label for the dropdown choosing how many results to show when searching YouTube to add songs. #} {% trans %}YouTube search results{% endtrans %}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Number of results shown when searching for new songs.{% endtrans %}</span>
+					</label>
+					<div class="select is-flex-shrink-0 ml-4">
+						<select id="pref-youtube-search-results" class="user-preference-input" data-pref="youtube_search_results" data-start-value="{{ youtube_search_results }}">
+							{% for n in youtube_search_results_options %}
+							<option value="{{ n }}" {% if youtube_search_results == n %}selected{% endif %}>{{ n }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
 				<label class="panel-block px-5 py-3 is-justify-content-space-between">
 					<span>
 						{# MSG: Checkbox label which enables automatic cleanup of YouTube song titles #} {% trans %}Enable automatic YouTube title cleanup{% endtrans %}
@@ -821,6 +953,21 @@
 		</div>
 
 		<div class="card mt-5">
+			<header class="card-header py-3 px-5 is-justify-content-space-between is-align-items-center">
+				{# MSG: Title of the component updates section on the settings page. #}
+				<h3 class="m-0">{% trans %}Component Updates{% endtrans %}</h3>
+				<div class="buttons mb-0">
+					<button id="check-updates-btn" type="button" class="button is-small is-info is-outlined">{% trans %}Check for updates{% endtrans %}</button>
+					<button id="update-all-components-btn" type="button" class="button is-small is-primary">{% trans %}Update all{% endtrans %}</button>
+				</div>
+			</header>
+			<div id="component-update-status" class="notification is-light is-hidden m-3 py-2 px-4 is-size-7"></div>
+			<div id="component-updates-list" class="panel is-shadowless mb-0">
+				<div class="panel-block px-5 py-3 has-text-grey-light is-size-7">{% trans %}Loading...{% endtrans %}</div>
+			</div>
+		</div>
+
+		<div class="card mt-5">
 			<header class="card-header py-3 px-5">
 				{# MSG: Title of the admin section. #}
 				<h3 class="m-0">{% trans %}Admin{% endtrans %}</h3>
@@ -901,7 +1048,7 @@
 						{# MSG: Text for button which turns off Pikaraoke for everyone using it at your house. #}
 						<a id="quit-link" class="button is-danger is-outlined" href="{{ url_for('admin.quit') }}">{% trans %}Quit Pikaraoke{% endtrans %}</a>
 						{# Host power control is meaningless in a container: only "Quit" applies. #}
-						{% if (is_pi or is_linux) and not is_container %}
+						{% if (is_pi or is_linux or is_windows) and not is_container %}
 							{# MSG: Text for button which reboots the machine running Pikaraoke. #}
 							<a id="restart-link" class="button is-danger is-outlined" href="{{ url_for('admin.reboot') }}">{% trans %}Reboot System{% endtrans %}</a>
 

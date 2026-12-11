@@ -28,12 +28,22 @@
         const segment = path === '/' ? 'home' : path.split('/')[1];
 
         $('.navbar-item').removeClass('is-active');
+        $('.mobile-bottom-nav a').removeClass('is-active');
 
         // Nav ids are plain words. A path segment that is not one belongs to no
         // nav item, and interpolated into a selector it would throw out of
         // querySelectorAll and abandon the rest of the caller.
         if (/^[\w-]+$/.test(segment)) {
             $('#' + segment).addClass('is-active');
+            $('.mobile-bottom-nav a[data-nav="' + segment + '"]').addClass('is-active');
+        }
+
+        // Hide the floating mini-player on the Home page (which already has the full player)
+        var $mini = $('#mini-player');
+        if ($mini.length) {
+            var isHome = segment === 'home';
+            $mini.toggleClass('is-on-home', isHome);
+            $('body').toggleClass('has-mini-player', !isHome && !$mini.hasClass('is-hidden'));
         }
     };
 

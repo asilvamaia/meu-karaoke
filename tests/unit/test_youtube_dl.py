@@ -408,7 +408,11 @@ class TestGetYoutubedlVersion:
         """Test that --version flag is passed."""
         with patch("subprocess.check_output", return_value=b"2024.01.01") as mock_check:
             get_youtubedl_version()
-            mock_check.assert_called_once_with([sys.executable, "-m", "yt_dlp", "--version"])
+            mock_check.assert_called_once_with(
+                [sys.executable, "-m", "yt_dlp", "--version"],
+                stdin=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
 
 
 class TestUpgradeYoutubedl:

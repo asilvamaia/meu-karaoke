@@ -24,12 +24,15 @@ def search():
     search_string = request.args.get("search_string")
     if search_string:
         non_karaoke = request.args.get("non_karaoke") == "true"
+        num_results = k.preferences.get_or_default("youtube_search_results")
         if non_karaoke:
-            search_results = get_search_results(search_string)
+            search_results = get_search_results(search_string, num_results=num_results)
         else:
             # Quoting makes the term a hard requirement, not a ranking hint:
             # 91% karaoke results against 82% unquoted, over 60 tail results.
-            search_results = get_search_results(f'{search_string} "karaoke"')
+            search_results = get_search_results(
+                f'{search_string} "karaoke"', num_results=num_results
+            )
     else:
         search_string = None
         search_results = None

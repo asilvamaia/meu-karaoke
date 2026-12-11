@@ -10,13 +10,20 @@ import threading
 import time
 
 import flask_babel
-from flask import Response, flash, redirect, session, url_for
+from flask import Response, flash, jsonify, redirect, request, session, url_for
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
 from pikaraoke.karaoke import Karaoke
 from pikaraoke.lib.auth import grant_admin_session, log_in, public
+from pikaraoke.lib.component_updater import (
+    COMPONENTS,
+    check_app_update,
+    component_update_manager,
+    get_all_components_status,
+)
 from pikaraoke.lib.current_app import get_admin_auth, get_karaoke_instance
+from pikaraoke.lib.get_platform import is_windows
 from pikaraoke.lib.youtube_dl import get_youtubedl_version, upgrade_youtubedl
 
 _ = flask_babel.gettext
@@ -42,6 +49,8 @@ _SYSTEMCTL = ["systemctl", "--no-ask-password"]
 HostStep = tuple[str, list[str]]
 _SHUTDOWN: HostStep = ("Shutting down", [*_SYSTEMCTL, "poweroff"])
 _REBOOT: HostStep = ("Rebooting", [*_SYSTEMCTL, "reboot"])
+_WIN_SHUTDOWN: HostStep = ("Shutting down", ["shutdown", "/s", "/t", "0"])
+_WIN_REBOOT: HostStep = ("Rebooting", ["shutdown", "/r", "/t", "0"])
 _EXPAND: HostStep = ("Expanding the filesystem", ["raspi-config", "--expand-rootfs"])
 
 
@@ -129,10 +138,11 @@ def quit():
 @admin_bp.route("/shutdown", methods=["POST"])
 def shutdown():
     """Shut down the host system."""
+    step = _WIN_SHUTDOWN if is_windows() else _SHUTDOWN
     return _announce_halt(
         # MSG: Message shown after shutting down the system.
         _("Shutting down system now!"),
-        [_SHUTDOWN],
+        [step],
         # MSG: Message shown when the system refuses to let pikaraoke shut it down.
         _("Shutdown failed: pikaraoke does not have permission to power off this system."),
     )
@@ -141,10 +151,11 @@ def shutdown():
 @admin_bp.route("/reboot", methods=["POST"])
 def reboot():
     """Reboot the host system."""
+    step = _WIN_REBOOT if is_windows() else _REBOOT
     return _announce_halt(
         # MSG: Message shown after rebooting the system.
         _("Rebooting system now!"),
-        [_REBOOT],
+        [step],
         # MSG: Message shown when the system refuses to let pikaraoke reboot it.
         _("Reboot failed: pikaraoke does not have permission to restart this system."),
     )
@@ -220,3 +231,78 @@ def logout():
     # MSG: Message shown after logging out as admin successfully
     flash(_("Logged out of admin mode!"), "is-success")
     return redirect(url_for("settings.settings"))
+
+
+_APP_UPDATE_CACHE: dict[str, object] = {"ts": 0.0, "data": None}
+_APP_UPDATE_CACHE_TTL = 600.0
+
+
+@admin_bp.route("/api/app_update", methods=["GET"])
+def app_update_check():
+    """Return cached status of whether a newer Meu Karaoke version is available."""
+    now = time.time()
+    force = request.args.get("force", "0").lower() in ("1", "true", "yes")
+    cached_data = _APP_UPDATE_CACHE.get("data")
+    if force or cached_data is None or (now - float(_APP_UPDATE_CACHE.get("ts", 0.0))) > _APP_UPDATE_CACHE_TTL:
+        k = get_karaoke_instance()
+        info = check_app_update(timeout=4.0, preferences=k.preferences)
+        cached_data = {
+            "current_version": info.current_version,
+            "latest_version": info.latest_version,
+            "update_available": info.update_available,
+            "download_url": info.download_url,
+            "release_url": info.release_url,
+            "notes": info.notes,
+        }
+        _APP_UPDATE_CACHE["data"] = cached_data
+        _APP_UPDATE_CACHE["ts"] = now
+    return jsonify(cached_data)
+
+
+@admin_bp.route("/api/components/status", methods=["GET"])
+def components_status():
+    """Return installed/latest versions for managed components and active job state."""
+    check_remote = request.args.get("check", "0").lower() in ("1", "true", "yes")
+    return jsonify(
+        {
+            "components": get_all_components_status(check_remote=check_remote),
+            "job": component_update_manager.get_job_state(),
+        }
+    )
+
+
+@admin_bp.route("/api/components/update", methods=["POST"])
+def components_update():
+    """Trigger a background update for one component or all components."""
+    payload = request.get_json(silent=True) or request.form or {}
+    target = str(payload.get("component", "")).strip().lower()
+    if target != "all" and target not in COMPONENTS:
+        return (
+            jsonify(
+                {
+                    "error": f"Invalid component '{target}'. Expected one of: all, {', '.join(COMPONENTS)}"
+                }
+            ),
+            400,
+        )
+
+    k = get_karaoke_instance()
+    started = component_update_manager.start_update(target, k=k)
+    if not started:
+        return (
+            jsonify(
+                {
+                    "status": "already_running",
+                    "job": component_update_manager.get_job_state(),
+                }
+            ),
+            409,
+        )
+
+    return jsonify(
+        {
+            "status": "started",
+            "component": target,
+            "job": component_update_manager.get_job_state(),
+        }
+    )

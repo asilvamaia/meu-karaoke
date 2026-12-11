@@ -25,7 +25,9 @@ from pikaraoke.constants import LANGUAGES
 from pikaraoke.lib.admin_auth import AdminAuth
 from pikaraoke.lib.args import parse_pikaraoke_args
 from pikaraoke.lib.auth import document_auth, install_auth_gate
+from pikaraoke.lib.branding import APP_NAME
 from pikaraoke.lib.browser import Browser
+from pikaraoke.lib.component_updater import prompt_windows_startup_update
 from pikaraoke.lib.current_app import favourite_paths, get_karaoke_instance, is_admin
 from pikaraoke.lib.ffmpeg import is_ffmpeg_installed
 from pikaraoke.lib.file_resolver import delete_tmp_dir
@@ -34,6 +36,7 @@ from pikaraoke.lib.login_throttle import LoginThrottle
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
 from pikaraoke.lib.song_manager import SongManager
 from pikaraoke.lib.url_prefix import BasePathMiddleware
+from pikaraoke.lib.windows_runtime import configure_runtime_path
 from pikaraoke.lib.youtube_dl import upgrade_youtubedl
 from pikaraoke.routes import API_BLUEPRINTS, INTERNAL_BLUEPRINTS
 from pikaraoke.routes.socket_events import setup_socket_events
@@ -69,7 +72,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # Not SESSION_COOKIE_SECURE: on plain HTTP the browser would never send it back.
 app.permanent_session_lifetime = datetime.timedelta(days=90)
 app.jinja_env.add_extension("jinja2.ext.i18n")
-app.config["BABEL_TRANSLATION_DIRECTORIES"] = "translations"
+app.config["BABEL_TRANSLATION_DIRECTORIES"] = str(Path(__file__).parent / "translations")
 app.config["JSON_SORT_KEYS"] = False
 app.config["APPLICATION_ROOT"] = args.base_path or "/"
 app.config["SESSION_COOKIE_PATH"] = args.base_path or "/"
@@ -170,7 +173,11 @@ def compile_translations() -> None:
 
     Uses _stdlib_subprocess_run (saved before monkey patching) because this runs
     before the gevent event loop is active — the patched version deadlocks here.
+    In frozen PyInstaller builds, .mo files are pre-compiled during the build.
     """
+    if getattr(sys, "frozen", False):
+        return
+
     translations_dir = Path(__file__).parent / "translations"
     if not translations_dir.exists():
         return
@@ -212,6 +219,7 @@ def main() -> None:
     Initializes the Flask server, Karaoke engine, and splash screen.
     Blocks until the application is terminated.
     """
+    configure_runtime_path()
     compile_translations()
     platform = get_platform()
 
@@ -321,7 +329,13 @@ def main() -> None:
         )
 
     # expose shared configuration variables to the flask app
-    app.config["SITE_NAME"] = "PiKaraoke"
+    app.config["SITE_NAME"] = APP_NAME
+
+    # On Windows desktop launch, check for a newer Meu Karaoke version and offer immediate update.
+    if is_windows() and not args.hide_splash_screen:
+        if prompt_windows_startup_update(k.preferences):
+            k.stop()
+            sys.exit(0)
 
     # Expose some functions to jinja templates. The session globals are bound at
     # import instead; these two need the Karaoke instance, which only exists here.

@@ -45,7 +45,11 @@ def get_youtubedl_version() -> str:
     """
     try:
         cmd = ytdlp_command() + ["--version"]
-        return subprocess.check_output(cmd).strip().decode("utf8")
+        return (
+            subprocess.check_output(cmd, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            .strip()
+            .decode("utf8")
+        )
     except (subprocess.CalledProcessError, FileNotFoundError, PermissionError) as e:
         logging.warning(f"Could not get yt-dlp version: {e}")
         return "Not found"
@@ -265,23 +269,29 @@ def build_ytdl_download_command(
     return cmd
 
 
-def get_search_results(query: str) -> list[SearchResult]:
+def get_search_results(query: str, num_results: int = 10) -> list[SearchResult]:
     """Search YouTube for videos matching the query.
 
     Args:
         query: Search query string, passed to YouTube verbatim. Quoting is the
             caller's, and reaches YouTube as part of the query text.
+        num_results: Maximum number of search results to return (clamped to 1-50).
 
     Returns:
         One SearchResult per hit, in the order yt-dlp reported them.
     """
     logging.info(f"Searching YouTube for: {query}")
-    num_results = 10
-    yt_search = f"ytsearch{num_results}:{query}"
+    try:
+        count = max(1, min(50, int(num_results)))
+    except (TypeError, ValueError):
+        count = 10
+    yt_search = f"ytsearch{count}:{query}"
     cmd = ytdlp_command() + ["-j", "--no-playlist", "--flat-playlist", yt_search]
     logging.debug(f"yt-dlp search command: {' '.join(cmd)}")
     try:
-        output = subprocess.check_output(cmd).decode("utf-8", "ignore")
+        output = subprocess.check_output(
+            cmd, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        ).decode("utf-8", "ignore")
         logging.debug(f"Search results: {output}")
         results = []
         for line in output.split("\n"):

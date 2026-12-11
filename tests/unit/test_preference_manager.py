@@ -283,6 +283,7 @@ def test_preference_manager_defaults_exist():
         "cdg_pixel_scaling",
         "avsync",
         "browse_results_per_page",
+        "youtube_search_results",
         "low_score_phrases",
         "mid_score_phrases",
         "high_score_phrases",
@@ -296,6 +297,8 @@ def test_preference_manager_defaults_exist():
         "metadata_provider",
         "itunes_search_country",
         "suggestion_name_order",
+        "update_manifest_url",
+        "update_github_repo",
     }
 
     assert set(PreferenceManager.DEFAULTS.keys()) == expected_keys

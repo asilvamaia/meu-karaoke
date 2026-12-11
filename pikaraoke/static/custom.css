@@ -14,41 +14,42 @@
      box, so moving the box moves all of them. The page around the box is the one
      surface beyond Bulma's ramp. Bulma keeps text on its own hue and saturation,
      so both pairs are set. */
-  --bulma-scheme-h: 182;
-  --bulma-scheme-s: 7%;
-  --bulma-text-h: 182deg;
-  --bulma-text-s: 7%;
-  --bulma-scheme-main-l: 22%;
-  --bulma-scheme-main-bis-l: calc(var(--bulma-scheme-main-l) + 2%);
-  --bulma-scheme-main-ter-l: calc(var(--bulma-scheme-main-l) + 4%);
-  --bulma-background-l: calc(var(--bulma-scheme-main-l) + 5%);
+  --bulma-scheme-h: 222;
+  --bulma-scheme-s: 32%;
+  --bulma-text-h: 214deg;
+  --bulma-text-s: 28%;
+  --bulma-scheme-main-l: 15%;
+  --bulma-scheme-main-bis-l: calc(var(--bulma-scheme-main-l) + 3%);
+  --bulma-scheme-main-ter-l: calc(var(--bulma-scheme-main-l) + 5%);
+  --bulma-background-l: calc(var(--bulma-scheme-main-l) + 7%);
   --bulma-border-weak-l: calc(var(--bulma-scheme-main-l) + 12%);
-  --bulma-border-l: calc(var(--bulma-scheme-main-l) + 15%);
-  --bulma-body-background-color:
-    hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), calc(var(--bulma-scheme-main-l) - 9%));
-  --bulma-text-weak-l: 58%;
-  --bulma-text-l: 87%;
-  --bulma-text-strong-l: 95%;
+  --bulma-border-l: calc(var(--bulma-scheme-main-l) + 16%);
+  --bulma-body-background-color: #090e1a;
+  --bulma-text-weak-l: 64%;
+  --bulma-text-l: 90%;
+  --bulma-text-strong-l: 97%;
 
-  --bulma-primary-h: 211deg;
-  --bulma-primary-s: 40%;
-  --bulma-primary-l: 36%;
-  --bulma-link-h: 168deg;
-  --bulma-link-s: 76%;
-  --bulma-link-l: 42%;
-  --bulma-info-h: 204deg;
-  --bulma-info-s: 71%;
-  --bulma-info-l: 53%;
-  /* Add-to-queue's colour on every page: a soft true green, clear of the link teal. */
-  --bulma-success-h: 128deg;
-  --bulma-success-s: 45%;
-  --bulma-success-l: 52%;
-  --bulma-warning-h: 45deg;
-  --bulma-warning-s: 89%;
-  --bulma-warning-l: 50%;
-  --bulma-danger-h: 6deg;
-  --bulma-danger-s: 78%;
-  --bulma-danger-l: 57%;
+  --bulma-primary-h: 221deg;
+  --bulma-primary-s: 78%;
+  --bulma-primary-l: 52%;
+  --bulma-link-h: 172deg;
+  --bulma-link-s: 72%;
+  --bulma-link-l: 48%;
+  --bulma-info-h: 199deg;
+  --bulma-info-s: 85%;
+  --bulma-info-l: 54%;
+  /* Add-to-queue's colour on every page: a vibrant emerald green. */
+  --bulma-success-h: 152deg;
+  --bulma-success-s: 62%;
+  --bulma-success-l: 46%;
+  --bulma-warning-h: 43deg;
+  --bulma-warning-s: 96%;
+  --bulma-warning-l: 56%;
+  --bulma-danger-h: 355deg;
+  --bulma-danger-s: 82%;
+  --bulma-danger-l: 58%;
+
+  --bulma-radius: 0.65rem;
 
   /* Bulma picks each accent's ink from a lightness ladder compiled for its own
      accent, and does not recompute it when the accent changes. Its primary is a
@@ -895,4 +896,304 @@ td {
    an is-hidden + is-flex element never hides. Load-bearing, keep. */
 .is-hidden {
   display: none !important;
+}
+
+
+/* ===================================
+   MODERN KARAOKE NIGHT UI ENHANCEMENTS
+   =================================== */
+html,
+body {
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(45, 212, 191, 0.1), transparent 38%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.navbar.is-primary {
+  background: linear-gradient(135deg, rgba(24, 38, 68, 0.94), rgba(15, 23, 42, 0.94));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.container > .box {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.card {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+
+.button {
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.button:active:not([disabled]) {
+  transform: scale(0.97);
+}
+
+/* Reserve breathing room at bottom for persistent mini-player & mobile bottom nav */
+body.has-mini-player {
+  padding-bottom: 5.5rem;
+}
+@media screen and (max-width: 768px) {
+  body {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  body.has-mini-player {
+    padding-bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ===================================
+   MOBILE BOTTOM NAVIGATION BAR
+   =================================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+  }
+  .mobile-bottom-nav a {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0.35rem 0.25rem;
+    border-radius: 0.6rem;
+    color: rgba(203, 213, 225, 0.78);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .mobile-bottom-nav a .ph {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .mobile-bottom-nav a.is-active {
+    color: var(--bulma-link);
+    background-color: rgba(45, 212, 191, 0.12);
+    font-weight: 700;
+  }
+  .mobile-bottom-nav .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 1.35rem);
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.28rem;
+    border-radius: 999px;
+    background: var(--bulma-primary);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-bottom-nav .nav-badge.is-hidden {
+    display: none;
+  }
+}
+
+/* ===================================
+   PERSISTENT FLOATING MINI-PLAYER
+   =================================== */
+.mini-player {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1rem;
+  width: min(680px, calc(100% - 1.5rem));
+  z-index: 39;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.85rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mini-player.is-hidden,
+.mini-player.is-on-home {
+  display: none !important;
+}
+
+@media screen and (max-width: 768px) {
+  .mini-player {
+    bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 1rem);
+  }
+}
+
+.mini-player-progress {
+  height: 3px;
+  background: rgba(148, 163, 184, 0.2);
+  width: 100%;
+}
+.mini-player-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--bulma-primary), var(--bulma-link));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1s linear;
+}
+
+.mini-player-body {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.mini-player-info {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.mini-player-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--bulma-warning);
+}
+.mini-player-singer {
+  font-size: 0.75rem;
+  color: rgba(203, 213, 225, 0.8);
+}
+
+.mini-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.mini-player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.mini-player-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.mini-player-btn:active {
+  transform: scale(0.92);
+}
+
+/* ===================================
+   UNIFIED QUICK SEARCH ON HOME
+   =================================== */
+.home-quick-search {
+  max-width: 560px;
+  margin-bottom: 1.25rem;
+}
+.home-quick-search-results {
+  margin-top: 0.5rem;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: var(--bulma-radius);
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.home-quick-search-results .table {
+  margin-bottom: 0 !important;
+  background: transparent;
+}
+.home-quick-search-results .pagination,
+.home-quick-search-results .pagination-page-info,
+.home-quick-search-results .alpha-bar,
+.home-quick-search-results .browse-breadcrumbs {
+  display: none !important;
+}
+.home-quick-search-yt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  background: rgba(59, 130, 246, 0.14);
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-quick-search-yt:hover {
+  background: rgba(59, 130, 246, 0.24);
+  color: #fff;
+}
+
+/* ===================================
+   QUEUE "MY TURN" BANNER & THUMBNAILS
+   =================================== */
+.my-turn-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--bulma-radius);
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.18), rgba(59, 130, 246, 0.2));
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+.my-turn-banner.is-now {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.18));
+  border-color: rgba(251, 191, 36, 0.48);
+}
+
+.queue-eta-tag {
+  font-size: 0.72rem;
+  color: rgba(148, 163, 184, 0.9);
+  margin-left: 0.45rem;
+  white-space: nowrap;
+}
+
+.queue-thumb {
+  width: 48px !important;
+  height: 27px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-right: 0.6rem;
+  background: rgba(15, 23, 42, 0.8);
+}
+@media screen and (max-width: 600px) {
+  .queue-thumb {
+    width: 40px !important;
+    height: 23px;
+    margin-right: 0.45rem;
+  }
 }

@@ -364,8 +364,74 @@
   });
 
 
+  var DEFAULT_SONG_DURATION_SEC = 210; // ~3.5 min fallback when duration is unknown
+
+  function extractYoutubeId(filePath) {
+    if (!filePath) return null;
+    var m = String(filePath).match(/---([A-Za-z0-9_-]{11})(?:\.[^./\\]+)?$/);
+    return m ? m[1] : null;
+  }
+
+  function formatWaitTime(seconds) {
+    var mins = Math.round((seconds || 0) / 60);
+    if (mins <= 1) return {{ _('~1 min') | tojson }};
+    return {{ _('~{mins} min') | tojson }}.replace('{mins}', String(mins));
+  }
+
+  function renderMyTurnBanner(np, queue, waitSecondsByIndex) {
+    var $banner = $('#my-turn-banner');
+    if (!$banner.length) return;
+    var me = (typeof getUserCookie === 'function') ? (getUserCookie() || '').trim() : '';
+    if (!me) {
+      $banner.addClass('is-hidden');
+      return;
+    }
+    var meLower = me.toLowerCase();
+    if (np && np.now_playing && np.now_playing_user && np.now_playing_user.trim().toLowerCase() === meLower) {
+      $banner
+        .removeClass('is-hidden')
+        .addClass('is-now')
+        .html(
+          '<div class="is-flex is-align-items-center is-gap-2" style="min-width:0;">' +
+            '<span class="icon has-text-warning"><i class="ph ph-microphone-stage"></i></span>' +
+            '<div style="min-width:0;">' +
+              '<div class="has-text-weight-bold has-text-warning">' + escapeHtml({{ _("You're up now!") | tojson }}) + '</div>' +
+              '<div class="is-size-7 is-truncated">' + escapeHtml(np.now_playing) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      return;
+    }
+
+    var myIdx = -1;
+    for (var i = 0; i < queue.length; i++) {
+      if (queue[i].user && queue[i].user.trim().toLowerCase() === meLower) {
+        myIdx = i;
+        break;
+      }
+    }
+    if (myIdx === -1) {
+      $banner.addClass('is-hidden').removeClass('is-now');
+      return;
+    }
+    var waitText = formatWaitTime(waitSecondsByIndex[myIdx] || 0);
+    var posLabel = {{ _('Your next song: #{pos} in queue') | tojson }}.replace('{pos}', String(myIdx + 1));
+    $banner
+      .removeClass('is-hidden is-now')
+      .html(
+        '<div class="is-flex is-align-items-center is-gap-2" style="min-width:0;">' +
+          '<span class="icon has-text-link"><i class="ph ph-clock"></i></span>' +
+          '<div style="min-width:0;">' +
+            '<div class="has-text-weight-bold">' + escapeHtml(posLabel) + '</div>' +
+            '<div class="is-size-7 has-text-grey-light is-truncated">' + escapeHtml(queue[myIdx].title) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="tag is-link is-light has-text-weight-bold is-flex-shrink-0">' + escapeHtml(waitText) + '</span>'
+      );
+  }
+
   // Generate queue row HTML
-  function generateQueueRow(e, index) {
+  function generateQueueRow(e, index, waitSeconds) {
     var html = '<tr data-index="' + index + '">';
     html += '<td class="has-text-centered">' + (index + 1) + '</td>';
 
@@ -375,13 +441,22 @@
       html += '</td>';
     }
 
+    var ytId = extractYoutubeId(e.file);
+    var thumbHtml = ytId
+      ? '<img class="queue-thumb" loading="lazy" src="https://i.ytimg.com/vi/' + ytId + '/mqdefault.jpg" alt="" onerror="this.style.display=\'none\'">'
+      : '';
+    var etaHtml = '<span class="queue-eta-tag">' + escapeHtml(formatWaitTime(waitSeconds)) + '</span>';
+
     html += '<td>';
-    html += '<div class="is-flex is-flex-wrap-wrap is-align-items-baseline">';
+    html += '<div class="is-flex is-align-items-center">';
+    html += thumbHtml;
+    html += '<div class="is-flex is-flex-wrap-wrap is-align-items-baseline" style="min-width:0; flex:1;">';
     html += '<span>' + escapeHtml(e.user) + '</span>';
     html += '<span class="is-hidden-mobile has-text-grey-light mx-2">&bull;</span>';
     html += '<span class="is-hidden-mobile">' + escapeHtml(e.title) + '</span>';
+    html += etaHtml;
     html += '<span class="is-size-7 is-hidden-tablet" style="width: 100%;">' + escapeHtml(e.title) + '</span>';
-    html += '</div></td>';
+    html += '</div></div></td>';
 
     if (isAdmin) {
       html += '<td class="has-text-right">';
@@ -408,13 +483,28 @@
     var np = window.queuePageState.nowPlaying;
     var colSpan = isAdmin ? 4 : 2;
 
+    // Compute cumulative estimated wait time for each queued item
+    var waitSecondsByIndex = [];
+    var runningWait = 0;
+    if (np && np.now_playing) {
+      var npDur = np.now_playing_duration || DEFAULT_SONG_DURATION_SEC;
+      var npPos = np.now_playing_position || 0;
+      runningWait = Math.max(0, npDur - npPos);
+    }
+    for (var i = 0; i < queue.length; i++) {
+      waitSecondsByIndex.push(runningWait);
+      runningWait += (queue[i].duration || DEFAULT_SONG_DURATION_SEC);
+    }
+
+    renderMyTurnBanner(np, queue, waitSecondsByIndex);
+
     if (np && np.now_playing) {
       html += generateNowPlayingRow(np);
     }
 
     if (queue.length > 0) {
       queue.forEach(function(e, index) {
-        html += generateQueueRow(e, index);
+        html += generateQueueRow(e, index, waitSecondsByIndex[index]);
       });
     } else if (!np || !np.now_playing) {
       // Only show empty message if nothing is playing AND queue is empty
@@ -608,6 +698,8 @@
 {% endblock %}
 
 {% block content %}
+
+<div id="my-turn-banner" class="my-turn-banner is-hidden"></div>
 
 <table class="table is-striped" id="auto-refresh" style="margin-bottom: 30px">
 </table>
