@@ -3,302 +3,338 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meu Karaokê — Transforme sua TV em um Karaokê Profissional</title>
-  <meta name="description" content="Sistema completo de Karaokê para Windows com controle pelo celular via QR Code, busca no YouTube, mudança de tom, Modo Dueto e reações ao vivo na TV. Baixe grátis no lançamento!" />
-  <meta name="theme-color" content="#060913" />
+  <title>Meu Karaokê — A Alegria de Cantar Junto na Sua TV!</title>
+  <meta name="description" content="Transforme sua TV em um karaokê super divertido! Controle pelo celular via QR Code, busca no YouTube, mudança de tom, Modo Dueto e reações ao vivo. Grátis no lançamento!" />
+  <meta name="theme-color" content="#FFFBF2" />
   <link rel="icon" type="image/png" href="/assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Animated stage particles canvas -->
-  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+  <!-- Joyful floating shapes & confetti canvases -->
+  <canvas id="joy-canvas" aria-hidden="true"></canvas>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Animated neon spotlights -->
-  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-3" aria-hidden="true"></div>
+  <!-- Soft sunny pastel background blobs -->
+  <div class="sunny-blob blob-1" aria-hidden="true"></div>
+  <div class="sunny-blob blob-2" aria-hidden="true"></div>
+  <div class="sunny-blob blob-3" aria-hidden="true"></div>
 
+  <!-- HEADER -->
   <header class="site-header">
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <div class="container header-inner">
       <a href="#" class="brand" aria-label="Meu Karaokê">
-        <img src="/assets/logo.png" alt="Meu Karaokê" class="brand-logo" />
+        <span class="brand-badge">
+          <img src="/assets/logo.png" alt="Meu Karaokê" class="brand-logo" />
+        </span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#simulador">Testar Ao Vivo</a>
+        <a href="#simulador">Testar Agora</a>
         <a href="#recursos">Recursos</a>
-        <a href="#como-funciona">Como funciona</a>
+        <a href="#como-funciona">Como Funciona</a>
         <a href="#planos">Preços</a>
         <a href="#faq">Dúvidas</a>
       </nav>
-      <a href="/download" class="btn btn-primary btn-sm btn-shimmer js-download-link">
+      <a href="/download" class="btn btn-joy btn-sm js-download-link">
         <span>Baixar Grátis</span>
-        <span class="version-pill js-version">v1.24.3</span>
+        <span class="version-chip js-version">v1.24.3</span>
       </a>
     </div>
   </header>
 
   <main>
-    <!-- HERO + LIVE INTERACTIVE SIMULATOR -->
+    <!-- HERO -->
     <section class="hero" id="simulador">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <div class="launch-badge">
-            <span class="dot pulse"></span>
-            <span>Lançamento Oficial — <strong>100% Gratuito por tempo limitado</strong></span>
+          <div class="party-pill">
+            <span class="party-spark">🎉</span>
+            <span>Lançamento Especial — <strong>100% Grátis por tempo limitado!</strong></span>
           </div>
+
           <h1>
-            Transforme sua TV em um
-            <span class="gradient-text">Karaokê Profissional</span>
-            em minutos.
+            Solte a voz e leve
+            <span class="joy-highlight">alegria de verdade</span>
+            para sua TV!
           </h1>
+
           <p class="hero-subtitle">
-            Instale no seu Windows, conecte na TV e deixe os convidados escolherem músicas pelo celular via QR Code — com busca no YouTube, mudança de tom, Modo Dueto e reações ao vivo na tela.
+            Reúna a família e os amigos! Instale o <strong>Meu Karaokê</strong> no seu Windows, conecte na TV e deixe todo mundo escolher músicas pelo celular — com busca no YouTube, Modo Dueto e chuva de reações ao vivo!
           </p>
 
           <div class="hero-actions">
-            <a href="/download" class="btn btn-primary btn-lg btn-shimmer js-download-link">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Baixar para Windows (Grátis)</span>
+            <a href="/download" class="btn btn-joy btn-lg js-download-link">
+              <span class="btn-emoji">🎤</span>
+              <span>Baixar Grátis para Windows</span>
             </a>
-            <a href="#recursos" class="btn btn-ghost btn-lg">Explorar recursos</a>
+            <a href="#como-funciona" class="btn btn-sunny btn-lg">Ver como funciona</a>
           </div>
 
-          <div class="hero-meta">
-            <span class="meta-pill">Windows 10 / 11 (64-bit)</span>
-            <span class="meta-pill">Versão <strong class="js-version">1.24.3</strong> (<span class="js-size">~233 MB</span>)</span>
-            <span class="meta-pill">Instalador tudo-em-1</span>
+          <div class="hero-chips">
+            <span class="info-chip chip-mint">✓ Windows 10 / 11</span>
+            <span class="info-chip chip-sun">✓ Versão <strong class="js-version">1.24.3</strong> (<span class="js-size">~233 MB</span>)</span>
+            <span class="info-chip chip-pink">✓ Tudo instalado em 1 clique</span>
           </div>
         </div>
 
-        <!-- INTERACTIVE TV + SMARTPHONE CONTROLLER -->
-        <div class="hero-visual reveal reveal-delay-1">
-          <div class="tv-frame" id="tv-frame">
-            <div class="tv-topbar">
-              <div class="tv-dots"><span></span><span></span><span></span></div>
-              <span class="tv-label">Tela da TV — Simulador Interativo</span>
-              <span class="tv-live" id="tv-status-pill"><span class="live-dot"></span> AO VIVO</span>
+        <!-- INTERACTIVE JOYFUL TV + PHONE REMOTE -->
+        <div class="hero-stage reveal reveal-delay-1">
+          <div class="tv-card" id="tv-card">
+            <div class="tv-header">
+              <div class="tv-title-group">
+                <span class="live-pill" id="tv-status-pill"><span class="live-dot"></span> AO VIVO</span>
+                <span class="tv-window-name">Tela da TV</span>
+              </div>
+              <!-- Theme Switcher for the TV Stage -->
+              <div class="stage-themes" role="group" aria-label="Tema da festa">
+                <button type="button" class="theme-dot is-active" data-theme="sunset" title="Festa na Sala">☀️</button>
+                <button type="button" class="theme-dot" data-theme="tropical" title="Churrasco Tropical">🌴</button>
+                <button type="button" class="theme-dot" data-theme="pop" title="Balada Pop">🎆</button>
+              </div>
             </div>
 
-            <div class="tv-screen" id="demo-tv-screen">
-              <div class="tv-stage-lights" aria-hidden="true"></div>
-              <div class="tv-reactions-demo" id="demo-reactions"></div>
+            <div class="tv-screen theme-sunset" id="demo-tv-screen">
+              <div class="tv-sparkles" aria-hidden="true"></div>
+              <div class="tv-reactions-layer" id="demo-reactions"></div>
 
-              <div class="tv-top-row">
-                <div class="tv-now-playing">
-                  <div class="tv-badges">
-                    <span class="tv-badge">TOCANDO AGORA</span>
-                    <span class="tv-pitch-badge" id="tv-pitch-badge">Tom: Original (0)</span>
-                    <span class="tv-duet-badge" id="tv-duet-badge">🎤🎤 DUETO</span>
+              <div class="tv-top">
+                <div class="tv-now">
+                  <div class="tv-tags">
+                    <span class="tag-now">🎶 TOCANDO AGORA</span>
+                    <span class="tag-pitch" id="tv-pitch-badge">Tom Original</span>
+                    <span class="tag-duet" id="tv-duet-badge">🎤🎤 DUETO</span>
                   </div>
                   <div class="tv-song" id="tv-song-title">Chitãozinho &amp; Xororó — Evidências</div>
-                  <div class="tv-singer" id="tv-singer-line">🎤 João &amp; Maria</div>
+                  <div class="tv-singer" id="tv-singer-line">🎤🎤 João &amp; Maria</div>
                 </div>
-                <div class="hype-meter" title="Aplausômetro da plateia">
-                  <span class="hype-label">ANIMÔMETRO</span>
-                  <strong id="hype-score">98%</strong>
+                <div class="cheer-box" title="Energia da plateia">
+                  <span class="cheer-label">ENERGIA</span>
+                  <strong id="cheer-score">96%</strong>
                 </div>
               </div>
 
-              <!-- Animated Audio Equalizer -->
-              <div class="eq-bars" id="eq-bars" aria-hidden="true">
+              <!-- Bouncing Rainbow Equalizer -->
+              <div class="joy-eq" id="joy-eq" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span>
                 <span></span><span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
               </div>
 
-              <!-- Karaoke Synchronized Lyrics -->
-              <div class="tv-lyrics">
-                <p class="lyric-line lyric-active">
+              <!-- Karaoke Lyrics Box -->
+              <div class="tv-lyrics-box">
+                <p class="lyric-line">
                   <span class="lyric-base" id="lyric-current-base">E nessa loucura de dizer que não te quero</span>
                   <span class="lyric-fill" id="lyric-current-fill" aria-hidden="true">E nessa loucura de dizer que não te quero</span>
                 </p>
                 <p class="lyric-next" id="lyric-next-line">Vou negando as aparências, disfarçando as evidências...</p>
-                <div class="tv-progress-track">
-                  <div class="tv-progress-bar" id="tv-progress-bar"></div>
+                <div class="lyric-track">
+                  <div class="lyric-progress" id="tv-progress-bar"></div>
                 </div>
               </div>
 
-              <div class="tv-footer">
+              <div class="tv-bottom">
                 <div class="tv-qr">
-                  <div class="qr-box" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <div class="qr-mini" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
                       <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm11-2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h3v2h-3v-2zm-4 2h2v3h-2v-3zm4 2h3v1h-3v-1zm-2-1h2v2h-2v-2z"/>
                     </svg>
                   </div>
                   <div>
-                    <strong>Escaneie para cantar</strong>
-                    <span>http://192.168.0.39:5555</span>
+                    <strong>Escaneie e cante!</strong>
+                    <span>Sem instalar app</span>
                   </div>
                 </div>
-                <div class="tv-upnext">
-                  <span>A seguir (<span id="queue-count">3</span> na fila):</span>
+                <div class="tv-next">
+                  <span>Próxima (<span id="queue-count">3</span> na fila):</span>
                   <strong id="tv-upnext-song">Legião Urbana — Tempo Perdido</strong>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- INTERACTIVE SMARTPHONE CONTROLLER -->
-          <div class="phone-card">
-            <div class="phone-header">
-              <span>📱 Controle no Celular <small class="try-tag">TESTE AGORA</small></span>
-              <span class="eta-chip" id="eta-chip">Sua vez: #2 (~4 min)</span>
+          <!-- BRIGHT SMARTPHONE PARTY CONTROLLER -->
+          <div class="remote-card">
+            <div class="remote-top">
+              <div class="remote-title">
+                <span>📱 Controle no Celular</span>
+                <span class="try-badge">BRINQUE AQUI!</span>
+              </div>
+              <span class="queue-pill" id="eta-chip">Fila: 4 músicas</span>
             </div>
 
-            <!-- Live controls row -->
-            <div class="ctrl-grid">
-              <div class="ctrl-group">
-                <span class="ctrl-label">Mudar Tom</span>
-                <div class="pitch-controls">
-                  <button type="button" class="mini-btn" id="pitch-down" aria-label="Diminuir tom">−</button>
-                  <span class="pitch-val" id="pitch-val">0</span>
-                  <button type="button" class="mini-btn" id="pitch-up" aria-label="Aumentar tom">+</button>
+            <div class="remote-controls">
+              <div class="r-box">
+                <span class="r-label">Mudar Tom</span>
+                <div class="r-row">
+                  <button type="button" class="r-btn" id="pitch-down" aria-label="Diminuir tom">−</button>
+                  <strong class="r-val" id="pitch-val">0</strong>
+                  <button type="button" class="r-btn" id="pitch-up" aria-label="Aumentar tom">+</button>
                 </div>
               </div>
 
-              <div class="ctrl-group">
-                <span class="ctrl-label">Modo</span>
-                <button type="button" class="toggle-btn is-active" id="duet-toggle">🎤🎤 Dueto</button>
+              <div class="r-box">
+                <span class="r-label">Cantores</span>
+                <button type="button" class="r-toggle is-active" id="duet-toggle">🎤🎤 Dueto</button>
               </div>
 
-              <div class="ctrl-group">
-                <span class="ctrl-label">Player</span>
-                <div class="player-btns">
-                  <button type="button" class="mini-btn" id="play-toggle" title="Pausar/Continuar">⏸</button>
-                  <button type="button" class="mini-btn" id="skip-btn" title="Próxima música">⏭</button>
+              <div class="r-box">
+                <span class="r-label">Música</span>
+                <div class="r-row">
+                  <button type="button" class="r-btn" id="play-toggle" title="Pausar ou continuar">⏸</button>
+                  <button type="button" class="r-btn" id="skip-btn" title="Próxima música">⏭</button>
                 </div>
               </div>
             </div>
 
-            <!-- Quick Song Switcher / Add to Queue -->
-            <form class="quick-queue" id="quick-queue-form" autocomplete="off">
-              <input type="text" id="quick-song-input" placeholder="Digite uma música para colocar na fila..." maxlength="60" />
-              <button type="submit" class="mini-btn mini-btn-accent">+ Fila</button>
+            <form class="add-song-form" id="quick-queue-form" autocomplete="off">
+              <input type="text" id="quick-song-input" placeholder="Peça uma música para a fila (ex: Ai Se Eu Te Pego)..." maxlength="60" />
+              <button type="submit" class="btn-add-song">+ Pedir</button>
             </form>
 
-            <!-- Reactions -->
-            <div class="reaction-row">
-              <button type="button" class="react-btn" data-emoji="👏" title="Aplausos">👏</button>
-              <button type="button" class="react-btn" data-emoji="❤️" title="Amei">❤️</button>
-              <button type="button" class="react-btn" data-emoji="🔥" title="Pegando fogo">🔥</button>
-              <button type="button" class="react-btn" data-emoji="⭐" title="Show">⭐</button>
-              <button type="button" class="react-btn" data-emoji="🎉" title="Festa">🎉</button>
+            <div class="react-strip">
+              <span class="react-label">Mande energia pra TV:</span>
+              <div class="react-buttons">
+                <button type="button" class="react-btn" data-emoji="🎉" title="Festa!">🎉</button>
+                <button type="button" class="react-btn" data-emoji="👏" title="Aplausos!">👏</button>
+                <button type="button" class="react-btn" data-emoji="❤️" title="Amei!">❤️</button>
+                <button type="button" class="react-btn" data-emoji="🔥" title="Arrasou!">🔥</button>
+                <button type="button" class="react-btn" data-emoji="🕺" title="Dançando!">🕺</button>
+                <button type="button" class="react-btn" data-emoji="⭐" title="Estrela!">⭐</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ANIMATED STATS / TRUST STRIP -->
-    <section class="trust-strip">
-      <div class="container trust-grid">
-        <div class="trust-item reveal">
+    <!-- JOYFUL MARQUEE RIBBON -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span>🎤 Solte a voz na sala</span>
+        <span>🎉 Perfeito para churrascos e aniversários</span>
+        <span>📱 Celular vira controle via QR Code</span>
+        <span>🎶 Milhares de karaokês do YouTube</span>
+        <span>💃 Modo Dueto com 2 cantores</span>
+        <span>🔥 Reações flutuando ao vivo na TV</span>
+        <span>🔄 Atualização automática em 1 clique</span>
+        <span>🎤 Solte a voz na sala</span>
+        <span>🎉 Perfeito para churrascos e aniversários</span>
+        <span>📱 Celular vira controle via QR Code</span>
+        <span>🎶 Milhares de karaokês do YouTube</span>
+        <span>💃 Modo Dueto com 2 cantores</span>
+        <span>🔥 Reações flutuando ao vivo na TV</span>
+        <span>🔄 Atualização automática em 1 clique</span>
+      </div>
+    </div>
+
+    <!-- FUN NUMBERS STRIP -->
+    <section class="stats-section">
+      <div class="container stats-grid">
+        <div class="stat-bubble stat-coral reveal">
           <strong class="counter" data-target="100" data-suffix="%">100%</strong>
-          <span>Offline-ready após baixar</span>
+          <span>Funciona offline depois de baixar</span>
         </div>
-        <div class="trust-item reveal reveal-delay-1">
+        <div class="stat-bubble stat-sun reveal reveal-delay-1">
           <strong class="counter" data-target="0" data-suffix=" apps">0 apps</strong>
-          <span>Convidados usam o navegador</span>
+          <span>Convidados usam só a câmera</span>
         </div>
-        <div class="trust-item reveal reveal-delay-2">
+        <div class="stat-bubble stat-mint reveal reveal-delay-2">
           <strong class="counter" data-target="60" data-suffix="s">60s</strong>
-          <span>Para instalar e sair cantando</span>
+          <span>Para instalar e começar a cantar</span>
         </div>
-        <div class="trust-item reveal reveal-delay-3">
+        <div class="stat-bubble stat-purple reveal reveal-delay-3">
           <strong class="counter" data-target="1" data-suffix=" clique">1 clique</strong>
-          <span>Para atualizar app e YouTube</span>
+          <span>Para atualizar tudo no Windows</span>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES WITH SPOTLIGHT + 3D TILT -->
+    <!-- FEATURES -->
     <section class="section" id="recursos">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Recursos Completos</span>
-          <h2>Tudo que uma festa inesquecível precisa</h2>
-          <p>Pensado nos mínimos detalhes para funcionar no Windows sem dor de cabeça técnica.</p>
+          <span class="eyebrow">Feito para divertir</span>
+          <h2>Tudo que sua festa precisa em um só lugar</h2>
+          <p>Esqueça configurações complicadas. O Meu Karaokê foi feito para abrir, conectar na TV e começar a diversão!</p>
         </div>
 
         <div class="features-grid">
-          <article class="feature-card spotlight-card reveal">
-            <div class="feature-icon">⚡</div>
+          <article class="feature-card fc-coral reveal">
+            <div class="fc-icon">⚡</div>
             <h3>Instalador Windows Tudo-em-1</h3>
-            <p>Nada de linha de comando. FFmpeg com mudança de tom, Deno, yt-dlp e liberação no Firewall do Windows já vêm configurados automaticamente.</p>
+            <p>Nada de telas pretas ou códigos. FFmpeg, mudança de tom, YouTube e liberação do Firewall já vêm prontinhos no instalador.</p>
           </article>
 
-          <article class="feature-card spotlight-card reveal reveal-delay-1">
-            <div class="feature-icon">📱</div>
-            <h3>Celular vira Controle Remoto</h3>
-            <p>Interface mobile com barra inferior fixa, mini-player flutuante, busca unificada e suporte PWA para instalar na tela inicial do celular.</p>
+          <article class="feature-card fc-mint reveal reveal-delay-1">
+            <div class="fc-icon">📱</div>
+            <h3>Celular vira Controle da Festa</h3>
+            <p>Todos os convidados escaneiam o QR Code na TV para procurar músicas, entrar na fila e ver quantos minutos faltam para cantar.</p>
           </article>
 
-          <article class="feature-card spotlight-card reveal reveal-delay-2">
-            <div class="feature-icon">🔎</div>
-            <h3>Busca Inteligente no YouTube</h3>
-            <p>Paginação sem vídeos repetidos, quantidade de resultados configurável e limpeza automática do nome para <strong>Artista - Música</strong>.</p>
+          <article class="feature-card fc-sun reveal reveal-delay-2">
+            <div class="fc-icon">🔎</div>
+            <h3>Busca Fácil no YouTube</h3>
+            <p>Encontre qualquer música com paginação sem repetidos e nomes limpos automaticamente no padrão <strong>Artista - Música</strong>.</p>
           </article>
 
-          <article class="feature-card spotlight-card reveal">
-            <div class="feature-icon">🎤</div>
-            <h3>Modo Dueto e Reações na TV</h3>
-            <p>Ative o modo dueto em 1 toque e deixe a plateia enviar aplausos, corações e fogos que flutuam ao vivo na tela da TV.</p>
+          <article class="feature-card fc-purple reveal">
+            <div class="fc-icon">🎤</div>
+            <h3>Modo Dueto e Chuva de Reações</h3>
+            <p>Cante em dupla com destaque na TV enquanto a galera manda aplausos, corações e fogos que voam pela tela ao vivo!</p>
           </article>
 
-          <article class="feature-card spotlight-card reveal reveal-delay-1">
-            <div class="feature-icon">🖥️</div>
-            <h3>Monitor da TV + Pasta Própria</h3>
-            <p>Escolha em qual monitor (Tela 2 / TV) o karaokê abre em tela cheia e aponte sua pasta de músicas (inclusive em HD externo).</p>
+          <article class="feature-card fc-sky reveal reveal-delay-1">
+            <div class="fc-icon">📺</div>
+            <h3>Escolha a TV e sua Pasta</h3>
+            <p>Mande a tela do karaokê direto para a TV (Tela 2) em tela cheia e salve sua coleção de músicas até em um HD externo.</p>
           </article>
 
-          <article class="feature-card spotlight-card reveal reveal-delay-2">
-            <div class="feature-icon">🔄</div>
-            <h3>Updates Automáticos e Backup</h3>
-            <p>Aviso automático sempre que sair uma nova versão, atualização integrada de yt-dlp/FFmpeg/Deno e backup completo em <code>.zip</code>.</p>
+          <article class="feature-card fc-peach reveal reveal-delay-2">
+            <div class="fc-icon">🔄</div>
+            <h3>Sempre Atualizado + Backup</h3>
+            <p>Receba avisos automáticos de novas versões, atualize os componentes em 1 clique e faça backup das suas músicas em <code>.zip</code>.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE HOW IT WORKS -->
-    <section class="section section-alt" id="como-funciona">
+    <!-- HOW IT WORKS (INTERACTIVE JOURNEY) -->
+    <section class="section section-warm" id="como-funciona">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Simples de verdade</span>
-          <h2>Comece a cantar em 3 passos</h2>
-          <p>Clique nos passos abaixo para ver como é rápido montar seu karaokê.</p>
+          <span class="eyebrow">Super simples</span>
+          <h2>Da instalação ao primeiro refrão em 3 passos</h2>
+          <p>Clique em cada passo para ver como é fácil montar o karaokê em casa:</p>
         </div>
 
         <div class="steps-grid">
           <button type="button" class="step-card is-active reveal" data-step="0">
-            <span class="step-num">01</span>
-            <h3>Instale no Windows</h3>
-            <p>Baixe o instalador único e avance. Em menos de 1 minuto o Meu Karaokê já está pronto para rodar.</p>
+            <span class="step-badge sb-1">1</span>
+            <h3>Baixe e instale no PC</h3>
+            <p>Um único instalador em Português. Clique em avançar e em menos de 1 minuto está pronto.</p>
           </button>
           <button type="button" class="step-card reveal reveal-delay-1" data-step="1">
-            <span class="step-num">02</span>
-            <h3>Conecte o PC na TV</h3>
-            <p>Ligue o cabo HDMI na TV, abra o Meu Karaokê e selecione o monitor da TV em tela cheia.</p>
+            <span class="step-badge sb-2">2</span>
+            <h3>Ligue na TV via HDMI</h3>
+            <p>Abra o Meu Karaokê e coloque a tela de canto direto na sua TV em tela cheia.</p>
           </button>
           <button type="button" class="step-card reveal reveal-delay-2" data-step="2">
-            <span class="step-num">03</span>
-            <h3>Escaneie o QR Code</h3>
-            <p>Os convidados abrem o cardápio de músicas no celular, entram na fila e acompanham quanto tempo falta para cantar.</p>
+            <span class="step-badge sb-3">3</span>
+            <h3>Escaneie e solte a voz!</h3>
+            <p>Os convidados leem o QR Code, escolhem as músicas no celular e a festa começa!</p>
           </button>
         </div>
 
-        <div class="step-preview reveal" id="step-preview">
-          <div class="step-preview-icon" id="step-preview-icon">💿</div>
-          <div class="step-preview-copy">
-            <strong id="step-preview-title">Instalação guiada em Português — zero complicação</strong>
-            <p id="step-preview-desc">O assistente cria o atalho na Área de Trabalho, inclui FFmpeg/yt-dlp/Deno e libera a porta 5555 no Firewall do Windows automaticamente.</p>
+        <div class="step-spotlight reveal" id="step-preview">
+          <div class="step-spotlight-icon" id="step-preview-icon">💿</div>
+          <div class="step-spotlight-text">
+            <strong id="step-preview-title">Instalação rápida e 100% em Português</strong>
+            <p id="step-preview-desc">O instalador cria o atalho na Área de Trabalho, inclui tudo que precisa para baixar e tocar músicas e libera o Firewall do Windows automaticamente.</p>
           </div>
-          <span class="step-preview-badge" id="step-preview-badge">Passo 1 de 3</span>
+          <span class="step-counter" id="step-preview-badge">Passo 1 de 3</span>
         </div>
       </div>
     </section>
@@ -307,49 +343,49 @@
     <section class="section" id="planos">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Oferta de Lançamento</span>
-          <h2>Comece gratuitamente hoje</h2>
-          <p>O Meu Karaokê está sendo liberado gratuitamente durante o lançamento para você testar e curtir em suas festas.</p>
+          <span class="eyebrow">Presente de Lançamento</span>
+          <h2>Comece a cantar de graça hoje!</h2>
+          <p>Queremos ver sua sala cheia de música! Durante o lançamento, o Meu Karaokê Completo está liberado gratuitamente.</p>
         </div>
 
         <div class="pricing-grid">
-          <div class="price-card price-card-featured spotlight-card reveal">
-            <div class="price-ribbon">GRÁTIS NO LANÇAMENTO</div>
+          <div class="price-card price-featured reveal">
+            <div class="price-tag tag-free">🎉 GRÁTIS NO LANÇAMENTO</div>
             <h3>Meu Karaokê Completo</h3>
-            <p class="price-desc">Ideal para festas em casa, churrascos e reuniões com amigos.</p>
-            <div class="price-value">
+            <p class="price-desc">Para festas em casa, aniversários, churrascos e noites com a família.</p>
+            <div class="price-amount">
               <span class="price-old">R$ 99</span>
               <span class="price-now">R$ 0</span>
-              <span class="price-period">/ acesso liberado</span>
+              <span class="price-note">liberado no lançamento</span>
             </div>
-            <ul class="price-list">
-              <li>✓ Instalador completo para Windows 10/11</li>
-              <li>✓ Músicas, cantores e sessões ilimitadas</li>
-              <li>✓ Mudança de tom em tempo real + memória por cantor</li>
-              <li>✓ Busca paginada no YouTube e limpeza automática</li>
-              <li>✓ Modo Dueto, Reações na TV e Backup .zip</li>
-              <li>✓ Atualizações automáticas do app e componentes</li>
+            <ul class="price-features">
+              <li><span>✓</span> Instalador completo para Windows 10 e 11</li>
+              <li><span>✓</span> Músicas, cantores e festas ilimitadas</li>
+              <li><span>✓</span> Mudança de tom em tempo real por cantor</li>
+              <li><span>✓</span> Busca paginada no YouTube com nomes limpos</li>
+              <li><span>✓</span> Modo Dueto, Reações na TV e Backup .zip</li>
+              <li><span>✓</span> Atualizações automáticas incluídas</li>
             </ul>
-            <a href="/download" class="btn btn-primary btn-lg btn-full btn-shimmer js-download-link">
-              Baixar Agora — Grátis (<span class="js-version">v1.24.3</span>)
+            <a href="/download" class="btn btn-joy btn-lg btn-full js-download-link">
+              🎤 Baixar Agora — Grátis (<span class="js-version">v1.24.3</span>)
             </a>
           </div>
 
-          <div class="price-card spotlight-card reveal reveal-delay-1">
-            <div class="price-ribbon price-ribbon-muted">EM BREVE</div>
+          <div class="price-card price-pro reveal reveal-delay-1">
+            <div class="price-tag tag-soon">✨ EM BREVE</div>
             <h3>Meu Karaokê Pro / Eventos</h3>
-            <p class="price-desc">Para bares, casas de festa, buffets e DJs/KJs profissionais.</p>
-            <div class="price-value">
+            <p class="price-desc">Para bares, casas de festa, buffets e profissionais de eventos.</p>
+            <div class="price-amount">
               <span class="price-now">Em breve</span>
             </div>
-            <ul class="price-list">
-              <li>✓ Tudo do plano Completo</li>
-              <li>✓ Importação de playlists inteiras do YouTube</li>
-              <li>✓ Remoção vocal com IA para qualquer música</li>
-              <li>✓ Personalização de marca e logo do estabelecimento</li>
-              <li>✓ Suporte prioritário via WhatsApp/E-mail</li>
+            <ul class="price-features">
+              <li><span>★</span> Tudo do plano Completo</li>
+              <li><span>★</span> Importação de playlists inteiras do YouTube</li>
+              <li><span>★</span> Remoção vocal com IA para qualquer música</li>
+              <li><span>★</span> Logo e visual personalizado do seu evento</li>
+              <li><span>★</span> Suporte prioritário via WhatsApp e E-mail</li>
             </ul>
-            <a href="https://github.com/asilvamaia/meu-karaoke/issues" target="_blank" rel="noopener" class="btn btn-ghost btn-lg btn-full">
+            <a href="https://github.com/asilvamaia/meu-karaoke/issues" target="_blank" rel="noopener" class="btn btn-sunny btn-lg btn-full">
               Acompanhar novidades
             </a>
           </div>
@@ -358,44 +394,47 @@
     </section>
 
     <!-- FAQ -->
-    <section class="section section-alt" id="faq">
-      <div class="container faq-container">
+    <section class="section section-warm" id="faq">
+      <div class="container faq-wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">Dúvidas Frequentes</span>
-          <h2>Perguntas e Respostas</h2>
+          <span class="eyebrow">Tira-dúvidas</span>
+          <h2>Perguntas Frequentes</h2>
         </div>
 
         <div class="faq-list">
           <details class="faq-item reveal" open>
-            <summary>Os convidados precisam instalar algum aplicativo no celular?</summary>
-            <p>Não! Basta apontar a câmera para o QR Code na tela da TV e a interface abre direto no navegador (Android ou iPhone). Quem quiser também pode fixar na tela inicial como um app (PWA).</p>
+            <summary>Os convidados precisam baixar algum aplicativo no celular?</summary>
+            <p>Não! É só apontar a câmera do celular para o QR Code na TV e o cardápio de músicas abre direto no navegador (Android ou iPhone). Se quiserem, podem até fixar na tela inicial.</p>
           </details>
           <details class="faq-item reveal">
-            <summary>Precisa instalar Python, FFmpeg ou fazer configurações técnicas?</summary>
-            <p>Não. O instalador <code>MeuKaraoke-windows-setup.exe</code> já empacota tudo que o sistema precisa e libera automaticamente o Firewall do Windows.</p>
+            <summary>É difícil de instalar no Windows?</summary>
+            <p>Super fácil! O instalador único <code>MeuKaraoke-windows-setup.exe</code> já instala tudo automaticamente e configura o Firewall do Windows para os celulares se conectarem sem dor de cabeça.</p>
           </details>
           <details class="faq-item reveal">
-            <summary>Funciona sem internet depois que as músicas foram baixadas?</summary>
-            <p>Sim! As músicas ficam salvas na pasta do seu PC. A internet só é usada quando você busca ou baixa novas músicas do YouTube ou verifica atualizações.</p>
+            <summary>Funciona sem internet em sítio ou chácara?</summary>
+            <p>Sim! Todas as músicas que você baixar ficam guardadas no seu PC. Na hora da festa, só precisa de um Wi-Fi local (ou roteador) para os celulares se conectarem à TV — nem precisa de internet!</p>
           </details>
           <details class="faq-item reveal">
-            <summary>Como recebo as próximas atualizações?</summary>
-            <p>Sempre que publicarmos uma nova versão, o próprio Meu Karaokê avisa ao abrir no Windows e oferece a atualização com 1 clique.</p>
+            <summary>Como recebo as novas versões?</summary>
+            <p>O próprio Meu Karaokê avisa quando sair uma novidade e oferece para atualizar automaticamente em 1 clique.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- FINAL CTA -->
-    <section class="cta-banner">
-      <div class="container cta-inner reveal">
-        <div>
-          <h2>Pronto para soltar a voz?</h2>
-          <p>Baixe o Meu Karaokê gratuitamente agora e leve o clima de karaokê profissional para sua sala.</p>
+    <!-- FINAL JOYFUL CTA -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div class="cta-text">
+            <span class="cta-kicker">🎶 A festa começa agora</span>
+            <h2>Pronto para soltar a voz com quem você ama?</h2>
+            <p>Baixe o Meu Karaokê gratuitamente e transforme qualquer encontro em um show inesquecível!</p>
+          </div>
+          <a href="/download" class="btn btn-white btn-lg js-download-link">
+            <span>🎤 Baixar Grátis (<span class="js-version">v1.24.3</span>)</span>
+          </a>
         </div>
-        <a href="/download" class="btn btn-primary btn-lg btn-shimmer js-download-link">
-          Baixar para Windows (<span class="js-version">v1.24.3</span>)
-        </a>
       </div>
     </section>
   </main>
@@ -403,7 +442,9 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="/assets/logo.png" alt="Meu Karaokê" class="footer-logo" />
+        <span class="brand-badge brand-badge-sm">
+          <img src="/assets/logo.png" alt="Meu Karaokê" class="footer-logo" />
+        </span>
         <p>Port Windows personalizado baseado no projeto open-source <a href="https://github.com/vicwomg/pikaraoke" target="_blank" rel="noopener">PiKaraoke</a> (Licença GPL-3.0).</p>
       </div>
       <div class="footer-links">

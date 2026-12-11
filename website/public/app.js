@@ -1,15 +1,13 @@
 (function () {
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------------------------------------------------------
-   * 1. LIVE RELEASE METADATA (GitHub Releases via /api/latest-release)
-   * --------------------------------------------------------- */
+  /* 1. LIVE RELEASE METADATA */
   fetch("/api/latest-release")
     .then(function (r) { return r.json(); })
     .then(function (data) {
       if (!data || !data.version) return;
       document.querySelectorAll(".js-version").forEach(function (el) {
-        el.textContent = el.classList.contains("version-pill")
+        el.textContent = el.classList.contains("version-chip")
           ? "v" + data.version
           : data.version;
       });
@@ -26,9 +24,7 @@
     })
     .catch(function () {});
 
-  /* ---------------------------------------------------------
-   * 2. TOAST HELPER
-   * --------------------------------------------------------- */
+  /* 2. TOAST HELPER */
   var toastEl = document.getElementById("toast-banner");
   var toastTimer = null;
   function showToast(msg) {
@@ -38,12 +34,10 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove("is-shown");
-    }, 3000);
+    }, 3200);
   }
 
-  /* ---------------------------------------------------------
-   * 3. SCROLL PROGRESS BAR
-   * --------------------------------------------------------- */
+  /* 3. SCROLL PROGRESS BAR */
   var progressBar = document.getElementById("scroll-progress");
   function updateScrollProgress() {
     if (!progressBar) return;
@@ -55,75 +49,74 @@
   window.addEventListener("scroll", updateScrollProgress, { passive: true });
   updateScrollProgress();
 
-  /* ---------------------------------------------------------
-   * 4. STAGE PARTICLES CANVAS (Floating musical notes & bokeh)
-   * --------------------------------------------------------- */
-  var stageCanvas = document.getElementById("stage-canvas");
-  if (stageCanvas && !prefersReduced) {
-    var sctx = stageCanvas.getContext("2d");
-    var notes = ["♪", "♫", "✦", "♩"];
-    var colors = ["rgba(45,212,191,", "rgba(96,165,250,", "rgba(244,63,94,", "rgba(251,191,36,"];
-    var particles = [];
-    var mouseX = 0;
-    var mouseY = 0;
+  /* 4. JOYFUL FLOATING NOTES & CONFETTI SHAPES CANVAS */
+  var joyCanvas = document.getElementById("joy-canvas");
+  if (joyCanvas && !prefersReduced) {
+    var jctx = joyCanvas.getContext("2d");
+    var symbols = ["♪", "♫", "★", "✦", "♩"];
+    var palette = ["#FF3B7F", "#FF7A1A", "#FFB800", "#00BFA6", "#7C3AED", "#0EA5E9"];
+    var floaters = [];
+    var mx = 0;
+    var my = 0;
 
-    function resizeStage() {
-      stageCanvas.width = window.innerWidth;
-      stageCanvas.height = window.innerHeight;
+    function resizeJoy() {
+      joyCanvas.width = window.innerWidth;
+      joyCanvas.height = window.innerHeight;
     }
-    resizeStage();
-    window.addEventListener("resize", resizeStage);
+    resizeJoy();
+    window.addEventListener("resize", resizeJoy);
     window.addEventListener("mousemove", function (e) {
-      mouseX = (e.clientX / window.innerWidth - 0.5) * 18;
-      mouseY = (e.clientY / window.innerHeight - 0.5) * 18;
+      mx = (e.clientX / window.innerWidth - 0.5) * 16;
+      my = (e.clientY / window.innerHeight - 0.5) * 16;
     }, { passive: true });
 
-    var count = Math.min(34, Math.max(16, Math.floor(window.innerWidth / 44)));
+    var count = Math.min(30, Math.max(14, Math.floor(window.innerWidth / 48)));
     for (var i = 0; i < count; i++) {
-      particles.push({
+      floaters.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        vy: 0.22 + Math.random() * 0.45,
+        vy: 0.25 + Math.random() * 0.45,
         vx: (Math.random() - 0.5) * 0.25,
-        size: 11 + Math.random() * 14,
-        alpha: 0.08 + Math.random() * 0.16,
-        color: colors[i % colors.length],
-        char: i % 3 === 0 ? notes[i % notes.length] : null,
+        size: 13 + Math.random() * 14,
+        alpha: 0.14 + Math.random() * 0.16,
+        color: palette[i % palette.length],
+        sym: i % 2 === 0 ? symbols[i % symbols.length] : null,
         phase: Math.random() * Math.PI * 2
       });
     }
 
-    function drawStage() {
-      sctx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
-      for (var j = 0; j < particles.length; j++) {
-        var p = particles[j];
-        p.y -= p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.15;
-        p.phase += 0.015;
-        if (p.y < -30) {
-          p.y = stageCanvas.height + 20;
-          p.x = Math.random() * stageCanvas.width;
+    function drawJoy() {
+      jctx.clearRect(0, 0, joyCanvas.width, joyCanvas.height);
+      for (var k = 0; k < floaters.length; k++) {
+        var f = floaters[k];
+        f.y -= f.vy;
+        f.x += f.vx + Math.sin(f.phase) * 0.2;
+        f.phase += 0.018;
+        if (f.y < -30) {
+          f.y = joyCanvas.height + 24;
+          f.x = Math.random() * joyCanvas.width;
         }
-        var px = p.x + mouseX * (p.size / 25);
-        var py = p.y + mouseY * (p.size / 25);
-        sctx.fillStyle = p.color + p.alpha + ")";
-        if (p.char) {
-          sctx.font = "700 " + p.size + "px 'Plus Jakarta Sans', sans-serif";
-          sctx.fillText(p.char, px, py);
+        var px = f.x + mx * (f.size / 26);
+        var py = f.y + my * (f.size / 26);
+        jctx.save();
+        jctx.globalAlpha = f.alpha;
+        jctx.fillStyle = f.color;
+        if (f.sym) {
+          jctx.font = "700 " + f.size + "px 'Fredoka', sans-serif";
+          jctx.fillText(f.sym, px, py);
         } else {
-          sctx.beginPath();
-          sctx.arc(px, py, p.size * 0.18, 0, Math.PI * 2);
-          sctx.fill();
+          jctx.beginPath();
+          jctx.arc(px, py, f.size * 0.24, 0, Math.PI * 2);
+          jctx.fill();
         }
+        jctx.restore();
       }
-      requestAnimationFrame(drawStage);
+      requestAnimationFrame(drawJoy);
     }
-    requestAnimationFrame(drawStage);
+    requestAnimationFrame(drawJoy);
   }
 
-  /* ---------------------------------------------------------
-   * 5. CONFETTI BURST CANVAS
-   * --------------------------------------------------------- */
+  /* 5. CONFETTI BURST CANVAS */
   var confCanvas = document.getElementById("confetti-canvas");
   var confPieces = [];
   var confRunning = false;
@@ -137,23 +130,23 @@
 
   function launchConfetti(originX, originY, amount) {
     if (!confCanvas || prefersReduced) return;
-    var palette = ["#2dd4bf", "#3b82f6", "#f43f5e", "#fbbf24", "#a855f7", "#f8fafc"];
+    var colors = ["#FF3B7F", "#FF7A1A", "#FFB800", "#00BFA6", "#7C3AED", "#0EA5E9"];
     var cx = originX || window.innerWidth / 2;
     var cy = originY || window.innerHeight * 0.35;
-    var total = amount || 65;
+    var total = amount || 70;
     for (var i = 0; i < total; i++) {
       var angle = Math.random() * Math.PI * 2;
-      var speed = 3 + Math.random() * 8;
+      var speed = 3.5 + Math.random() * 8.5;
       confPieces.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 4,
-        w: 6 + Math.random() * 6,
+        vy: Math.sin(angle) * speed - 4.5,
+        w: 7 + Math.random() * 6,
         h: 4 + Math.random() * 4,
         rot: Math.random() * 360,
-        vrot: (Math.random() - 0.5) * 12,
-        color: palette[i % palette.length],
+        vrot: (Math.random() - 0.5) * 14,
+        color: colors[i % colors.length],
         life: 1
       });
     }
@@ -171,11 +164,11 @@
       var c = confPieces[i];
       c.x += c.vx;
       c.y += c.vy;
-      c.vy += 0.22;
+      c.vy += 0.24;
       c.vx *= 0.99;
       c.rot += c.vrot;
       c.life -= 0.014;
-      if (c.life <= 0 || c.y > confCanvas.height + 20) {
+      if (c.life <= 0 || c.y > confCanvas.height + 24) {
         confPieces.splice(i, 1);
         continue;
       }
@@ -196,16 +189,14 @@
   }
 
   document.querySelectorAll(".js-download-link").forEach(function (link) {
-    link.addEventListener("click", function (e) {
+    link.addEventListener("click", function () {
       var rect = link.getBoundingClientRect();
-      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 75);
-      showToast("Iniciando download do Meu Karaokê para Windows...");
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 85);
+      showToast("🎉 Baixando o Meu Karaokê! Prepare o microfone!");
     });
   });
 
-  /* ---------------------------------------------------------
-   * 6. INTERACTIVE KARAOKE TV + SMARTPHONE SIMULATOR
-   * --------------------------------------------------------- */
+  /* 6. INTERACTIVE PARTY KARAOKE SIMULATOR */
   var queue = [
     {
       title: "Chitãozinho & Xororó — Evidências",
@@ -230,25 +221,25 @@
       ]
     },
     {
-      title: "Bruno & Marrone — Boate Azul",
-      singerSolo: "Rafael",
-      singerDuet: "Rafael & Ana",
+      title: "Ivete Sangalo — Sorte Grande (Poeira)",
+      singerSolo: "Bia",
+      singerDuet: "Bia & Lucas",
       lyrics: [
-        "Doente de amor, procurei remédio na vida noturna",
-        "Com a flor da noite em uma boate aqui na zona sul",
-        "A dor do amor é com outro amor que a gente cura",
-        "Vim curar a dor deste mal de amor na boate azul"
+        "A minha sorte grande foi você cair do céu",
+        "Minha paixão verdadeira, poeira, poeira!",
+        "Levantou poeira! Poeira, poeira!",
+        "A festa inteira cantando junto!"
       ]
     },
     {
       title: "Raça Negra — Cheia de Manias",
-      singerSolo: "Lucas",
-      singerDuet: "Lucas & Bia",
+      singerSolo: "Rafael",
+      singerDuet: "Rafael & Ana",
       lyrics: [
         "Cheia de manias, toda dengosa, menina bonita",
         "Sabe que é gostosa, com esse seu jeito faz o que quer de mim",
         "Domina o meu coração, eu fico sem saber o que fazer",
-        "Quero te deixar, você não quer, não quer!"
+        "Dididididiê! A sala inteira cantando!"
       ]
     }
   ];
@@ -259,9 +250,9 @@
   var isPlaying = true;
   var pitch = 0;
   var isDuet = true;
-  var hype = 92;
+  var cheer = 96;
 
-  var tvFrame = document.getElementById("tv-frame");
+  var tvCard = document.getElementById("tv-card");
   var tvScreen = document.getElementById("demo-tv-screen");
   var tvStatusPill = document.getElementById("tv-status-pill");
   var tvSongTitle = document.getElementById("tv-song-title");
@@ -275,11 +266,27 @@
   var tvUpNext = document.getElementById("tv-upnext-song");
   var queueCountEl = document.getElementById("queue-count");
   var etaChip = document.getElementById("eta-chip");
-  var hypeScoreEl = document.getElementById("hype-score");
+  var cheerScoreEl = document.getElementById("cheer-score");
   var pitchValEl = document.getElementById("pitch-val");
   var duetToggleBtn = document.getElementById("duet-toggle");
   var playToggleBtn = document.getElementById("play-toggle");
   var demoLayer = document.getElementById("demo-reactions");
+
+  // Stage theme switcher (Festa na Sala / Churrasco Tropical / Balada Pop)
+  var themeButtons = document.querySelectorAll(".theme-dot");
+  var themeNames = { sunset: "☀️ Festa na Sala", tropical: "🌴 Churrasco Tropical", pop: "🎆 Balada Pop" };
+  themeButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var theme = btn.getAttribute("data-theme");
+      if (!tvScreen || !theme) return;
+      themeButtons.forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+      tvScreen.classList.remove("theme-sunset", "theme-tropical", "theme-pop");
+      tvScreen.classList.add("theme-" + theme);
+      popTV();
+      showToast("Clima da TV: " + (themeNames[theme] || theme));
+    });
+  });
 
   function renderTV() {
     var song = queue[currentIdx];
@@ -288,25 +295,15 @@
     if (tvSingerLine) {
       tvSingerLine.textContent = isDuet ? "🎤🎤 " + song.singerDuet : "🎤 " + song.singerSolo;
     }
-    if (tvDuetBadge) {
-      tvDuetBadge.classList.toggle("is-hidden", !isDuet);
-    }
+    if (tvDuetBadge) tvDuetBadge.classList.toggle("is-hidden", !isDuet);
     if (tvPitchBadge) {
       var sign = pitch > 0 ? "+" : "";
-      tvPitchBadge.textContent = pitch === 0 ? "Tom: Original (0)" : "Tom: " + sign + pitch + " semitons";
+      tvPitchBadge.textContent = pitch === 0 ? "Tom Original" : "Tom " + sign + pitch;
     }
-    if (pitchValEl) {
-      pitchValEl.textContent = (pitch > 0 ? "+" : "") + pitch;
-    }
-    if (tvScreen) {
-      tvScreen.style.filter = pitch !== 0 ? "hue-rotate(" + (pitch * 8) + "deg)" : "";
-    }
+    if (pitchValEl) pitchValEl.textContent = (pitch > 0 ? "+" : "") + pitch;
     if (tvUpNext) tvUpNext.textContent = nextSong.title;
     if (queueCountEl) queueCountEl.textContent = String(queue.length - 1);
-    if (etaChip) {
-      var mins = Math.max(2, (queue.length - 1) * 3);
-      etaChip.textContent = "Fila: " + queue.length + " músicas (~" + mins + " min)";
-    }
+    if (etaChip) etaChip.textContent = "Fila: " + queue.length + " músicas";
     renderLyricLine();
   }
 
@@ -326,10 +323,10 @@
     }
   }
 
-  function flashTV() {
-    if (!tvFrame) return;
-    tvFrame.classList.add("song-flash");
-    setTimeout(function () { tvFrame.classList.remove("song-flash"); }, 480);
+  function popTV() {
+    if (!tvCard) return;
+    tvCard.classList.add("song-pop");
+    setTimeout(function () { tvCard.classList.remove("song-pop"); }, 260);
   }
 
   function nextSong(withToast) {
@@ -337,14 +334,13 @@
     lyricIdx = 0;
     sweepPct = 0;
     renderTV();
-    flashTV();
-    if (withToast) showToast("Tocando agora: " + queue[currentIdx].title);
+    popTV();
+    if (withToast) showToast("🎶 Tocando agora: " + queue[currentIdx].title);
   }
 
-  // Karaoke lyric sweep loop (~25 fps)
   setInterval(function () {
     if (!isPlaying) return;
-    sweepPct += 1.4;
+    sweepPct += 1.45;
     if (sweepPct >= 100) {
       sweepPct = 0;
       lyricIdx++;
@@ -356,7 +352,6 @@
     renderLyricLine();
   }, 60);
 
-  // Pitch buttons
   var pitchDown = document.getElementById("pitch-down");
   var pitchUp = document.getElementById("pitch-up");
   if (pitchDown) {
@@ -372,18 +367,16 @@
     });
   }
 
-  // Duet toggle
   if (duetToggleBtn) {
     duetToggleBtn.addEventListener("click", function () {
       isDuet = !isDuet;
       duetToggleBtn.classList.toggle("is-active", isDuet);
       duetToggleBtn.textContent = isDuet ? "🎤🎤 Dueto" : "🎤 Solo";
       renderTV();
-      showToast(isDuet ? "Modo Dueto ativado!" : "Modo Solo ativado!");
+      showToast(isDuet ? "🎤🎤 Modo Dueto ligado! Chama alguém pra cantar!" : "🎤 Modo Solo ativado!");
     });
   }
 
-  // Play/Pause toggle
   if (playToggleBtn) {
     playToggleBtn.addEventListener("click", function () {
       isPlaying = !isPlaying;
@@ -398,7 +391,6 @@
     });
   }
 
-  // Skip button
   var skipBtn = document.getElementById("skip-btn");
   if (skipBtn) {
     skipBtn.addEventListener("click", function () {
@@ -406,7 +398,6 @@
     });
   }
 
-  // Quick Add Song to Queue
   var quickForm = document.getElementById("quick-queue-form");
   var quickInput = document.getElementById("quick-song-input");
   if (quickForm && quickInput) {
@@ -414,50 +405,51 @@
       e.preventDefault();
       var raw = quickInput.value.trim();
       if (!raw) return;
-      var newEntry = {
+      queue.splice(currentIdx + 1, 0, {
         title: raw,
         singerSolo: "Você",
-        singerDuet: "Você & Convidado",
+        singerDuet: "Você & Galera",
         lyrics: [
           "Solte a voz cantando: " + raw + " ♪",
-          "A plateia está animada acompanhando no telão!",
-          "Controle o tom, o dueto e as reações pelo celular",
-          "Meu Karaokê — a festa é toda sua!"
+          "Todo mundo batendo palma na sala!",
+          "Escolha o tom perfeito e mande reações ao vivo!",
+          "Meu Karaokê — alegria garantida!"
         ]
-      };
-      // Insert right after current song so user sees it immediately in "A seguir"
-      queue.splice(currentIdx + 1, 0, newEntry);
+      });
       quickInput.value = "";
       renderTV();
-      flashTV();
-      spawnReaction("🎉");
-      showToast('"' + raw + '" adicionada como próxima da fila!');
+      popTV();
+      spawnReaction("🎉", true);
+      if (tvCard) {
+        var r = tvCard.getBoundingClientRect();
+        launchConfetti(r.left + r.width / 2, r.top + r.height / 2, 42);
+      }
+      showToast('🎶 "' + raw + '" entrou como próxima da fila!');
     });
   }
 
-  // Live Reactions + Animômetro
-  function spawnReaction(emoji, boostHype) {
+  function spawnReaction(emoji, boost) {
     if (!demoLayer) return;
     var el = document.createElement("span");
-    el.className = "demo-bubble";
+    el.className = "joy-bubble";
     el.textContent = emoji;
     el.style.left = (10 + Math.random() * 80) + "%";
     el.style.setProperty("--sway", (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18) + "px");
-    el.style.setProperty("--dur", (2.1 + Math.random() * 0.9) + "s");
+    el.style.setProperty("--dur", (2.0 + Math.random() * 0.9) + "s");
     demoLayer.appendChild(el);
     setTimeout(function () {
       if (el.parentNode) el.parentNode.removeChild(el);
-    }, 3100);
+    }, 3000);
 
-    if (boostHype && hypeScoreEl) {
-      hype = Math.min(100, hype + 2);
-      hypeScoreEl.textContent = hype + "%";
-      hypeScoreEl.classList.add("bump");
-      setTimeout(function () { hypeScoreEl.classList.remove("bump"); }, 180);
-      if (hype === 100 && tvFrame) {
-        var r = tvFrame.getBoundingClientRect();
-        launchConfetti(r.left + r.width / 2, r.top + r.height / 2, 40);
-        hype = 94;
+    if (boost && cheerScoreEl) {
+      cheer = Math.min(100, cheer + 2);
+      cheerScoreEl.textContent = cheer + "%";
+      cheerScoreEl.classList.add("bump");
+      setTimeout(function () { cheerScoreEl.classList.remove("bump"); }, 180);
+      if (cheer === 100 && tvCard) {
+        var r = tvCard.getBoundingClientRect();
+        launchConfetti(r.left + r.width / 2, r.top + r.height / 2, 45);
+        cheer = 94;
       }
     }
   }
@@ -472,56 +464,33 @@
     });
   });
 
-  var ambient = ["👏", "🔥", "❤️", "⭐", "🎉"];
+  var ambient = ["🎉", "👏", "❤️", "🔥", "🕺", "⭐"];
   setInterval(function () {
     if (isPlaying) {
       spawnReaction(ambient[Math.floor(Math.random() * ambient.length)], false);
     }
-  }, 3400);
+  }, 3100);
 
   renderTV();
 
-  /* ---------------------------------------------------------
-   * 7. SPOTLIGHT & SUBTLE 3D TILT CARDS
-   * --------------------------------------------------------- */
-  if (!prefersReduced) {
-    document.querySelectorAll(".spotlight-card").forEach(function (card) {
-      card.addEventListener("mousemove", function (e) {
-        var rect = card.getBoundingClientRect();
-        var x = e.clientX - rect.left;
-        var y = e.clientY - rect.top;
-        card.style.setProperty("--mx", x + "px");
-        card.style.setProperty("--my", y + "px");
-        var rx = ((y / rect.height) - 0.5) * -6;
-        var ry = ((x / rect.width) - 0.5) * 6;
-        card.style.transform = "perspective(900px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(-4px)";
-      });
-      card.addEventListener("mouseleave", function () {
-        card.style.transform = "";
-      });
-    });
-  }
-
-  /* ---------------------------------------------------------
-   * 8. INTERACTIVE 3-STEP PREVIEW
-   * --------------------------------------------------------- */
+  /* 7. INTERACTIVE 3-STEP PREVIEW */
   var stepData = [
     {
       icon: "💿",
-      title: "Instalação guiada em Português — zero complicação",
-      desc: "O assistente cria o atalho na Área de Trabalho, inclui FFmpeg/yt-dlp/Deno e libera a porta 5555 no Firewall do Windows automaticamente.",
+      title: "Instalação rápida e 100% em Português",
+      desc: "O instalador cria o atalho na Área de Trabalho, inclui tudo que precisa para baixar e tocar músicas e libera o Firewall do Windows automaticamente.",
       badge: "Passo 1 de 3"
     },
     {
       icon: "📺",
-      title: "Tela cheia automática no monitor da sua TV",
-      desc: "Com o cabo HDMI conectado, escolha 'Tela 2 (TV)' direto nas configurações do Meu Karaokê e deixe o notebook livre enquanto a TV vira o palco.",
+      title: "Sua TV vira um palco em tela cheia",
+      desc: "Conecte o HDMI, escolha a Tela da TV direto nas configurações do Meu Karaokê e pronto: letras grandes, QR Code e animações lindas na sala!",
       badge: "Passo 2 de 3"
     },
     {
-      icon: "📱",
-      title: "QR Code na TV → Festa comandada pelos convidados",
-      desc: "Todos escaneiam com a câmera do celular, pesquisam músicas no YouTube, escolhem o tom, ativam Modo Dueto e mandam reações ao vivo!",
+      icon: "🎉",
+      title: "Todo mundo participando pelo celular!",
+      desc: "Os convidados apontam a câmera para a TV, pesquisam músicas no YouTube, ajustam o tom, ligam o Modo Dueto e mandam aplausos ao vivo!",
       badge: "Passo 3 de 3"
     }
   ];
@@ -553,9 +522,7 @@
     });
   });
 
-  /* ---------------------------------------------------------
-   * 9. SCROLL-REVEAL & ANIMATED COUNTERS
-   * --------------------------------------------------------- */
+  /* 8. SCROLL-REVEAL & ANIMATED COUNTERS */
   var revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !prefersReduced) {
     var io = new IntersectionObserver(function (entries) {
@@ -579,14 +546,12 @@
         var el = entry.target;
         var target = Number(el.getAttribute("data-target")) || 0;
         var suffix = el.getAttribute("data-suffix") || "";
-        var start = 0;
-        var duration = 900;
+        var duration = 850;
         var startTime = performance.now();
         function tick(now) {
           var progress = Math.min(1, (now - startTime) / duration);
           var eased = 1 - Math.pow(1 - progress, 3);
-          var val = Math.round(start + (target - start) * eased);
-          el.textContent = val + suffix;
+          el.textContent = Math.round(target * eased) + suffix;
           if (progress < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
