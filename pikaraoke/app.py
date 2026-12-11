@@ -378,7 +378,44 @@ def main() -> None:
         error_log=logging.getLogger(),
         environ={"SERVER_NAME": k.ip},
     )
-    server.start()
+    try:
+        server.start()
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 10048 or getattr(exc, "errno", None) in (98, 48, 10048):
+            logging.warning(f"Port {args.port} is already in use: {exc}")
+            if is_windows():
+                import ctypes
+                import webbrowser
+
+                already_running = False
+                try:
+                    import requests
+
+                    resp = requests.get(f"http://127.0.0.1:{args.port}/info", timeout=1.5)
+                    already_running = resp.status_code == 200
+                except Exception:
+                    pass
+
+                if already_running:
+                    webbrowser.open(f"http://127.0.0.1:{args.port}/")
+                    ctypes.windll.user32.MessageBoxW(
+                        0,
+                        f"O {APP_NAME} já está em execução na bandeja do sistema (perto do relógio).\n\n"
+                        f"A interface web foi aberta no navegador (porta {args.port}).",
+                        APP_NAME,
+                        0x00 | 0x40 | 0x40000,
+                    )
+                else:
+                    ctypes.windll.user32.MessageBoxW(
+                        0,
+                        f"A porta {args.port} já está sendo usada por outro programa.\n\n"
+                        f"Feche o outro programa ou execute o {APP_NAME} com --port 5556.",
+                        f"{APP_NAME} — Porta ocupada",
+                        0x00 | 0x10 | 0x40000,
+                    )
+            k.stop()
+            sys.exit(0)
+        raise
 
     # Handle sigterm, apparently cherrypy won't shut down without explicit handling
     # signal.signal(signal.SIGTERM, lambda signum, stack_frame: k.stop())

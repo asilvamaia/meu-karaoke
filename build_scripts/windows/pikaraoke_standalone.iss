@@ -36,6 +36,8 @@ Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
 ChangesEnvironment=yes
+CloseApplications=force
+RestartApplications=no
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -153,7 +155,11 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
 begin
+  if CurStep = ssInstall then
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   if CurStep = ssPostInstall then
     SetAdminPassword;
 end;
