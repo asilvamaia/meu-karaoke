@@ -255,6 +255,10 @@
 			searchInput.focus();
 		});
 
+		$(".search-page-btn").on("click", function () {
+			$(this).addClass("is-loading");
+		});
+
 		// re-populate the search field with the previous search term
 		const qSearchString = new URLSearchParams(window.location.search).get("search_string");
 		if (qSearchString) {
@@ -638,6 +642,37 @@
 			</li>
 			{% endfor %}
 		</ul>
+		{% if has_prev or has_next %}
+		<nav class="is-flex is-justify-content-space-between is-align-items-center mt-4 pt-3" style="border-top: 1px solid var(--bulma-border);" aria-label="Pagination">
+			{% if has_prev %}
+			<a class="button is-small search-page-btn" href="{{ url_for('search.search', search_string=search_string, non_karaoke='true' if non_karaoke else 'false', page=page - 1) }}">
+				<span class="icon"><i class="ph ph-arrow-left"></i></span>
+				<span>{% trans %}Previous{% endtrans %}</span>
+			</a>
+			{% else %}
+			<span class="button is-small" disabled>
+				<span class="icon"><i class="ph ph-arrow-left"></i></span>
+				<span>{% trans %}Previous{% endtrans %}</span>
+			</span>
+			{% endif %}
+
+			<span class="is-size-7 has-text-grey-light has-text-weight-semibold">
+				{% trans page=page %}Page {{ page }}{% endtrans %}
+			</span>
+
+			{% if has_next %}
+			<a class="button is-small is-primary search-page-btn" href="{{ url_for('search.search', search_string=search_string, non_karaoke='true' if non_karaoke else 'false', page=page + 1) }}">
+				<span>{% trans %}Next{% endtrans %}</span>
+				<span class="icon"><i class="ph ph-arrow-right"></i></span>
+			</a>
+			{% else %}
+			<span class="button is-small" disabled>
+				<span>{% trans %}Next{% endtrans %}</span>
+				<span class="icon"><i class="ph ph-arrow-right"></i></span>
+			</span>
+			{% endif %}
+		</nav>
+		{% endif %}
 		<div id="modal-js-example" class="modal">
 			<div class="modal-background"></div>
 			<div class="modal-content">

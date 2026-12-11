@@ -239,3 +239,49 @@ class TestDownloadRequiresName:
         mock_get_instance.return_value.download_manager.queue_download.assert_called_once_with(
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ", False, "Tester", "T"
         )
+
+
+class TestSearchPagination:
+    """Pagination on /search returns non-overlapping results across pages."""
+
+    def test_next_page_returns_distinct_results_without_duplicates(self, client):
+        k = MagicMock()
+        k.db.get_paths_by_youtube_ids.return_value = {}
+        k.preferences.get_or_default.side_effect = lambda key: 2 if key == "youtube_search_results" else None
+
+        batch_page_1 = [
+            SearchResult("Song 1", "https://youtube.com/watch?v=vid00000001", "vid00000001", "Ch1", "3:00"),
+            SearchResult("Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"),
+            SearchResult("Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"),
+        ]
+        # Page 2 returns overlapping vid00000002 + new results vid00000004 & vid00000005
+        batch_page_2 = [
+            SearchResult("Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"),
+            SearchResult("Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"),
+            SearchResult("Song 4", "https://youtube.com/watch?v=vid00000004", "vid00000004", "Ch4", "3:30"),
+            SearchResult("Song 5", "https://youtube.com/watch?v=vid00000005", "vid00000005", "Ch5", "3:40"),
+        ]
+
+        with (
+            patch("pikaraoke.routes.search.get_karaoke_instance", return_value=k),
+            patch("pikaraoke.routes.search.get_site_name", return_value="Meu Karaokê"),
+            patch("pikaraoke.routes.search.get_search_results", side_effect=[batch_page_1, batch_page_2]),
+        ):
+            r1 = client.get("/search?search_string=evidencias")
+            assert r1.status_code == 200
+            html1 = r1.get_data(as_text=True)
+            assert "vid00000001" in html1
+            assert "vid00000002" in html1
+            assert "vid00000003" not in html1
+            assert "page=2" in html1
+
+            r2 = client.get("/search?search_string=evidencias&page=2")
+            assert r2.status_code == 200
+            html2 = r2.get_data(as_text=True)
+            # Zero overlap with page 1
+            assert "vid00000001" not in html2
+            assert "vid00000002" not in html2
+            # Page 2 shows the next distinct results
+            assert "vid00000003" in html2
+            assert "vid00000004" in html2
+            assert "page=1" in html2

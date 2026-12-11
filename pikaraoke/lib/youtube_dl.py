@@ -282,7 +282,7 @@ def get_search_results(query: str, num_results: int = 10) -> list[SearchResult]:
     """
     logging.info(f"Searching YouTube for: {query}")
     try:
-        count = max(1, min(50, int(num_results)))
+        count = max(1, min(100, int(num_results)))
     except (TypeError, ValueError):
         count = 10
     yt_search = f"ytsearch{count}:{query}"

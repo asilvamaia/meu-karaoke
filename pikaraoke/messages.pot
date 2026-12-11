@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 06:30-0300\n"
+"POT-Creation-Date: 2026-12-11 06:56-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,39 +42,39 @@ msgstr ""
 msgid "You don't have permission to do that"
 msgstr ""
 
-#: lib/download_manager.py:297
+#: lib/download_manager.py:296
 #, python-format
 msgid "Download queued (#%d): %s"
 msgstr ""
 
 #. Message shown when download is added and will start immediately
-#: lib/download_manager.py:301
+#: lib/download_manager.py:300
 #, python-format
 msgid "Download starting: %s"
 msgstr ""
 
 #. Message shown when download actually starts (after waiting in queue)
-#: lib/download_manager.py:495
+#: lib/download_manager.py:494
 #, python-format
 msgid "Downloading video: %s"
 msgstr ""
 
-#: lib/download_manager.py:521
+#: lib/download_manager.py:520
 msgid "Error downloading song: "
 msgstr ""
 
-#: lib/download_manager.py:541
+#: lib/download_manager.py:540
 #, python-format
 msgid "Downloaded and queued: %s"
 msgstr ""
 
 #. Message shown after the download is completed but not queued
-#: lib/download_manager.py:545
+#: lib/download_manager.py:544
 #, python-format
 msgid "Downloaded: %s"
 msgstr ""
 
-#: lib/download_manager.py:574
+#: lib/download_manager.py:573
 msgid "Error queueing song: "
 msgstr ""
 
@@ -280,7 +280,7 @@ msgstr ""
 #. Title of the page listing the songs already on this machine.
 #. Navigation link for the page listing songs already on this machine.
 #: routes/files.py:217 templates/base.html:719 templates/base.html:722
-#: templates/base.html:941
+#: templates/base.html:948
 msgid "Songs"
 msgstr ""
 
@@ -353,7 +353,7 @@ msgstr ""
 #. Navigation link for the queue page.
 #. Header of the settings section for the rules of the song queue.
 #: routes/queue.py:28 templates/base.html:710 templates/base.html:712
-#: templates/base.html:936 templates/settings.html:710
+#: templates/base.html:943 templates/settings.html:710
 msgid "Queue"
 msgstr ""
 
@@ -403,8 +403,8 @@ msgstr ""
 
 #. Title of the page used to get new songs into the library.
 #. Navigation link for the page used to get new songs into the library.
-#: routes/search.py:50 templates/base.html:725 templates/base.html:728
-#: templates/base.html:945
+#: routes/search.py:127 templates/base.html:725 templates/base.html:728
+#: templates/base.html:952
 msgid "Add New"
 msgstr ""
 
@@ -582,7 +582,7 @@ msgstr ""
 
 #. Primary button in the identity dialog when saving profile changes.
 #. Label on button which saves the changes.
-#: templates/base.html:53 templates/base.html:867 templates/edit.html:167
+#: templates/base.html:53 templates/base.html:874 templates/edit.html:167
 msgid "Save"
 msgstr ""
 
@@ -711,7 +711,7 @@ msgstr ""
 
 #. Button label confirming a skip of the playing track.
 #. Button that drops the waiting song without playing it.
-#: templates/base.html:101 templates/base.html:920 templates/home.html:660
+#: templates/base.html:101 templates/base.html:927 templates/home.html:660
 #: templates/queue.html:778
 msgid "Skip"
 msgstr ""
@@ -772,7 +772,7 @@ msgstr ""
 
 #. Accessible label for the banner naming the karaoke session in progress.
 #. {name} is replaced with the session's name.
-#: templates/base.html:348 templates/base.html:799
+#: templates/base.html:348 templates/base.html:806
 #, python-brace-format
 msgid "Current session: {name}"
 msgstr ""
@@ -780,40 +780,55 @@ msgstr ""
 #. Notification shown after trying to add a song to the queue. The song name
 #. comes after this string.
 #. Navigation link for the home page.
-#: templates/base.html:704 templates/base.html:706 templates/base.html:932
+#: templates/base.html:704 templates/base.html:706 templates/base.html:939
 msgid "Home"
 msgstr ""
 
-#: templates/base.html:821
+#. Title of the dialog confirming the user wants to quit Pikaraoke.
+#: templates/base.html:792 templates/base.html:1062 templates/settings.html:74
+msgid "Quit PiKaraoke"
+msgstr ""
+
+#: templates/base.html:828
 msgid "Update now"
 msgstr ""
 
 #. Button cancelling the merge dialog.
-#: templates/base.html:866 templates/base.html:892 templates/edit.html:172
+#: templates/base.html:873 templates/base.html:899 templates/edit.html:172
 #: templates/singers.html:534
 msgid "Cancel"
 msgstr ""
 
 #. Title attribute on the button to play or pause the current song.
-#: templates/base.html:917 templates/home.html:616
+#: templates/base.html:924 templates/home.html:616
 msgid "Play/Pause"
 msgstr ""
 
-#: templates/base.html:929
+#: templates/base.html:936
 msgid "Mobile navigation"
 msgstr ""
 
-#: templates/base.html:1025
+#: templates/base.html:1032
 #, python-brace-format
 msgid "New version available: {version}"
 msgstr ""
 
-#: templates/base.html:1044
+#: templates/base.html:1051
 msgid "Downloading update in background..."
 msgstr ""
 
-#: templates/base.html:1047
+#: templates/base.html:1054
 msgid "Could not start update."
+msgstr ""
+
+#. Confirmation text whe the user selects quit.
+#: templates/base.html:1063 templates/settings.html:76
+msgid "Are you sure you want to quit?"
+msgstr ""
+
+#. Button label confirming quit.
+#: templates/base.html:1064 templates/settings.html:78
+msgid "Quit"
 msgstr ""
 
 #. Message about the wait for loading the songs
@@ -909,7 +924,7 @@ msgstr ""
 
 #. Button which empties the filter box and shows every song again.
 #. Link which clears the text from the search box.
-#: templates/files.html:461 templates/home.html:554 templates/search.html:525
+#: templates/files.html:461 templates/home.html:554 templates/search.html:529
 msgid "Clear"
 msgstr ""
 
@@ -1007,9 +1022,9 @@ msgstr ""
 #. Button which downloads a song and puts it straight in the queue.
 #. Row-options menu item which adds the song to the queue.
 #: templates/history.html:491 templates/partials/browse_results.html:27
-#: templates/partials/song_options_modal.html:16 templates/search.html:348
-#: templates/search.html:550 templates/search.html:618
-#: templates/search.html:628
+#: templates/partials/song_options_modal.html:16 templates/search.html:352
+#: templates/search.html:554 templates/search.html:622
+#: templates/search.html:632
 msgid "Add to queue"
 msgstr ""
 
@@ -1460,57 +1475,57 @@ msgstr ""
 
 #. Status shown on a search result that has been requested but has not arrived
 #. yet.
-#: templates/search.html:328
+#: templates/search.html:332
 msgid "Adding..."
 msgstr ""
 
 #. Badge on a YouTube search result marking a song that is already downloaded.
-#: templates/search.html:354 templates/search.html:597
+#: templates/search.html:358 templates/search.html:601
 msgid "In library"
 msgstr ""
 
 #. Subtitle under the Add New heading, explaining that this page gets songs the
 #. machine does not have.
-#: templates/search.html:491
+#: templates/search.html:495
 msgid "Add new songs from YouTube"
 msgstr ""
 
 #. Placeholder in the box used to search YouTube for a song to download.
-#: templates/search.html:505
+#: templates/search.html:509
 msgid "Search YouTube by title, artist..."
 msgstr ""
 
 #. Submit button on the search form for searching YouTube.
-#: templates/search.html:511
+#: templates/search.html:515
 msgid "Search"
 msgstr ""
 
 #. Checkbox label which enables matching songs which are not karaoke versions
 #. (i.e. the songs still                                 have a singer and are
 #. not just instrumentals.)
-#: templates/search.html:521
+#: templates/search.html:525
 msgid "Include non-karaoke matches"
 msgstr ""
 
 #. Link which reveals the direct-URL download form.
-#: templates/search.html:527
+#: templates/search.html:531
 msgid "Advanced"
 msgstr ""
 
 #. Label for an input which takes a YouTube url directly instead of searching
 #. titles.
-#: templates/search.html:535
+#: templates/search.html:539
 msgid "Paste a YouTube url:"
 msgstr ""
 
 #. Button which downloads a song into the library without queuing it.
-#: templates/search.html:555 templates/search.html:633
+#: templates/search.html:559 templates/search.html:637
 msgid "Save for later"
 msgstr ""
 
 #. Html text which displays what was searched for, in quotes while the page is
 #. loading.
-#: templates/search.html:574
+#: templates/search.html:578
 #, python-format
 msgid ""
 "Searching YouTube for\n"
@@ -1518,14 +1533,27 @@ msgid ""
 msgstr ""
 
 #. Html text which displays what was searched for, in quotes.
-#: templates/search.html:581
+#: templates/search.html:585
 #, python-format
 msgid ""
 "Search results for\n"
 "\t\t\t<small><i>'%(search_string)s'</i></small>"
 msgstr ""
 
-#: templates/search.html:647
+#: templates/search.html:650 templates/search.html:655
+msgid "Previous"
+msgstr ""
+
+#: templates/search.html:660
+#, python-format
+msgid "Page %(page)s"
+msgstr ""
+
+#: templates/search.html:665 templates/search.html:670
+msgid "Next"
+msgstr ""
+
+#: templates/search.html:682
 msgid ""
 "Preview unavailable for this video. Use the YouTube link on the result to"
 " watch it."
@@ -1678,21 +1706,6 @@ msgstr ""
 #. human-readable set list.
 #: templates/sessions.html:700
 msgid "Export list (text)"
-msgstr ""
-
-#. Title of the dialog confirming the user wants to quit Pikaraoke.
-#: templates/settings.html:74
-msgid "Quit PiKaraoke"
-msgstr ""
-
-#. Confirmation text whe the user selects quit.
-#: templates/settings.html:76
-msgid "Are you sure you want to quit?"
-msgstr ""
-
-#. Button label confirming quit.
-#: templates/settings.html:78
-msgid "Quit"
 msgstr ""
 
 #. Title of the dialog confirming the user wants to shut the machine down.
