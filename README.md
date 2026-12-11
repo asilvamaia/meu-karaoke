@@ -1,0 +1,102 @@
+<p align="center">
+  <img src="pikaraoke/static/images/logo.png" alt="Meu Karaokê" width="520" />
+</p>
+
+<p align="center">
+  <strong>Sistema completo de Karaokê para Windows — com instalador próprio, interface web moderna em Português (Brasil) e atualizações automáticas.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/asilvamaia/meu-karaoke/releases/latest">
+    <img src="https://img.shields.io/github/v/release/asilvamaia/meu-karaoke?label=Download%20Windows&color=2dd4bf&style=for-the-badge" alt="Última versão" />
+  </a>
+  <img src="https://img.shields.io/badge/Plataforma-Windows%2010%2F11%20x64-0ea5e9?style=for-the-badge" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Idioma-Portugu%C3%AAs%20(BR)-22c55e?style=for-the-badge" alt="PT-BR" />
+  <a href="docs/LICENSE">
+    <img src="https://img.shields.io/badge/Licen%C3%A7a-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0" />
+  </a>
+</p>
+
+---
+
+## Sobre o Projeto
+
+O **Meu Karaokê** é um port e personalização para Windows baseado no excelente projeto open-source [PiKaraoke](https://github.com/vicwomg/pikaraoke) (de Vic Wong).
+
+Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaokê profissional para festas e reuniões: a TV exibe os vídeos, letras e QR Code, enquanto os convidados escaneiam o QR Code no celular para escolher músicas, buscar no YouTube, entrar na fila e acompanhar sua vez — sem precisar instalar nada no celular.
+
+---
+
+## Download e Instalação (Windows)
+
+1. Acesse a **[página de Releases](https://github.com/asilvamaia/meu-karaoke/releases/latest)** e baixe o arquivo `MeuKaraoke-X.Y.Z-windows-setup.exe`.
+2. Execute o instalador e siga o assistente (em Português).
+3. Pronto! **Não é necessário instalar Python, FFmpeg, Deno ou yt-dlp separadamente** — tudo já vem empacotado, e o instalador também configura automaticamente a regra do Firewall do Windows para permitir acesso pelos celulares na rede local.
+
+> **Dica:** Suas músicas ficam salvas por padrão em `C:\Users\<SeuUsuario>\pikaraoke-songs`.
+
+---
+
+## Principais Recursos e Diferenciais deste Port
+
+- **Executável e Instalador Standalone para Windows (`MeuKaraoke.exe`)**
+  - Empacotado com PyInstaller + Inno Setup, incluindo `FFmpeg` (com filtro `librubberband` para mudança de tom), `FFprobe`, `Deno` (runtime JS) e `yt-dlp`.
+  - Liberação automática no Firewall do Windows durante a instalação (e remoção limpa ao desinstalar).
+- **Atualizações Automáticas (App + Componentes)**
+  - Ao abrir o aplicativo no Windows, ele verifica novas releases no GitHub e pergunta se você deseja baixar e atualizar na hora.
+  - Banner de atualização na interface web para administradores.
+  - Painel **Atualização de Componentes** em *Configurações* para atualizar individualmente ou de uma só vez: **Meu Karaokê**, **yt-dlp**, **FFmpeg** e **Deno** (também disponível via atalho no Menu Iniciar).
+- **Interface Web Moderna 100% em Português (Brasil)**
+  - Tema escuro *Karaoke Night* com efeito *glassmorphism*.
+  - **Barra de navegação inferior fixa no celular** (Início, Fila com contador ao vivo, Músicas e Adicionar).
+  - **Mini-player flutuante persistente** ao navegar pelas páginas.
+  - **Busca unificada instantânea** na tela inicial (filtra a biblioteca local em tempo real + atalho direto para o YouTube).
+  - **Painel "Minha Vez"** na Fila com posição, tempo estimado de espera (**ETA**) e miniaturas dos vídeos do YouTube.
+  - **Suporte PWA** — os convidados podem adicionar o Meu Karaokê à tela inicial do celular como se fosse um app nativo.
+  - Botão **Sair do Meu Karaokê** acessível diretamente no menu principal.
+- **Busca e Organização Inteligente da Biblioteca**
+  - Quantidade de resultados da busca no YouTube configurável em *Configurações* (5, 10, 15, 20, 30 ou 50).
+  - **Paginação sem duplicatas** (*Anterior / Próximo*) na busca do YouTube.
+  - **Limpeza automática de nomes ao baixar:** remove termos como `"karaoke"`, `"karaokê"`, `"versão karaokê"` e `"playback"`, padronizando o arquivo como **`Nome do Artista - Nome da Música`** (via metadados do iTunes com fallback offline) para manter o índice alfabético A–Z sempre organizado pelo artista.
+- **Recursos completos do PiKaraoke**
+  - Mudança de tom (semitons) em tempo real e memorização de tom por cantor/música.
+  - Gerenciamento de sessões, histórico de reproduções, rankings, favoritos, fila justa (rodízio), modo KJ e passthrough de microfone.
+
+---
+
+## Como Usar na Festa
+
+1. Abra o **Meu Karaokê** pelo atalho na Área de Trabalho ou Menu Iniciar.
+2. A tela da TV (Splash) abrirá automaticamente com o **QR Code** e o endereço local (ex.: `http://192.168.0.x:5555`).
+3. Conecte os celulares na **mesma rede Wi-Fi** do PC, escaneie o QR Code e comece a cantar!
+
+---
+
+## Compilar e Publicar Novas Versões (Desenvolvimento)
+
+### Pré-requisitos no Windows
+- Python 3.10+
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install -e --id JRSoftware.InnoSetup`)
+- [GitHub CLI](https://cli.github.com/) (`gh`) autenticado (apenas para publicar Releases)
+
+### Gerar Executável e Instalador localmente
+```powershell
+powershell -ExecutionPolicy Bypass -File build_scripts\windows\build_windows.ps1
+```
+Os artefatos são gerados em `dist\MeuKaraoke\MeuKaraoke.exe` e `dist\MeuKaraoke-<versão>-windows-setup.exe`.
+
+### Publicar uma nova versão no GitHub (dispara update automático para todos os usuários)
+```powershell
+powershell -ExecutionPolicy Bypass -File build_scripts\windows\publish_release.ps1 -Version "1.24.0" -Notes "Descrição das novidades"
+```
+
+### Rodar os testes unitários
+```powershell
+.venv\Scripts\pytest.exe tests/unit -q
+```
+
+---
+
+## Créditos e Licença
+
+Este projeto é derivado do **[PiKaraoke](https://github.com/vicwomg/pikaraoke)** criado por **Vic Wong** e colaboradores, licenciado sob a **GNU General Public License v3.0 (GPL-3.0)**. Veja o arquivo [docs/LICENSE](docs/LICENSE) para mais detalhes.
