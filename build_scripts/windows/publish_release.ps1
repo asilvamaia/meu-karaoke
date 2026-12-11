@@ -59,8 +59,11 @@ try {
 
     # 4. Create or update GitHub Release with the Windows installer attached
     if (!$Notes) {
-        $Notes = "Atualização do Meu Karaoke versão $Version para Windows.`n`nInclui executável standalone, FFmpeg (com mudança de tom), Deno e yt-dlp."
+        $Notes = "Atualizacao do Meu Karaoke versao $Version para Windows.`n`nInclui executavel standalone, FFmpeg (com mudanca de tom), Deno e yt-dlp."
     }
+
+    $notesFile = Join-Path $env:TEMP "meukaraoke_release_notes_$Version.md"
+    Set-Content -Path $notesFile -Value $Notes -Encoding UTF8
 
     $prevEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
@@ -68,14 +71,18 @@ try {
     $exists = ($LASTEXITCODE -eq 0)
     $ErrorActionPreference = $prevEap
 
-    if ($exists) {
-        Write-Host "Release $tag already exists — uploading/replacing installer asset..." -ForegroundColor Yellow
-        gh release upload $tag $installerPath --clobber --repo $Repo
-    } else {
-        Write-Host "Creating GitHub Release $tag..." -ForegroundColor Yellow
-        gh release create $tag $installerPath --repo $Repo --title "Meu Karaoke $tag" --notes $Notes
+    try {
+        if ($exists) {
+            Write-Host "Release $tag already exists - uploading/replacing installer asset..." -ForegroundColor Yellow
+            gh release upload $tag $installerPath --clobber --repo $Repo
+        } else {
+            Write-Host "Creating GitHub Release $tag..." -ForegroundColor Yellow
+            gh release create $tag $installerPath --repo $Repo --title "Meu Karaoke $tag" --notes-file $notesFile
+        }
+        if ($LASTEXITCODE -ne 0) { throw "gh release command failed" }
+    } finally {
+        Remove-Item $notesFile -Force -ErrorAction SilentlyContinue
     }
-    if ($LASTEXITCODE -ne 0) { throw "gh release command failed" }
 } finally {
     Pop-Location
 }
