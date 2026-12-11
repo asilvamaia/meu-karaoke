@@ -26,10 +26,11 @@ if (!$Version) {
     $Version = $currentVersion
 } elseif ($Version -ne $currentVersion) {
     Write-Host "Updating version from $currentVersion to $Version..." -ForegroundColor Yellow
-    (Get-Content $versionFile -Raw) -replace '__version__\s*=\s*"[^"]+"', "__version__ = `"$Version`"" |
-        Set-Content $versionFile -Encoding UTF8 -NoNewline
-    (Get-Content $pyprojectFile -Raw) -replace '(?m)^version\s*=\s*"[^"]+"', "version = `"$Version`"" |
-        Set-Content $pyprojectFile -Encoding UTF8 -NoNewline
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $newVersionText = (Get-Content $versionFile -Raw) -replace '__version__\s*=\s*"[^"]+"', "__version__ = `"$Version`""
+    [System.IO.File]::WriteAllText($versionFile, $newVersionText, $utf8NoBom)
+    $newPyprojectText = (Get-Content $pyprojectFile -Raw) -replace '(?m)^version\s*=\s*"[^"]+"', "version = `"$Version`""
+    [System.IO.File]::WriteAllText($pyprojectFile, $newPyprojectText, $utf8NoBom)
 }
 
 $tag = "v$Version"

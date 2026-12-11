@@ -903,7 +903,7 @@ class TestDownloadedFilenameNormalization:
         raw_file.write_bytes(b"video")
 
         with patch(
-            "pikaraoke.lib.download_manager.suggest_metadata",
+            "pikaraoke.lib.metadata_providers.suggest_metadata",
             return_value=[{"display": "Chitãozinho & Xororó - Evidências", "score": 95}],
         ):
             new_path = download_manager._normalize_downloaded_filename(str(raw_file))
@@ -916,7 +916,7 @@ class TestDownloadedFilenameNormalization:
         raw_file = tmp_path / "KARAOKE - Banda Local - Minha Música (Karaokê)---abc12345678.mp4"
         raw_file.write_bytes(b"video")
 
-        with patch("pikaraoke.lib.download_manager.suggest_metadata", side_effect=OSError("offline")):
+        with patch("pikaraoke.lib.metadata_providers.suggest_metadata", side_effect=OSError("offline")):
             new_path = download_manager._normalize_downloaded_filename(str(raw_file))
 
         assert new_path == str(tmp_path / "Banda Local - Minha Música---abc12345678.mp4")

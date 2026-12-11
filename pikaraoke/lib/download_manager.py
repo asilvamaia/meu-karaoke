@@ -16,7 +16,6 @@ from gevent import Greenlet, spawn
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.get_platform import is_windows
 from pikaraoke.lib.metadata_parser import regex_tidy, sanitize_filename, youtube_id_suffix
-from pikaraoke.lib.metadata_providers import ITunesProvider, suggest_metadata
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.queue_manager import QueueManager
 from pikaraoke.lib.song_manager import SongManager
@@ -595,6 +594,9 @@ class DownloadManager:
         target_stem = cleaned
 
         try:
+            # Lazy import so requests/urllib3 are never loaded before gevent monkey-patching.
+            from pikaraoke.lib.metadata_providers import ITunesProvider, suggest_metadata
+
             country = self._preferences.get_or_default("itunes_search_country") or "BR"
             suggestions = suggest_metadata(
                 cleaned,
