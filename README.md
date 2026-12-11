@@ -7,6 +7,9 @@
 </p>
 
 <p align="center">
+  <a href="https://meukaraoke.shardweb.app">
+    <img src="https://img.shields.io/badge/Site%20Oficial-meukaraoke.shardweb.app-f43f5e?style=for-the-badge" alt="Site Oficial" />
+  </a>
   <a href="https://github.com/asilvamaia/meu-karaoke/releases/latest">
     <img src="https://img.shields.io/github/v/release/asilvamaia/meu-karaoke?label=Download%20Windows&color=2dd4bf&style=for-the-badge" alt="Última versão" />
   </a>
