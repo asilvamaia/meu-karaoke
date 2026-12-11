@@ -785,6 +785,13 @@
             {# MSG: Menu link to the page with the QR code to join and the system information. #}
             <span>{% trans %}Info{% endtrans %}</span>
           </a>
+          {% if is_admin() %}
+          <hr class="navbar-divider">
+          <a id="menu-quit-app" class="navbar-item has-text-danger" href="#">
+            <span class="icon"><i class="ph ph-power"></i></span>
+            <span>{% trans %}Quit PiKaraoke{% endtrans %}</span>
+          </a>
+          {% endif %}
         </div>
       </div>
     </nav>
@@ -1045,6 +1052,20 @@
         }).fail(function () {
           $btn.removeClass('is-loading').prop('disabled', false);
           showNotification({{ _('Could not start update.') | tojson }}, 'is-danger');
+        });
+      });
+
+      $('#menu-quit-app').on('click', function (e) {
+        e.preventDefault();
+        $('.navbar-burger, #menu').removeClass('is-active');
+        window.confirmAction({
+          title: {{ _('Quit PiKaraoke') | tojson }},
+          message: {{ _('Are you sure you want to quit?') | tojson }},
+          confirmLabel: {{ _('Quit') | tojson }},
+          confirmIcon: 'ph-power',
+          danger: true
+        }).done(function () {
+          window.postNavigate(window.pikaraokeConfig.basePath + '/quit');
         });
       });
       {% endif %}

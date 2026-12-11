@@ -177,7 +177,7 @@ msgstr "Atualizando o yt-dlp! Isso deve levar um ou dois minutos... "
 #. Message shown after quitting pikaraoke.
 #: routes/admin.py:135
 msgid "Exiting pikaraoke now!"
-msgstr "Fechando o Meu Karaoke!"
+msgstr "Fechando o Meu Karaokê!"
 
 #. Message shown after shutting down the system.
 #: routes/admin.py:144
@@ -188,7 +188,7 @@ msgstr "Desligando o sistema!"
 #: routes/admin.py:147
 msgid "Shutdown failed: pikaraoke does not have permission to power off this system."
 msgstr ""
-"Falha ao desligar: o Meu Karaoke não tem permissão para desligar este "
+"Falha ao desligar: o Meu Karaokê não tem permissão para desligar este "
 "sistema."
 
 #. Message shown after rebooting the system.
@@ -200,7 +200,7 @@ msgstr "Reiniciando o sistema!"
 #: routes/admin.py:160
 msgid "Reboot failed: pikaraoke does not have permission to restart this system."
 msgstr ""
-"Falha ao reiniciar: o Meu Karaoke não tem permissão para reiniciar este "
+"Falha ao reiniciar: o Meu Karaokê não tem permissão para reiniciar este "
 "sistema."
 
 #. Message shown after expanding the filesystem.
@@ -213,7 +213,7 @@ msgstr "Expandindo o sistema e reiniciando!"
 #: routes/admin.py:172
 msgid "Expand failed: pikaraoke does not have permission to resize the filesystem."
 msgstr ""
-"Falha ao expandir: o Meu Karaoke não tem permissão para redimensionar o "
+"Falha ao expandir: o Meu Karaokê não tem permissão para redimensionar o "
 "sistema de arquivos."
 
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
@@ -882,7 +882,7 @@ msgstr "Navegação móvel"
 #: templates/base.html:1025
 #, python-brace-format
 msgid "New version available: {version}"
-msgstr "Nova versão do Meu Karaoke disponível: {version}"
+msgstr "Nova versão do Meu Karaokê disponível: {version}"
 
 #: templates/base.html:1044
 msgid "Downloading update in background..."
@@ -1247,13 +1247,13 @@ msgstr "Sobre"
 #: templates/info.html:70
 #, python-brace-format
 msgid "PiKaraoke version {version}"
-msgstr "Meu Karaoke versão {version}"
+msgstr "Meu Karaokê versão {version}"
 
 #. Link to the PiKaraoke project on GitHub, where anyone can find and install
 #. it.
 #: templates/info.html:72
 msgid "Find PiKaraoke on GitHub"
-msgstr "Ver Meu Karaoke no GitHub"
+msgstr "Ver Meu Karaokê no GitHub"
 
 #. Header of the information section about the computer running Pikaraoke.
 #: templates/info.html:81
@@ -1297,7 +1297,7 @@ msgstr "Versão do FFmpeg"
 #. The version of Pikaraoke running right now.
 #: templates/info.html:97
 msgid "Pikaraoke version:"
-msgstr "Versão do Meu Karaoke:"
+msgstr "Versão do Meu Karaokê:"
 
 #. Button that copies the system info above it, for pasting into a bug report.
 #: templates/info.html:100
@@ -1880,7 +1880,7 @@ msgstr "Lista de exportação (texto)"
 #. Title of the dialog confirming the user wants to quit Pikaraoke.
 #: templates/settings.html:74
 msgid "Quit PiKaraoke"
-msgstr "Sair do Meu Karaoke"
+msgstr "Sair do Meu Karaokê"
 
 #. Confirmation text whe the user selects quit.
 #: templates/settings.html:76
@@ -2071,7 +2071,7 @@ msgstr "Login"
 #. Tells a locked-out host how to reset a forgotten admin password.
 #: templates/settings.html:514
 msgid "Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
-msgstr "Esqueceu? Reinicie o Meu Karaoke com --admin-password para definir uma nova."
+msgstr "Esqueceu? Reinicie o Meu Karaokê com --admin-password para definir uma nova."
 
 #. Header of the settings section for the screen the videos play on, usually a
 #. TV, and what it shows between songs.
@@ -2290,7 +2290,7 @@ msgstr "No Linux/Raspberry Pi, instale-o com:"
 # auto-translated
 #: templates/settings.html:698
 msgid "and restart PiKaraoke."
-msgstr "e reinicie o Meu Karaoke."
+msgstr "e reinicie o Meu Karaokê."
 
 #. One-line summary under the Queue heading, naming the controls inside it.
 #: templates/settings.html:712
@@ -2523,7 +2523,7 @@ msgstr "Mantenha o servidor ativo: não é compatível com esta plataforma."
 #. Checkbox label which stops the server machine from sleeping
 #: templates/settings.html:910
 msgid "Keep the server awake while PiKaraoke is running"
-msgstr "Mantenha o servidor ativo enquanto o Meu Karaoke estiver em execução"
+msgstr "Mantenha o servidor ativo enquanto o Meu Karaokê estiver em execução"
 
 #. Label for the YT-DLP update on the updates section
 #: templates/settings.html:919
@@ -2556,7 +2556,7 @@ msgid ""
 msgstr ""
 "* Este link de atualização acima pode falhar se você não tiver as devidas "
 "permissões de arquivo.\n"
-"\t\t\t\t\t\t\tVerifique se há erros no log do Meu Karaoke."
+"\t\t\t\t\t\t\tVerifique se há erros no log do Meu Karaokê."
 
 #. Title for section containing a few other options on the Info page.
 #. Text for button
@@ -2574,7 +2574,7 @@ msgid ""
 " space. You only need to do this once.\n"
 "\t\t\t\t\t\t\tThis will reboot the system."
 msgstr ""
-"Se você acabou de instalar a imagem do Meu Karaoke pi pré-construído e seu "
+"Se você acabou de instalar a imagem do Meu Karaokê pi pré-construído e seu "
 "cartão SD é maior que 4GB,\n"
 "\t\t\t\t\t\t\tvocê pode querer expandir o sistema de arquivos para utilizar "
 "o espaço restante. Você só precisa fazer isso uma vez.\n"
@@ -2657,7 +2657,7 @@ msgstr ""
 #. house.
 #: templates/settings.html:1049
 msgid "Quit Pikaraoke"
-msgstr "Sair do Meu Karaoke"
+msgstr "Sair do Meu Karaokê"
 
 #. Text for button which reboots the machine running Pikaraoke.
 #: templates/settings.html:1053

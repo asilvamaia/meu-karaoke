@@ -1,6 +1,6 @@
 {
-  "name": "Meu Karaoke",
-  "short_name": "Meu Karaoke",
+  "name": "Meu Karaokê",
+  "short_name": "Meu Karaokê",
   "description": "Sistema de Karaokê para festas na rede local",
   "start_url": "/",
   "display": "standalone",

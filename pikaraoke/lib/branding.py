@@ -7,7 +7,7 @@ release so installed clients automatically detect and install updates.
 
 from __future__ import annotations
 
-APP_NAME = "Meu Karaoke"
+APP_NAME = "Meu Karaokê"
 APP_SLUG = "MeuKaraoke"
 
 # Option A — JSON manifest hosted anywhere (Netlify, Cloudflare, own website, etc.)
