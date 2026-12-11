@@ -37,8 +37,7 @@ from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
 from pikaraoke.lib.song_manager import SongManager
 from pikaraoke.lib.url_prefix import BasePathMiddleware
-from pikaraoke.lib.windows_runtime import configure_runtime_path, is_frozen
-from pikaraoke.lib.windows_tray import WindowsTray
+from pikaraoke.lib.windows_runtime import configure_runtime_path
 from pikaraoke.lib.youtube_dl import upgrade_youtubedl
 from pikaraoke.routes import API_BLUEPRINTS, INTERNAL_BLUEPRINTS
 from pikaraoke.routes.socket_events import setup_socket_events
@@ -228,16 +227,6 @@ def main() -> None:
     args = parse_pikaraoke_args()
 
     # --- LOGGING SETUP ---
-    if is_frozen() and is_windows():
-        log_path = os.path.join(get_data_directory(), "meukaraoke.log")
-        logging.basicConfig(
-            filename=log_path,
-            level=int(args.log_level),
-            format="[%(asctime)s] %(levelname)s: %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-            encoding="utf-8",
-        )
-
     # Respect a custom song folder saved via Settings when --download-path was not explicitly passed
     cli_has_dl = any(a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:])
     if not cli_has_dl:
@@ -454,24 +443,11 @@ def main() -> None:
             logging.error("Failed to launch splash screen browser")
             sys.exit()
 
-    # Start Windows System Tray icon (skipped in headless mode)
-    tray: WindowsTray | None = None
-    if is_windows() and not args.hide_splash_screen:
-        tray = WindowsTray(
-            karaoke=k,
-            on_open_splash=lambda: _relaunch_splash(),
-            on_quit=lambda: (k.stop(), os._exit(0)),
-        )
-        tray.start()
-
     if args.enable_swagger:
         logging.info(f"Swagger API docs enabled at {k.url}/apidocs")
 
     # Start the karaoke process
     k.run()
-
-    if tray is not None:
-        tray.stop()
 
     # Close running browser when done
     if browser_holder["browser"] is not None:

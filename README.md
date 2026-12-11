@@ -41,7 +41,6 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
 
 - **Executável e Instalador Standalone para Windows (`MeuKaraoke.exe`)**
   - Empacotado com PyInstaller + Inno Setup, incluindo `FFmpeg` (com filtro `librubberband` para mudança de tom), `FFprobe`, `Deno` (runtime JS) e `yt-dlp`.
-  - **Ícone na Bandeja do Sistema (System Tray):** roda discretamente perto do relógio (sem janela preta de console), com atalhos rápidos para abrir a TV, interface web, copiar endereço da rede, abrir pasta de músicas, verificar atualizações e sair.
   - **Seletor de Monitor da TV (Tela 2):** detecta todos os monitores conectados e permite abrir a tela cheia do karaokê diretamente na TV com 1 clique.
   - **Seletor de Pasta de Músicas na Interface:** escolha qualquer pasta (incluindo HD externo) pelo explorador nativo do Windows direto em *Configurações*.
   - **Backup e Restauração (.zip):** exporte e restaure configurações, cantores, favoritos e histórico em um único arquivo `.zip`.
