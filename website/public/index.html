@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=3">
-  <script src="/app.js?v=3" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=4">
+  <script src="/app.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -156,8 +156,48 @@
             <p class="demo-feedback" id="demo-feedback" role="status"></p>
           </div>
         </div>
+
+        <div class="real-screens" id="telas-reais">
+          <div class="real-screens-head">
+            <div>
+              <p class="kicker">Por dentro do app</p>
+              <h3>Telas reais do Meu Karaokê.</h3>
+            </div>
+            <div class="screen-tabs" role="tablist" aria-label="Telas do aplicativo">
+              <button type="button" class="screen-tab" role="tab" aria-selected="true" data-screen="0">📺 Tela da TV</button>
+              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="1">🎤 Painel &amp; Reações</button>
+              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="2">🔎 Busca YouTube</button>
+              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="3">🎶 Biblioteca A–Z</button>
+            </div>
+          </div>
+
+          <figure class="screen-stage">
+            <div class="screen-chrome" aria-hidden="true">
+              <span class="chrome-dots"><i></i><i></i><i></i></span>
+              <span class="chrome-title" id="screen-chrome-title">Meu Karaokê — Tela da TV</span>
+              <button type="button" class="chrome-zoom" id="screen-zoom-btn" aria-label="Ampliar imagem">⤢ Ampliar</button>
+            </div>
+            <div class="screen-viewport">
+              <img id="screen-image" src="/assets/screens/tv-splash.png" alt="Tela real da TV do Meu Karaokê com logo e QR Code" width="1280" height="720" loading="lazy">
+            </div>
+            <figcaption class="screen-caption">
+              <p id="screen-desc">Tela em tela cheia na TV com logo, relógio e QR Code para os convidados entrarem pelo celular sem instalar nada.</p>
+              <div class="screen-nav">
+                <button type="button" class="control" id="screen-prev" aria-label="Tela anterior">←</button>
+                <span id="screen-counter">1 / 4</span>
+                <button type="button" class="control" id="screen-next" aria-label="Próxima tela">→</button>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
+
+    <div class="lightbox" id="screen-lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar">✕</button>
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption"></p>
+    </div>
 
     <section class="wrap section" id="como-funciona">
       <div class="section-heading">
