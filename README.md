@@ -60,11 +60,13 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
   - **Painel "Minha Vez"** na Fila com posição, tempo estimado de espera (**ETA**) e miniaturas dos vídeos do YouTube.
   - **Suporte PWA** — os convidados podem adicionar o Meu Karaokê à tela inicial do celular como se fosse um app nativo.
   - **Modo Dueto e Reações ao Vivo na TV:** os convidados podem ativar o modo dueto (`Nome 1 & Nome 2`) em 1 toque e enviar reações animadas (`👏`, `❤️`, `🔥`, `⭐`, `🎉`) que flutuam ao vivo na tela da TV durante a música!
+  - **🏆 Pódio da Noite e 🎤 Chamada de Palco na TV:** ranking ao vivo do Top 3 cantores na tela inicial e aviso animado em destaque na TV chamando o próximo cantor entre as músicas.
+  - **✨ Assistente de Primeiro Uso (30s):** guia rápido na primeira abertura para escolher nome da festa, pasta das músicas e monitor da TV, além do botão **Abrir Tela da TV** no menu principal e **Visualizador de Logs** em *Configurações*.
   - Botão **Sair do Meu Karaokê** acessível diretamente no menu principal.
 - **Busca e Organização Inteligente da Biblioteca**
-  - Quantidade de resultados da busca no YouTube configurável em *Configurações* (5, 10, 15, 20, 30 ou 50).
-  - **Paginação sem duplicatas** (*Anterior / Próximo*) na busca do YouTube.
-  - **Limpeza automática de nomes ao baixar:** remove termos como `"karaoke"`, `"karaokê"`, `"versão karaokê"` e `"playback"`, padronizando o arquivo como **`Nome do Artista - Nome da Música`** (via metadados do iTunes com fallback offline) para manter o índice alfabético A–Z sempre organizado pelo artista.
+  - Quantidade de resultados da busca no YouTube configurável em *Configurações* (5, 10, 15, 20, 30 ou 50), com **sugestões rápidas por estilo musical** (*Sertanejo, Pagode, Rock Nacional, MPB, Anos 80/90, Pop, Infantil, Axé*).
+  - **Paginação sem duplicatas** (*Anterior / Próximo*) na busca do YouTube e **aviso automático de músicas parecidas já baixadas** (toque em 1 clique sem baixar de novo).
+  - **Limpeza automática e Organizador em lote:** remove códigos de catálogo (ex.: `17498 - ...`) e termos como `"karaoke"` / `"playback"`, padronizando como **`Nome do Artista - Nome da Música`** — tanto ao baixar quanto em lote nas músicas antigas via *Configurações → Organizar nomes da biblioteca*.
 - **Recursos completos do PiKaraoke**
   - Mudança de tom (semitons) em tempo real e memorização de tom por cantor/música.
   - Gerenciamento de sessões, histórico de reproduções, rankings, favoritos, fila justa (rodízio), modo KJ e passthrough de microfone.
