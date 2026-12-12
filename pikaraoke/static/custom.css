@@ -1197,3 +1197,23 @@ body.has-mini-player {
     margin-right: 0.45rem;
   }
 }
+
+/* Subtle, modern styling for the Quit item in the main navbar */
+a.navbar-item.navbar-item-quit {
+  color: rgba(226, 232, 240, 0.88);
+  border-radius: 8px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+a.navbar-item.navbar-item-quit .icon {
+  color: #fb7185;
+  transition: color 0.16s ease;
+}
+a.navbar-item.navbar-item-quit:hover,
+a.navbar-item.navbar-item-quit:focus {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+  color: #fda4af !important;
+}
+a.navbar-item.navbar-item-quit:hover .icon,
+a.navbar-item.navbar-item-quit:focus .icon {
+  color: #fda4af;
+}
