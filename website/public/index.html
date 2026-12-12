@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=4">
-  <script src="/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <script src="/app.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -39,7 +39,7 @@
         <p class="intro">Transforme sua TV em karaokê. Seus amigos escolhem as músicas pelo celular e todo mundo tem a sua vez no microfone.</p>
         <div class="hero-actions">
           <a class="button" href="/download">Baixar grátis para Windows <span aria-hidden="true">↓</span></a>
-          <a class="button button-outline" href="#simulador"><span aria-hidden="true">▷</span> Testar a demo</a>
+          <a class="button button-outline" href="#simulador"><span aria-hidden="true">▷</span> Ver por dentro</a>
         </div>
         <p class="platform">Windows 10 e 11 · 64 bits<span id="release-info"></span></p>
       </div>
@@ -85,83 +85,12 @@
 
     <section class="demo-section" id="simulador">
       <div class="wrap section">
-        <div class="section-heading">
-          <p class="kicker">Demonstração interativa</p>
-          <h2>Um ensaio antes da festa.</h2>
-          <p>Peça uma música, experimente o dueto ou mande uma reação para a TV. Esta simulação é sem áudio.</p>
-        </div>
-        <div class="demo-grid">
-          <div class="tv">
-            <div class="tv-header">
-              <span>Tela da TV</span>
-              <div class="theme-options" role="group" aria-label="Cores da demonstração">
-                <button type="button" data-theme="uva" aria-label="Uva" aria-pressed="true"></button>
-                <button type="button" data-theme="goiaba" aria-label="Goiaba" aria-pressed="false"></button>
-                <button type="button" data-theme="menta" aria-label="Menta" aria-pressed="false"></button>
-              </div>
-            </div>
-            <div class="tv-screen" id="tv-screen" data-theme="uva">
-              <div class="tv-meta"><span id="tv-state">Tocando na simulação</span><span id="tv-pitch">Tom original</span></div>
-              <div class="tv-song">
-                <p id="song-title" class="song-title">Evidências</p>
-                <p id="song-singer">Chitãozinho &amp; Xororó · Dueto</p>
-                <p class="tv-line" aria-hidden="true">♫ &nbsp; <span id="tv-line">Hoje a sala inteira vai cantar!</span></p>
-                <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
-              </div>
-              <p class="tv-next">A seguir <strong id="next-song">Tempo Perdido</strong></p>
-              <div id="reactions" class="reactions" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="remote">
-            <div class="remote-header">
-              <h3>Controle da festa</h3>
-              <span id="queue-count">2 na fila</span>
-            </div>
-            <form id="queue-form">
-              <label for="song-input">Música para a fila</label>
-              <div class="queue-form-row">
-                <input id="song-input" maxlength="60" required placeholder="Ex.: Pais e Filhos">
-                <button type="submit" class="control control-accent">Pedir</button>
-              </div>
-            </form>
-            <div class="remote-controls">
-              <div class="control-group" role="group" aria-label="Tom">
-                <span>Tom</span>
-                <div class="button-row">
-                  <button class="control" type="button" id="pitch-down" aria-label="Diminuir tom">−</button>
-                  <output id="pitch-value">0</output>
-                  <button class="control" type="button" id="pitch-up" aria-label="Aumentar tom">+</button>
-                </div>
-              </div>
-              <div class="control-group">
-                <span>Modo</span>
-                <button class="control" type="button" id="duet" aria-pressed="true">Dueto</button>
-              </div>
-              <div class="control-group" role="group" aria-label="Reprodução">
-                <span>Reprodução</span>
-                <div class="button-row">
-                  <button class="control" type="button" id="play" aria-label="Pausar" title="Pausar">Ⅱ</button>
-                  <button class="control" type="button" id="skip" aria-label="Próxima música" title="Próxima música">⏭</button>
-                </div>
-              </div>
-            </div>
-            <div class="reaction-controls" role="group" aria-label="Reações">
-              <span>Mande uma reação</span>
-              <div class="button-row">
-                <button class="control" type="button" data-reaction="👏" aria-label="Enviar aplausos">👏</button>
-                <button class="control" type="button" data-reaction="💜" aria-label="Enviar coração">💜</button>
-                <button class="control" type="button" data-reaction="🎉" aria-label="Enviar confete">🎉</button>
-              </div>
-            </div>
-            <p class="demo-feedback" id="demo-feedback" role="status"></p>
-          </div>
-        </div>
-
         <div class="real-screens" id="telas-reais">
           <div class="real-screens-head">
             <div>
-              <p class="kicker">Por dentro do app</p>
-              <h3>Telas reais do Meu Karaokê.</h3>
+              <p class="kicker">Demonstração</p>
+              <h2>Telas reais do Meu Karaokê.</h2>
+              <p class="real-screens-sub">Veja como o aplicativo funciona de verdade na TV e no controle pelo navegador.</p>
             </div>
             <div class="screen-tabs" role="tablist" aria-label="Telas do aplicativo">
               <button type="button" class="screen-tab" role="tab" aria-selected="true" data-screen="0">📺 Tela da TV</button>

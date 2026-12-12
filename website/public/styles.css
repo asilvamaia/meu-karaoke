@@ -130,9 +130,9 @@ button:disabled { cursor: default; opacity: .45; }
 @keyframes float-reaction { to { opacity: 0; transform: translateY(-185px) rotate(12deg); } }
 
 /* REAL APP SCREENSHOTS GALLERY */
-.real-screens { margin-top: clamp(44px, 6vw, 72px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px dashed #c8b2e3; }
-.real-screens-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 20px; }
-.real-screens-head h3 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -.05em; }
+.real-screens { margin-top: 0; padding-top: 0; border-top: none; }
+.real-screens-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; }
+.real-screens-sub { margin-top: 12px; color: var(--muted); max-width: 38rem; }
 .screen-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .screen-tab {
   padding: 9px 15px;
