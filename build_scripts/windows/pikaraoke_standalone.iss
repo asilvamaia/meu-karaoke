@@ -7,7 +7,11 @@
 #define AppExeName "MeuKaraoke.exe"
 
 #ifndef AppVersion
-  #define AppVersion "1.23.0"
+  #define AppVersion "0.5-beta"
+#endif
+
+#ifndef AppNumericVersion
+  #define AppNumericVersion "0.5.0.0"
 #endif
 
 #ifndef DistDir
@@ -21,7 +25,7 @@ AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#AppNumericVersion}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 PrivilegesRequired=admin

@@ -192,9 +192,12 @@ if (!$iscc) {
 }
 
 Write-Host "Compiling Inno Setup installer using $iscc..." -ForegroundColor Yellow
+$numParts = ([regex]::Matches($Version, '\d+') | ForEach-Object { $_.Value })
+while ($numParts.Count -lt 4) { $numParts += "0" }
+$numericVersion = ($numParts[0..3] -join ".")
 $prevEap = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
-& $iscc "/DAppVersion=$Version" $issPath
+& $iscc "/DAppVersion=$Version" "/DAppNumericVersion=$numericVersion" $issPath
 $isccExit = $LASTEXITCODE
 $ErrorActionPreference = $prevEap
 if ($isccExit -ne 0) { throw "Inno Setup compilation failed with exit code $isccExit" }
