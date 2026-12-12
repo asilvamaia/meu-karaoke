@@ -34,6 +34,7 @@ PUBLIC_EVENTS = [
     ("start_song", ()),
     ("register_splash", ()),
     ("playback_position", (12.5,)),
+    ("send_reaction", ({"emoji": "👏", "sender": "Ana"},)),
     ("disconnect", ()),
 ]
 

@@ -17,6 +17,7 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "auth_api.auth_status",
     "auth_api.login",
     "bg_music.bg_music",
+    "admin.party_podium",
     "bg_music.bg_playlist",
     "files.browse",
     "home.home",

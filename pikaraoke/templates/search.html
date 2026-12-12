@@ -496,7 +496,7 @@
 			var songTitle = $btn.data("title");
 			var user = getCurrentSinger ? getCurrentSinger() : (Cookies.get("user") || "");
 			$btn.addClass("is-loading");
-			$.post("{{ url_for('queue_api.enqueue') }}", {
+			$.post("{{ url_for('queue_api.enqueue_form') }}", {
 				song: songPath,
 				user: user
 			}).done(function (data) {
