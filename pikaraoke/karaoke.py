@@ -190,6 +190,7 @@ class Karaoke:
             format="[%(asctime)s] %(levelname)s: %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
             level=int(log_level),
+            force=True,
         )
 
         # Initialize event system and preferences (foundation for all components)

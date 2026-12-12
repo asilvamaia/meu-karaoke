@@ -227,6 +227,16 @@ def main() -> None:
     args = parse_pikaraoke_args()
 
     # --- LOGGING SETUP ---
+    # Configure logging before any PreferenceManager/helper calls so INFO logs
+    # always appear in the terminal (logging.basicConfig is a no-op without force=True
+    # if anything logged earlier).
+    logging.basicConfig(
+        format="[%(asctime)s] %(levelname)s: %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+        level=int(args.log_level),
+        force=True,
+    )
+
     # Respect a custom song folder saved via Settings when --download-path was not explicitly passed
     cli_has_dl = any(a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:])
     if not cli_has_dl:
@@ -363,7 +373,7 @@ def main() -> None:
     server = WSGIServer(
         ("0.0.0.0", int(args.port)),
         app,
-        log=None,
+        log="default",
         error_log=logging.getLogger(),
         environ={"SERVER_NAME": k.ip},
     )
