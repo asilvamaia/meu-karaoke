@@ -36,6 +36,21 @@ _EXTRA_KARAOKE_RE = re.compile(
     r"(?:\bvers[aã]o\s+karaok[eê]\b|\bkaraok[eê]\s+vers[aã]o\b|\bkaraok[eê]\b|\bplayback\b)",
     re.IGNORECASE,
 )
+# Leading karaoke catalog numbers, e.g.:
+#   "17498: EMICIDA / MC THA - ORDEM NATURAL DAS COISAS"
+#   "17498 - EMICIDA _ MC THA - ORDEM NATURAL DAS COISAS"
+#   "#0423 - Artist - Song", "[12345] Artist - Song", "Cód. 5521 - Artist - Song"
+# Does NOT strip band names like "50 Cent - ...", "14 Bis - ...", "2Pac - ...", "3 Doors Down - ...".
+_LEADING_CATALOG_RE = re.compile(
+    r"^\s*(?:"
+    r"[\(\[]\s*#?\d{2,7}\s*[\)\]]\s*[:：\-–—.|/]*\s*"
+    r"|(?:(?:#|n[°ºo]\.?|c[oó]d\.?)\s*\d{2,7})\s*[:：\-–—.|/]*\s*"
+    r"|\d{2,7}\s*[:：.]+\s*"
+    r"|\d{5,7}\s*[-–—|]+\s*"
+    r"|\d{2,4}\s*[-–—|]+\s*(?=.*[-–—|])"
+    r")",
+    re.IGNORECASE,
+)
 _EMPTY_BRACKETS_RE = re.compile(r"\s*[\(\[\{]\s*[-–—|/,]*\s*[\)\]\}]")
 _MULTI_SEP_RE = re.compile(r"(?:\s*[-–—|]\s*){2,}")
 _EDGE_SEP_RE = re.compile(r"^[\s\-–—|:;,./]+|[\s\-–—|:;,./]+$")
@@ -43,9 +58,11 @@ _MULTI_SPACE_RE = re.compile(r"\s{2,}")
 
 
 def clean_downloaded_stem(raw_stem: str) -> str:
-    """Strip karaoke/noise words from a downloaded video stem while preserving Artist - Title."""
-    tidied = regex_tidy(raw_stem) or raw_stem
-    cleaned = _EXTRA_KARAOKE_RE.sub("", tidied)
+    """Strip karaoke/catalog noise from a downloaded video stem while preserving Artist - Title."""
+    stripped = _LEADING_CATALOG_RE.sub("", raw_stem)
+    tidied = regex_tidy(stripped) or stripped
+    cleaned = _LEADING_CATALOG_RE.sub("", tidied)
+    cleaned = _EXTRA_KARAOKE_RE.sub("", cleaned)
     cleaned = _EMPTY_BRACKETS_RE.sub("", cleaned)
     cleaned = _MULTI_SEP_RE.sub(" - ", cleaned)
     cleaned = _MULTI_SPACE_RE.sub(" ", cleaned)

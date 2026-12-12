@@ -889,6 +889,14 @@ class TestDownloadedFilenameNormalization:
             ("Queen - Bohemian Rhapsody Karaoke Version HD", "Queen - Bohemian Rhapsody"),
             ("Adele - Hello [Karaokê Playback]", "Adele - Hello"),
             ("(Karaoke) Roberto Carlos - Emoções", "Roberto Carlos - Emoções"),
+            ("17498 - EMICIDA _ MC THA - ORDEM NATURAL DAS COISAS", "EMICIDA MC THA - ORDEM NATURAL DAS COISAS"),
+            ("17498: EMICIDA - ORDEM NATURAL DAS COISAS", "EMICIDA - ORDEM NATURAL DAS COISAS"),
+            ("[0423] Legião Urbana - Pais e Filhos", "Legião Urbana - Pais e Filhos"),
+            ("#1234 - Titãs - Epitáfio", "Titãs - Epitáfio"),
+            ("Cód. 5521 - Bruno & Marrone - Dormi na Praça", "Bruno & Marrone - Dormi na Praça"),
+            ("50 Cent - In Da Club", "50 Cent - In Da Club"),
+            ("14 Bis - Planeta Sonho", "14 Bis - Planeta Sonho"),
+            ("2Pac - Changes", "2Pac - Changes"),
         ],
     )
     def test_clean_downloaded_stem_removes_karaoke(self, raw, expected):
