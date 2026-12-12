@@ -33,7 +33,10 @@ from pikaraoke.lib.youtube_dl import (
 _AUTO_RENAME_MIN_SCORE = 85
 
 _EXTRA_KARAOKE_RE = re.compile(
-    r"(?:\bvers[aã]o\s+karaok[eê]\b|\bkaraok[eê]\s+vers[aã]o\b|\bkaraok[eê]\b|\bplayback\b)",
+    r"(?:"
+    r"[\(\[\{][^)\]\}]*(?:\bkaraok[eê]\b|\bplayback\b|\binscreva-se\b|\bsubscribe\b)[^)\]\}]*[\)\]\}]"
+    r"|\bvers[aã]o\s+karaok[eê]\b|\bkaraok[eê]\s+vers[aã]o\b|\bkaraok[eê]\b|\bplayback\b|\binscreva-se\b"
+    r")",
     re.IGNORECASE,
 )
 # Leading karaoke catalog numbers, e.g.:

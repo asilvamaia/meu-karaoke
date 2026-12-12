@@ -359,6 +359,8 @@ def set_download_path():
     k = get_karaoke_instance()
     k.preferences.set("download_path", resolved)
     k.download_path = resolved
+    if hasattr(k, "song_manager") and k.song_manager is not None:
+        k.song_manager.download_path = resolved
     if hasattr(k, "download_manager") and k.download_manager is not None:
         k.download_manager._download_path = resolved
     k.sync_library()
@@ -584,6 +586,9 @@ def organize_library():
     from pikaraoke.lib.metadata_parser import youtube_id_suffix
 
     k = get_karaoke_instance()
+    # Keep song_manager.download_path synced with k.download_path after live folder changes
+    if k.download_path and k.song_manager.download_path != k.download_path:
+        k.song_manager.download_path = k.download_path
     songs = list(k.song_manager.songs)
     renamed = 0
     skipped = 0
@@ -660,6 +665,8 @@ def onboarding():
     if download_path and os.path.isdir(download_path) and download_path != k.download_path:
         k.preferences.set("download_path", download_path)
         k.download_path = download_path
+        if hasattr(k, "song_manager") and k.song_manager is not None:
+            k.song_manager.download_path = download_path
         if hasattr(k, "download_manager") and k.download_manager is not None:
             k.download_manager._download_path = download_path
         k.sync_library()
