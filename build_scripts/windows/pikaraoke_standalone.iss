@@ -44,31 +44,19 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-brazilianportuguese.HeadlessTask=Criar atalho no modo servidor (headless) na Area de Trabalho
+brazilianportuguese.HeadlessTask=Criar atalho no modo servidor (sem abrir a tela da TV)
 english.HeadlessTask=Create a headless (server only) desktop shortcut
-brazilianportuguese.AddToPathTask=Adicionar Meu Karaoke ao PATH do usuario (usar 'MeuKaraoke' no terminal)
-english.AddToPathTask=Add Meu Karaoke to user PATH (run 'MeuKaraoke' from terminal)
+brazilianportuguese.AddToPathTask=Adicionar Meu Karaoke ao PATH do usuario (avancado: usar no terminal)
+english.AddToPathTask=Add Meu Karaoke to user PATH (advanced: run from terminal)
 brazilianportuguese.UpdateShortcut=Atualizar Componentes do Meu Karaoke
 english.UpdateShortcut=Update Meu Karaoke Components
-brazilianportuguese.PwTitle=Senha de Administrador
-english.PwTitle=Admin password
-brazilianportuguese.PwSubtitle=Proteger o Meu Karaoke (recomendado)
-english.PwSubtitle=Secure Meu Karaoke (recommended)
-brazilianportuguese.PwDesc=Defina uma senha para restringir o controle administrativo. Deixe em branco para permitir controle aberto na rede.
-english.PwDesc=Set a password to restrict admin control. Leave blank to allow open control on your network.
-brazilianportuguese.PwField=Senha:
-english.PwField=Password:
-brazilianportuguese.PwConfirm=Confirmar senha:
-english.PwConfirm=Confirm password:
-brazilianportuguese.PwMismatch=As senhas nao conferem. Por favor, digite novamente.
-english.PwMismatch=The passwords do not match. Please re-enter them.
 brazilianportuguese.FirewallMsg=Configurando regra no Firewall do Windows para acesso via celular/QR Code...
 english.FirewallMsg=Configuring Windows Firewall rule for phone/QR Code access...
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "headlessicon"; Description: "{cm:HeadlessTask}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "addtopath"; Description: "{cm:AddToPathTask}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "addtopath"; Description: "{cm:AddToPathTask}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -93,30 +81,6 @@ Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; F
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Meu Karaoke"""; Flags: runhidden; RunOnceId: "RemoveMeuKaraokeFirewall"
 
 [Code]
-var
-  PasswordPage: TInputQueryWizardPage;
-
-procedure InitializeWizard;
-begin
-  PasswordPage := CreateInputQueryPage(wpSelectTasks,
-    ExpandConstant('{cm:PwTitle}'),
-    ExpandConstant('{cm:PwSubtitle}'),
-    ExpandConstant('{cm:PwDesc}'));
-  PasswordPage.Add(ExpandConstant('{cm:PwField}'), True);
-  PasswordPage.Add(ExpandConstant('{cm:PwConfirm}'), True);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (PasswordPage <> nil) and (CurPageID = PasswordPage.ID) then
-    if PasswordPage.Values[0] <> PasswordPage.Values[1] then
-    begin
-      MsgBox(ExpandConstant('{cm:PwMismatch}'), mbError, MB_OK);
-      Result := False;
-    end;
-end;
-
 function NeedsAddPath(Param: String): Boolean;
 var
   OrigPath: String;
@@ -129,37 +93,10 @@ begin
   Result := Pos(';' + UpperCase(Param) + ';', ';' + UpperCase(OrigPath) + ';') = 0;
 end;
 
-procedure SetAdminPassword;
-var
-  Password, PwFile, ExePath: String;
-  ResultCode: Integer;
-begin
-  Password := PasswordPage.Values[0];
-  if Trim(Password) = '' then
-    Exit;
-
-  ExePath := ExpandConstant('{app}\{#AppExeName}');
-  if not FileExists(ExePath) then
-    Exit;
-
-  PwFile := ExpandConstant('{tmp}\pk_pw.txt');
-  if not SaveStringToFile(PwFile, Password, False) then
-    Exit;
-  try
-    Exec(ExpandConstant('{cmd}'),
-         '/c ""' + ExePath + '" set-admin-password < "' + PwFile + '""',
-         '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  finally
-    DeleteFile(PwFile);
-  end;
-end;
-
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
 begin
   if CurStep = ssInstall then
     Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  if CurStep = ssPostInstall then
-    SetAdminPassword;
 end;
