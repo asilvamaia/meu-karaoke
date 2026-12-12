@@ -127,12 +127,26 @@ def is_newer_version(installed: str | None, latest: str | None) -> bool:
 
 
 def _github_latest_release(repo: str, timeout: int = 15) -> dict[str, Any] | None:
-    """Fetch the latest GitHub release JSON for ``owner/repo``."""
+    """Fetch the latest GitHub release JSON for ``owner/repo``.
+
+    Falls back to ``/releases?per_page=1`` when ``/releases/latest`` returns 404
+    (for example when only pre-releases exist on GitHub).
+    """
     import requests
 
     url = f"https://api.github.com/repos/{repo}/releases/latest"
     try:
         resp = requests.get(url, headers=_GITHUB_API_HEADERS, timeout=timeout)
+        if resp.status_code == 404:
+            fallback_url = f"https://api.github.com/repos/{repo}/releases?per_page=5"
+            fb_resp = requests.get(fallback_url, headers=_GITHUB_API_HEADERS, timeout=timeout)
+            fb_resp.raise_for_status()
+            releases = fb_resp.json()
+            if isinstance(releases, list):
+                for rel in releases:
+                    if isinstance(rel, dict) and not rel.get("draft"):
+                        return rel
+            return None
         resp.raise_for_status()
         return resp.json()
     except (requests.RequestException, ValueError) as exc:

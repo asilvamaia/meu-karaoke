@@ -173,6 +173,7 @@ const getNextBgMusicSong = () => {
 
 const playBGMusic = async (play) => {
   const audio = getBackgroundMusicPlayer();
+  if (!audio) return;
   // The fade-out defers pause() into its completion callback, and isMediaPlaying
   // reads true until it lands, so without this a toggle inside the fade window
   // is skipped as redundant and the stale pause inverts the element.
@@ -189,10 +190,18 @@ const playBGMusic = async (play) => {
       if (audio.readyState <= 2) await audio.load();
       await audio.play().catch(e => console.log("Autoplay blocked (music)"));
     }
-    $(audio).animate({ volume: PikaraokeConfig.bgMusicVolume }, 2000);
+    // Re-check after awaiting play() in case the preference was toggled off mid-start
+    if (PikaraokeConfig.disableBgMusic || !shouldBackgroundMediaPlay()) {
+      audio.pause();
+      return;
+    }
+    $(audio).animate({ volume: PikaraokeConfig.bgMusicVolume }, 1200);
   } else {
-    if (audio) {
-      $(audio).animate({ volume: 0 }, 2000, () => audio.pause());
+    if (audio.paused || audio.volume <= 0.01) {
+      audio.volume = 0;
+      audio.pause();
+    } else {
+      $(audio).animate({ volume: 0 }, 600, () => audio.pause());
     }
   }
 }
@@ -200,24 +209,37 @@ const playBGMusic = async (play) => {
 const playBGVideo = async (play) => {
   const bgVideo = getBackgroundVideoPlayer();
   const bgVideoContainer = $('#bg-video-container');
+  if (!bgVideo) return;
 
+  bgVideoContainer.stop(true);
   if (play) {
     if (PikaraokeConfig.disableBgVideo) return;
     if (!autoplayConfirmed) return;
     if (bgVideoChoices.length === 0) return;
 
-    if (isMediaPlaying(bgVideo)) return;
+    if (isMediaPlaying(bgVideo)) {
+      bgVideoContainer.fadeIn(600);
+      return;
+    }
     // A fresh video per idle spell, looping until the next song starts. Some
     // backgrounds run ten seconds and are cut to loop, so swapping them out
     // while the splash is up reads as a fault.
+    bgVideo.muted = true;
     bgVideo.setAttribute("src", getRandomBgVideo());
     if (bgVideo.readyState <= 2) await bgVideo.load();
-    bgVideo.play().catch(() => console.log("Autoplay blocked (video)"));
-    bgVideoContainer.fadeIn(2000);
-  } else {
-    if (bgVideo && isMediaPlaying(bgVideo)) {
+    await bgVideo.play().catch(() => console.log("Autoplay blocked (video)"));
+    if (PikaraokeConfig.disableBgVideo || !shouldBackgroundMediaPlay()) {
       bgVideo.pause();
-      bgVideoContainer.fadeOut(2000);
+      bgVideoContainer.hide();
+      return;
+    }
+    bgVideoContainer.fadeIn(1200);
+  } else {
+    bgVideo.pause();
+    if (bgVideoContainer.is(':visible')) {
+      bgVideoContainer.fadeOut(600);
+    } else {
+      bgVideoContainer.hide();
     }
   }
 }
@@ -576,7 +598,10 @@ const setupVideoPlayer = () => {
 
 const setupBackgroundMusicPlayer = () => {
   $.get(withBasePath("/api/bg_playlist"), function (data) {
-    if (data) bg_playlist = data;
+    if (data && data.length) {
+      bg_playlist = data;
+      if (autoplayConfirmed) applyBackgroundMediaState();
+    }
   });
   const bgMusic = getBackgroundMusicPlayer();
   bgMusic.addEventListener("ended", async () => {
