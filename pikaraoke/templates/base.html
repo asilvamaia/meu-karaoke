@@ -787,6 +787,10 @@
           </a>
           {% if is_admin() %}
           <hr class="navbar-divider">
+          <a id="menu-open-tv" class="navbar-item" href="#">
+            <span class="icon"><i class="ph ph-television"></i></span>
+            <span>Abrir Tela da TV</span>
+          </a>
           <a id="menu-quit-app" class="navbar-item navbar-item-quit" href="#">
             <span class="icon"><i class="ph ph-power"></i></span>
             <span>{% trans %}Quit PiKaraoke{% endtrans %}</span>
@@ -1055,6 +1059,22 @@
         });
       });
 
+      $('#menu-open-tv').on('click', function (e) {
+        e.preventDefault();
+        $('.navbar-burger, #menu').removeClass('is-active');
+        $.post(window.pikaraokeConfig.basePath + '/api/open_splash')
+          .done(function (data) {
+            if (data && data.success) {
+              showNotification('Tela da TV aberta!', 'is-success');
+            } else {
+              window.open(window.pikaraokeConfig.basePath + '/splash', '_blank');
+            }
+          })
+          .fail(function () {
+            window.open(window.pikaraokeConfig.basePath + '/splash', '_blank');
+          });
+      });
+
       $('#menu-quit-app').on('click', function (e) {
         e.preventDefault();
         $('.navbar-burger, #menu').removeClass('is-active');
@@ -1068,11 +1088,123 @@
           window.postNavigate(window.pikaraokeConfig.basePath + '/quit');
         });
       });
+
+      // First-run 30s onboarding wizard for admin
+      window.openOnboardingWizard = function () {
+        var $modal = $('#onboarding-modal');
+        if (!$modal.length) return;
+        $.get(window.pikaraokeConfig.basePath + '/api/onboarding').done(function (data) {
+          if (!data) return;
+          $('#ob-session-name').val(data.session_name || '');
+          $('#ob-download-path').val(data.download_path || '');
+          var $sel = $('#ob-monitor-select').empty();
+          var monitors = data.monitors || [{ index: 0, label: 'Tela principal (Monitor 1)' }];
+          monitors.forEach(function (m) {
+            var opt = $('<option>').val(m.index).text(m.label || ('Monitor ' + (m.index + 1)));
+            if (Number(m.index) === Number(data.splash_monitor)) opt.prop('selected', true);
+            $sel.append(opt);
+          });
+          $modal.addClass('is-active');
+        });
+      };
+
+      $('#ob-browse-folder').on('click', function () {
+        var $btn = $(this).addClass('is-loading');
+        $.post(window.pikaraokeConfig.basePath + '/api/choose_download_folder')
+          .done(function (data) {
+            if (data && data.path) $('#ob-download-path').val(data.path);
+          })
+          .always(function () { $btn.removeClass('is-loading'); });
+      });
+
+      $('#ob-save-btn').on('click', function () {
+        var $btn = $(this).addClass('is-loading');
+        $.ajax({
+          url: window.pikaraokeConfig.basePath + '/api/onboarding',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({
+            session_name: $('#ob-session-name').val(),
+            download_path: $('#ob-download-path').val(),
+            splash_monitor: Number($('#ob-monitor-select').val() || 0)
+          })
+        }).done(function () {
+          $('#onboarding-modal').removeClass('is-active');
+          showNotification('Tudo pronto! Divirta-se com o Meu Karaokê!', 'is-success');
+        }).fail(function () {
+          showNotification('Não foi possível salvar as configurações.', 'is-danger');
+        }).always(function () {
+          $btn.removeClass('is-loading');
+        });
+      });
+
+      $('#ob-skip-btn, #ob-close-btn, #onboarding-modal .modal-background').on('click', function () {
+        $('#onboarding-modal').removeClass('is-active');
+        $.ajax({
+          url: window.pikaraokeConfig.basePath + '/api/onboarding',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({})
+        });
+      });
+
+      // Auto-open once on first launch (only on non-splash pages)
+      if (window.location.pathname.indexOf('/splash') === -1) {
+        $.get(window.pikaraokeConfig.basePath + '/api/onboarding').done(function (data) {
+          if (data && data.completed === false) {
+            window.openOnboardingWizard();
+          }
+        });
+      }
       {% endif %}
     });
   </script>
   {% endif %}
 
+
+  {% if not blank_page and is_admin() %}
+  <div id="onboarding-modal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card" style="width: min(540px, 94vw);">
+      <header class="modal-card-head">
+        <p class="modal-card-title">🎤 Bem-vindo ao Meu Karaokê!</p>
+        <button type="button" class="delete" id="ob-close-btn" aria-label="Fechar"></button>
+      </header>
+      <section class="modal-card-body">
+        <p class="mb-4 has-text-grey-light is-size-7">Configure em 30 segundos para deixar tudo pronto para sua festa (você pode alterar depois em Configurações):</p>
+        <div class="field">
+          <label class="label is-small" for="ob-session-name">1. Nome da festa ou família (opcional)</label>
+          <div class="control">
+            <input id="ob-session-name" class="input" type="text" placeholder="Ex: Karaokê da Família, Aniversário da Ana..." maxlength="60" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label is-small" for="ob-download-path">2. Pasta onde salvar as músicas</label>
+          <div class="field has-addons mb-0">
+            <div class="control is-expanded">
+              <input id="ob-download-path" class="input" type="text" />
+            </div>
+            <div class="control">
+              <button type="button" id="ob-browse-folder" class="button is-info is-outlined">Escolher pasta</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label is-small" for="ob-monitor-select">3. Em qual tela fica a TV?</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="ob-monitor-select"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer class="modal-card-foot is-justify-content-space-between">
+        <button type="button" class="button is-small" id="ob-skip-btn">Pular por enquanto</button>
+        <button type="button" class="button is-primary is-small" id="ob-save-btn">Salvar e começar!</button>
+      </footer>
+    </div>
+  </div>
+  {% endif %}
 
   {% block body %}
   {% endblock %}

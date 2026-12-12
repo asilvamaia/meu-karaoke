@@ -480,6 +480,38 @@
 
 			requestPreview(videoUrl, requestId);
 		});
+
+		// Quick genre chips: fill search box and trigger search immediately
+		$(".genre-chip-btn").on("click", function () {
+			var query = $(this).data("query");
+			if (!query) return;
+			$("#search_string_input").val(query);
+			$("#search-link").trigger("click");
+		});
+
+		// One-click enqueue for similar songs already downloaded locally
+		$(".local-similar-enqueue").on("click", function () {
+			var $btn = $(this);
+			var songPath = $btn.data("path");
+			var songTitle = $btn.data("title");
+			var user = getCurrentSinger ? getCurrentSinger() : (Cookies.get("user") || "");
+			$btn.addClass("is-loading");
+			$.post("{{ url_for('queue_api.enqueue') }}", {
+				song: songPath,
+				user: user
+			}).done(function (data) {
+				if (data && data.success) {
+					showNotification("Adicionada à fila: " + songTitle, "is-success");
+					$btn.removeClass("is-loading is-success").addClass("is-static").text("Na fila ✓");
+				} else {
+					showNotification((data && data.message) || "Não foi possível adicionar à fila", "is-danger");
+					$btn.removeClass("is-loading");
+				}
+			}).fail(function () {
+				showNotification("Erro ao adicionar música à fila", "is-danger");
+				$btn.removeClass("is-loading");
+			});
+		});
 	});
 
 	function isYoutubeURL(s) {
@@ -518,7 +550,7 @@
 		{# Only one setting left: each result row carries its own queue-or-not
 		   buttons, so no global toggle is needed. Advanced reveals the direct-URL
 		   form -- a disclosure rather than a setting, so it is a link, not a tickbox. #}
-		<div id="search-options" class="is-flex is-flex-wrap-wrap is-align-items-center is-row-gap-1 is-column-gap-3 mb-3">
+		<div id="search-options" class="is-flex is-flex-wrap-wrap is-align-items-center is-row-gap-1 is-column-gap-3 mb-2">
 			<label class="checkbox">
 				<input type="checkbox" class="switch" id="include-non-karaoke" name="include-non-karaoke" {% if request.cookies.get('include-non-karaoke') == 'true' %}checked{% endif %} />
 				{# MSG: Checkbox label which enables matching songs which are not karaoke versions (i.e. the songs still
@@ -530,6 +562,18 @@
 				{# MSG: Link which reveals the direct-URL download form. #}
 				<a id="show-advanced" aria-expanded="false">{% trans %}Advanced{% endtrans %}</a>
 			</span>
+		</div>
+
+		<div class="genre-chips mb-3" aria-label="Sugestões rápidas por estilo">
+			<span class="is-size-7 has-text-grey-light mr-1">Sugestões rápidas:</span>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="sertanejo">🤠 Sertanejo</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="pagode">🥁 Pagode</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="rock nacional">🎸 Rock Nacional</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="mpb">🎶 MPB</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="anos 80 90 brasil">📼 Anos 80/90</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="pop internacional">🌟 Pop</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="infantil disney">🎈 Infantil</button>
+			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="axe carnaval">🎉 Axé</button>
 		</div>
 
 		<div id="advanced-settings" class="box has-background-dark mt-2" style="display: none">
@@ -579,6 +623,25 @@
 		<small><i>'{{ search_term }}'</i></small>
 		{%- endtrans %}
 	</div>
+	{% if local_similar %}
+	<div class="notification is-primary is-light local-duplicate-banner mb-4" id="local-similar-banner">
+		<p class="has-text-weight-bold mb-2">
+			<span class="icon"><i class="ph ph-check-circle"></i></span>
+			Você já tem músicas parecidas na biblioteca — toque sem precisar baixar novamente:
+		</p>
+		<div class="is-flex is-flex-direction-column" style="gap: 0.45rem;">
+			{% for item in local_similar %}
+			<div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 0.5rem;">
+				<span class="has-text-weight-semibold">{{ item.title }}</span>
+				<button type="button" class="button is-small is-success local-similar-enqueue" data-path="{{ item.path }}" data-title="{{ item.title }}">
+					<span class="icon"><i class="ph ph-plus-circle"></i></span>
+					<span>Colocar na Fila</span>
+				</button>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
 	{% if search_results %}
 	<div class="field" id="container_search_result">
 		<label class="label">

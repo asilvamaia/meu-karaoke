@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """PyInstaller spec for building a standalone Windows PiKaraoke bundle."""
 
+import os
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
@@ -93,7 +94,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    console=True,
+    console=os.environ.get("MEUKARAOKE_NOCONSOLE", "0") != "1",
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

@@ -417,6 +417,15 @@ const handleNowPlayingUpdate = (np) => {
     $("#up-next").fadeOut();
   }
 
+  // Prominent stage-call banner on TV between songs so the next singer grabs the mic
+  if (!np.now_playing && np.up_next) {
+    $("#stage-call-singer").text(np.next_user || "Convidado");
+    $("#stage-call-song").text(np.up_next);
+    $("#stage-call-banner").fadeIn(350);
+  } else {
+    $("#stage-call-banner").fadeOut(250);
+  }
+
   // Update bg music and video state
   if (np.now_playing || np.up_next) {
     idleTime = 0;

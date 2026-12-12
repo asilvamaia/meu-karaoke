@@ -772,6 +772,57 @@
 		<h3>{# MSG: Title for the section displaying the next song to be played. #} {% trans %}Next song{% endtrans %}</h3>
 		<p id="up-next" class="has-text-warning mb-0"></p>
 	</div>
+
+	<!-- Pódio da Noite (Party Ranking) -->
+	<div id="party-podium-card" class="box mt-5" style="display: none; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(251, 191, 36, 0.35);">
+		<div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+			<h3 class="title is-5 mb-0 has-text-warning">🏆 Pódio da Noite</h3>
+			<span id="podium-scope-tag" class="tag is-warning is-light is-rounded"></span>
+		</div>
+		<div id="podium-singers" class="columns is-mobile is-multiline mb-2"></div>
+		<div id="podium-songs" class="is-size-7 has-text-grey-light mt-2"></div>
+	</div>
 </div>
+
+<script>
+	(function () {
+		function loadPartyPodium() {
+			$.get(window.pikaraokeConfig.basePath + '/api/party_podium').done(function (data) {
+				var $card = $('#party-podium-card');
+				if (!data || !data.singers || !data.singers.length) {
+					$card.hide();
+					return;
+				}
+				var medals = ['🥇', '🥈', '🥉', '⭐', '⭐'];
+				$('#podium-scope-tag').text(
+					data.session_name ? data.session_name : (data.scope === 'session' ? 'Festa atual' : 'Geral')
+				);
+				var $list = $('#podium-singers').empty();
+				data.singers.slice(0, 3).forEach(function (s, idx) {
+					var label = s.plays === 1 ? '1 música' : s.plays + ' músicas';
+					var $col = $('<div class="column is-4-tablet is-12-mobile">');
+					var $tile = $('<div class="p-3 has-text-centered" style="background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">');
+					$tile.append($('<div class="is-size-4">').text(medals[idx] || '🎤'));
+					$tile.append($('<div class="has-text-weight-bold has-text-white">').text(s.name));
+					$tile.append($('<div class="is-size-7 has-text-warning">').text(label));
+					$col.append($tile);
+					$list.append($col);
+				});
+				var $songs = $('#podium-songs').empty();
+				if (data.top_songs && data.top_songs.length) {
+					var titles = data.top_songs.map(function (t) { return t.title + ' (' + t.plays + 'x)'; }).join(' • ');
+					$songs.text('🎶 Mais cantadas: ' + titles);
+				}
+				$card.show();
+			});
+		}
+		$(function () {
+			loadPartyPodium();
+			if (window.onPageSocket) {
+				window.onPageSocket('now_playing', loadPartyPodium);
+			}
+		});
+	})();
+</script>
 
 {% endblock %}

@@ -1103,6 +1103,140 @@
 		</div>
 
 		<div class="card mt-5">
+			<header class="card-header py-3 px-5">
+				<h3 class="m-0">Ferramentas &amp; Manutenção</h3>
+			</header>
+			<div class="panel is-shadowless mb-0">
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<div>
+						<span class="has-text-weight-semibold">Organizar nomes da biblioteca</span>
+						<span class="is-block is-size-7 has-text-grey-light">Remove códigos de catálogo (ex: 17498 -) e a palavra "karaoke" das músicas já baixadas.</span>
+					</div>
+					<button id="organize-library-btn" type="button" class="button is-primary is-outlined is-flex-shrink-0 ml-4">
+						<span class="icon"><i class="ph ph-sparkle"></i></span>
+						<span>Organizar agora</span>
+					</button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<div>
+						<span class="has-text-weight-semibold">Tela da TV</span>
+						<span class="is-block is-size-7 has-text-grey-light">Reabre a janela em tela cheia do karaokê no monitor configurado.</span>
+					</div>
+					<button id="reopen-tv-btn" type="button" class="button is-info is-outlined is-flex-shrink-0 ml-4">
+						<span class="icon"><i class="ph ph-television"></i></span>
+						<span>Abrir Tela da TV</span>
+					</button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<div>
+						<span class="has-text-weight-semibold">Assistente de Primeiro Uso</span>
+						<span class="is-block is-size-7 has-text-grey-light">Configure rapidamente nome da festa, pasta das músicas e monitor da TV.</span>
+					</div>
+					<button id="reopen-onboarding-btn" type="button" class="button is-link is-outlined is-flex-shrink-0 ml-4">
+						<span class="icon"><i class="ph ph-magic-wand"></i></span>
+						<span>Abrir assistente</span>
+					</button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<div>
+						<span class="has-text-weight-semibold">Logs do Sistema</span>
+						<span class="is-block is-size-7 has-text-grey-light">Visualize os registros recentes do servidor para diagnóstico.</span>
+					</div>
+					<button id="view-logs-btn" type="button" class="button is-light is-outlined is-flex-shrink-0 ml-4">
+						<span class="icon"><i class="ph ph-terminal-window"></i></span>
+						<span>Ver logs</span>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Log Viewer Modal -->
+		<div id="logs-modal" class="modal">
+			<div class="modal-background"></div>
+			<div class="modal-card" style="width: min(860px, 94vw);">
+				<header class="modal-card-head">
+					<p class="modal-card-title">Logs do Meu Karaokê</p>
+					<button type="button" class="delete" id="logs-close-btn" aria-label="Fechar"></button>
+				</header>
+				<section class="modal-card-body">
+					<p id="logs-file-path" class="is-size-7 has-text-grey-light mb-2"></p>
+					<pre id="logs-content" style="max-height: 55vh; overflow: auto; font-size: 0.78rem; background: #070b14; color: #cbd5e1; padding: 1rem; border-radius: 10px; white-space: pre-wrap;">Carregando...</pre>
+				</section>
+				<footer class="modal-card-foot is-justify-content-space-between">
+					<div>
+						<button type="button" class="button is-info is-small" id="logs-refresh-btn">Atualizar</button>
+						<button type="button" class="button is-light is-small" id="logs-copy-btn">Copiar logs</button>
+					</div>
+					<button type="button" class="button is-small" id="logs-close-footer">Fechar</button>
+				</footer>
+			</div>
+		</div>
+
+		<script>
+			$(function () {
+				$('#organize-library-btn').on('click', function () {
+					var $btn = $(this).addClass('is-loading');
+					$.post(window.pikaraokeConfig.basePath + '/api/organize_library')
+						.done(function (data) {
+							if (data && data.success) {
+								var msg = data.renamed > 0
+									? (data.renamed + ' música(s) organizada(s) com sucesso!')
+									: 'Sua biblioteca já está organizada!';
+								showNotification(msg, 'is-success');
+							} else {
+								showNotification('Não foi possível organizar a biblioteca.', 'is-danger');
+							}
+						})
+						.fail(function () {
+							showNotification('Erro ao organizar a biblioteca.', 'is-danger');
+						})
+						.always(function () { $btn.removeClass('is-loading'); });
+				});
+
+				$('#reopen-tv-btn').on('click', function () {
+					var $btn = $(this).addClass('is-loading');
+					$.post(window.pikaraokeConfig.basePath + '/api/open_splash')
+						.done(function () { showNotification('Tela da TV aberta!', 'is-success'); })
+						.fail(function () { window.open(window.pikaraokeConfig.basePath + '/splash', '_blank'); })
+						.always(function () { $btn.removeClass('is-loading'); });
+				});
+
+				$('#reopen-onboarding-btn').on('click', function () {
+					if (window.openOnboardingWizard) window.openOnboardingWizard();
+				});
+
+				function fetchLogs() {
+					$('#logs-content').text('Carregando...');
+					$.get(window.pikaraokeConfig.basePath + '/api/logs?lines=250').done(function (data) {
+						$('#logs-file-path').text(data.path || '');
+						var text = (data.lines && data.lines.length) ? data.lines.join('\n') : 'Nenhum log registrado ainda.';
+						var $pre = $('#logs-content').text(text);
+						$pre.scrollTop($pre[0].scrollHeight);
+					}).fail(function () {
+						$('#logs-content').text('Erro ao carregar logs.');
+					});
+				}
+
+				$('#view-logs-btn').on('click', function () {
+					$('#logs-modal').addClass('is-active');
+					fetchLogs();
+				});
+				$('#logs-refresh-btn').on('click', fetchLogs);
+				$('#logs-copy-btn').on('click', function () {
+					var txt = $('#logs-content').text();
+					if (navigator.clipboard) {
+						navigator.clipboard.writeText(txt).then(function () {
+							showNotification('Logs copiados!', 'is-success');
+						});
+					}
+				});
+				$('#logs-close-btn, #logs-close-footer, #logs-modal .modal-background').on('click', function () {
+					$('#logs-modal').removeClass('is-active');
+				});
+			});
+		</script>
+
+		<div class="card mt-5">
 			<header class="card-header py-3 px-5 is-justify-content-space-between is-align-items-center">
 				{# MSG: Title of the component updates section on the settings page. #}
 				<h3 class="m-0">{% trans %}Component Updates{% endtrans %}</h3>

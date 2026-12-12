@@ -492,3 +492,183 @@ def import_backup():
             "restart_required": True,
         }
     )
+
+
+@admin_bp.route("/api/party_podium", methods=["GET"])
+@public
+def party_podium():
+    """Return the party podium (top singers and top songs) for the active session or overall."""
+    k = get_karaoke_instance()
+    session_info = k.play_history.get_current_session()
+    session_uuid = session_info["uuid"] if session_info else None
+    session_name = session_info.get("name") if session_info else None
+    scope = "session"
+
+    singers = k.play_history.get_singers(session_uuid=session_uuid) if session_uuid else []
+    top_songs = k.play_history.get_top_songs(limit=3, session_uuid=session_uuid) if session_uuid else []
+
+    if not singers:
+        scope = "all"
+        singers = k.play_history.get_singers(session_uuid=None)
+        top_songs = k.play_history.get_top_songs(limit=3, session_uuid=None)
+
+    podium = [
+        {"name": s.get("name", ""), "plays": int(s.get("plays", 0))}
+        for s in singers[:5]
+        if int(s.get("plays", 0)) > 0
+    ]
+    songs = [
+        {"title": s.get("song_title", ""), "plays": int(s.get("plays", 0))}
+        for s in top_songs[:3]
+    ]
+    return jsonify(
+        {
+            "scope": scope,
+            "session_name": session_name or "",
+            "singers": podium,
+            "top_songs": songs,
+        }
+    )
+
+
+@admin_bp.route("/api/open_splash", methods=["POST"])
+def open_splash():
+    """Re-open the TV splash screen browser window on the configured monitor."""
+    from pikaraoke.lib.browser import Browser
+    from pikaraoke.lib.monitors import get_monitor_position
+
+    k = get_karaoke_instance()
+    try:
+        monitor_idx = int(k.preferences.get_or_default("splash_monitor") or 0)
+    except (TypeError, ValueError):
+        monitor_idx = 0
+
+    window_size = None
+    window_pos = get_monitor_position(monitor_idx)
+    if window_pos is not None:
+        window_size = f"{window_pos[0]},{window_pos[1]}"
+
+    splash_url = f"http://127.0.0.1:{k.port}/splash"
+    try:
+        browser = Browser(k, window_size=window_size, external_monitor=monitor_idx > 0)
+        opened = browser.launch_splash_screen()
+        if not opened:
+            import webbrowser
+
+            webbrowser.open(splash_url)
+        return jsonify({"success": True, "url": splash_url})
+    except Exception as exc:
+        logging.warning("Failed to re-open splash screen: %s", exc)
+        return jsonify({"success": False, "error": str(exc), "url": splash_url}), 500
+
+
+@admin_bp.route("/api/logs", methods=["GET"])
+def get_logs():
+    """Return the latest lines from meukaraoke.log for troubleshooting in Settings."""
+    log_path = os.path.join(get_data_directory(), "meukaraoke.log")
+    max_lines = min(500, max(20, int(request.args.get("lines", 200) or 200)))
+    if not os.path.exists(log_path):
+        return jsonify({"path": log_path, "lines": []})
+    try:
+        with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
+            all_lines = fh.readlines()
+        return jsonify({"path": log_path, "lines": [ln.rstrip("\r\n") for ln in all_lines[-max_lines:]]})
+    except OSError as exc:
+        return jsonify({"error": str(exc), "path": log_path, "lines": []}), 500
+
+
+@admin_bp.route("/api/organize_library", methods=["POST"])
+def organize_library():
+    """Batch-clean existing library filenames (remove catalog numbers & karaoke noise)."""
+    from pikaraoke.lib.download_manager import clean_downloaded_stem
+    from pikaraoke.lib.metadata_parser import youtube_id_suffix
+
+    k = get_karaoke_instance()
+    songs = list(k.song_manager.songs)
+    renamed = 0
+    skipped = 0
+    examples: list[dict[str, str]] = []
+
+    for song_path in songs:
+        if not os.path.exists(song_path):
+            skipped += 1
+            continue
+        dir_name = os.path.dirname(song_path)
+        old_name = os.path.basename(song_path)
+        stem, ext = os.path.splitext(old_name)
+        suffix = youtube_id_suffix(song_path) or ""
+        raw_stem = stem[: -len(suffix)] if suffix else stem
+
+        cleaned = clean_downloaded_stem(raw_stem)
+        new_stem = f"{cleaned}{suffix}"
+        if not cleaned or new_stem == stem:
+            skipped += 1
+            continue
+
+        new_path = os.path.join(dir_name, f"{new_stem}{ext}")
+        if os.path.exists(new_path) and os.path.normcase(new_path) != os.path.normcase(song_path):
+            skipped += 1
+            continue
+
+        try:
+            new_path = k.song_manager.rename(song_path, new_stem)
+            renamed += 1
+            if len(examples) < 5:
+                examples.append({"from": old_name, "to": os.path.basename(new_path)})
+        except (OSError, FileExistsError, ValueError) as exc:
+            logging.warning("Organize library skipped '%s': %s", old_name, exc)
+            skipped += 1
+
+    return jsonify(
+        {
+            "success": True,
+            "total": len(songs),
+            "renamed": renamed,
+            "skipped": skipped,
+            "examples": examples,
+        }
+    )
+
+
+@admin_bp.route("/api/onboarding", methods=["GET", "POST"])
+def onboarding():
+    """Get or save first-run onboarding settings."""
+    k = get_karaoke_instance()
+    if request.method == "GET":
+        return jsonify(
+            {
+                "completed": bool(k.preferences.get_or_default("onboarding_completed")),
+                "download_path": k.download_path,
+                "splash_monitor": int(k.preferences.get_or_default("splash_monitor") or 0),
+                "session_name": k.play_history.get_current_session_name() or "",
+                "monitors": list_monitors(),
+            }
+        )
+
+    payload = request.get_json(silent=True) or {}
+    session_name = str(payload.get("session_name") or "").strip()
+    download_path = str(payload.get("download_path") or "").strip()
+    splash_monitor = payload.get("splash_monitor")
+
+    if session_name:
+        current = k.play_history.get_current_session()
+        if current:
+            k.play_history.rename_session(current["uuid"], session_name)
+        else:
+            k.play_history.start_session(session_name)
+
+    if download_path and os.path.isdir(download_path) and download_path != k.download_path:
+        k.preferences.set("download_path", download_path)
+        k.download_path = download_path
+        if hasattr(k, "download_manager") and k.download_manager is not None:
+            k.download_manager._download_path = download_path
+        k.sync_library()
+
+    if splash_monitor is not None:
+        try:
+            k.preferences.set("splash_monitor", int(splash_monitor))
+        except (TypeError, ValueError):
+            pass
+
+    k.preferences.set("onboarding_completed", True)
+    return jsonify({"success": True})

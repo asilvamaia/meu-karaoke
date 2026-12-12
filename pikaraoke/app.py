@@ -227,13 +227,31 @@ def main() -> None:
     args = parse_pikaraoke_args()
 
     # --- LOGGING SETUP ---
-    # Configure logging before any PreferenceManager/helper calls so INFO logs
-    # always appear in the terminal (logging.basicConfig is a no-op without force=True
-    # if anything logged earlier).
+    # Configure logging (console + rotating log file) before any PreferenceManager/helper
+    # calls so INFO logs always appear in the terminal and in Settings -> Ver Logs.
+    from logging.handlers import RotatingFileHandler
+    from pikaraoke.lib.get_platform import get_data_directory
+
+    log_handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
+    try:
+        log_path = os.path.join(get_data_directory(), "meukaraoke.log")
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        log_handlers.append(
+            RotatingFileHandler(
+                log_path,
+                maxBytes=2 * 1024 * 1024,
+                backupCount=2,
+                encoding="utf-8",
+            )
+        )
+    except OSError:
+        pass
+
     logging.basicConfig(
         format="[%(asctime)s] %(levelname)s: %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
         level=int(args.log_level),
+        handlers=log_handlers,
         force=True,
     )
 

@@ -62,6 +62,7 @@ class PreferenceManager:
         "update_github_repo": "",
         "download_path": "",
         "splash_monitor": 0,
+        "onboarding_completed": False,
     }
 
     def __init__(self, config_file_path: str = "config.ini", target: object | None = None) -> None:

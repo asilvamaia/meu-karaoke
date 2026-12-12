@@ -186,12 +186,16 @@ class Karaoke:
             preferred_language: Language code for UI (e.g., 'en', 'de_DE').
             enable_folder_browsing: Offer a Folders view on the Songs page.
         """
-        logging.basicConfig(
-            format="[%(asctime)s] %(levelname)s: %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-            level=int(log_level),
-            force=True,
-        )
+        root_logger = logging.getLogger()
+        if not any(isinstance(h, logging.FileHandler) for h in root_logger.handlers):
+            logging.basicConfig(
+                format="[%(asctime)s] %(levelname)s: %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+                level=int(log_level),
+                force=True,
+            )
+        else:
+            root_logger.setLevel(int(log_level))
 
         # Initialize event system and preferences (foundation for all components)
         self.events = EventSystem()

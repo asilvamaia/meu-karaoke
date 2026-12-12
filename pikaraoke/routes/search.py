@@ -124,6 +124,22 @@ def search():
         if search_results
         else {}
     )
+    # Also surface similar songs already downloaded in the local library so users
+    # can queue an existing file immediately instead of downloading a duplicate.
+    local_similar: list[dict[str, str]] = []
+    if search_string:
+        terms = [t for t in search_string.lower().split() if len(t) >= 2]
+        if terms:
+            matched_paths = set(library_matches.values())
+            for song_path in k.song_manager.songs:
+                if song_path in matched_paths:
+                    continue
+                display = k.song_manager.display_name_from_path(song_path)
+                lower_display = display.lower()
+                if all(t in lower_display for t in terms):
+                    local_similar.append({"path": song_path, "title": display})
+                    if len(local_similar) >= 4:
+                        break
     return render_template(
         "search.html",
         site_title=site_name,
@@ -132,6 +148,7 @@ def search():
         search_results=search_results,
         search_string=search_string,
         library_matches=library_matches,
+        local_similar=local_similar,
         page=page,
         has_prev=page > 1,
         has_next=has_next,

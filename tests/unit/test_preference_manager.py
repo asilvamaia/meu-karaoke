@@ -301,6 +301,7 @@ def test_preference_manager_defaults_exist():
         "update_github_repo",
         "download_path",
         "splash_monitor",
+        "onboarding_completed",
     }
 
     assert set(PreferenceManager.DEFAULTS.keys()) == expected_keys

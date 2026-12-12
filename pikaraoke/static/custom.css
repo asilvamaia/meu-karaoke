@@ -1217,3 +1217,26 @@ a.navbar-item.navbar-item-quit:hover .icon,
 a.navbar-item.navbar-item-quit:focus .icon {
   color: #fda4af;
 }
+
+/* Quick genre chips on the YouTube search page */
+.genre-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.genre-chip-btn {
+  background: rgba(45, 212, 191, 0.1) !important;
+  border-color: rgba(45, 212, 191, 0.32) !important;
+  color: #e2e8f0 !important;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+.genre-chip-btn:hover {
+  background: rgba(45, 212, 191, 0.24) !important;
+  transform: translateY(-1px);
+}
+.local-duplicate-banner {
+  background: rgba(45, 212, 191, 0.14) !important;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  color: #e2e8f0 !important;
+}
