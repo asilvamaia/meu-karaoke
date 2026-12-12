@@ -239,6 +239,38 @@
 			runSearch();
 		});
 
+		// Quick genre chips: fill search box and trigger search immediately
+		$(".genre-chip-btn").on("click", function () {
+			var query = $(this).data("query");
+			if (!query) return;
+			$("#search_string_input").val(query);
+			runSearch();
+		});
+
+		// One-click enqueue for similar songs already downloaded locally
+		$(".local-similar-enqueue").on("click", function () {
+			var $btn = $(this);
+			var songPath = $btn.data("path");
+			var songTitle = $btn.data("title");
+			var user = typeof getCurrentSinger === "function" ? getCurrentSinger() : (Cookies.get("user") || "");
+			$btn.addClass("is-loading");
+			$.post("{{ url_for('queue_api.enqueue_form') }}", {
+				song: songPath,
+				user: user
+			}).done(function (data) {
+				if (data && data.success) {
+					showNotification("Adicionada à fila: " + songTitle, "is-success");
+					$btn.removeClass("is-loading is-success").addClass("is-static").text("Na fila ✓");
+				} else {
+					showNotification((data && data.message) || "Não foi possível adicionar à fila", "is-danger");
+					$btn.removeClass("is-loading");
+				}
+			}).fail(function () {
+				showNotification("Erro ao adicionar música à fila", "is-danger");
+				$btn.removeClass("is-loading");
+			});
+		});
+
 		// The input submits on Enter rather than firing per keystroke, so this page
 		// needs no IME composition handling. The Songs page filter does fire per
 		// keystroke and handles composition there.
@@ -479,38 +511,6 @@
 			previewVideo.play().catch(function () {});
 
 			requestPreview(videoUrl, requestId);
-		});
-
-		// Quick genre chips: fill search box and trigger search immediately
-		$(".genre-chip-btn").on("click", function () {
-			var query = $(this).data("query");
-			if (!query) return;
-			$("#search_string_input").val(query);
-			$("#search-link").trigger("click");
-		});
-
-		// One-click enqueue for similar songs already downloaded locally
-		$(".local-similar-enqueue").on("click", function () {
-			var $btn = $(this);
-			var songPath = $btn.data("path");
-			var songTitle = $btn.data("title");
-			var user = getCurrentSinger ? getCurrentSinger() : (Cookies.get("user") || "");
-			$btn.addClass("is-loading");
-			$.post("{{ url_for('queue_api.enqueue_form') }}", {
-				song: songPath,
-				user: user
-			}).done(function (data) {
-				if (data && data.success) {
-					showNotification("Adicionada à fila: " + songTitle, "is-success");
-					$btn.removeClass("is-loading is-success").addClass("is-static").text("Na fila ✓");
-				} else {
-					showNotification((data && data.message) || "Não foi possível adicionar à fila", "is-danger");
-					$btn.removeClass("is-loading");
-				}
-			}).fail(function () {
-				showNotification("Erro ao adicionar música à fila", "is-danger");
-				$btn.removeClass("is-loading");
-			});
 		});
 	});
 
