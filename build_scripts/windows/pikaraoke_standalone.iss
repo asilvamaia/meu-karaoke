@@ -46,8 +46,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 brazilianportuguese.HeadlessTask=Criar atalho no modo servidor (sem abrir a tela da TV)
 english.HeadlessTask=Create a headless (server only) desktop shortcut
-brazilianportuguese.AddToPathTask=Adicionar Meu Karaoke ao PATH do usuario (avancado: usar no terminal)
-english.AddToPathTask=Add Meu Karaoke to user PATH (advanced: run from terminal)
 brazilianportuguese.UpdateShortcut=Atualizar Componentes do Meu Karaoke
 english.UpdateShortcut=Update Meu Karaoke Components
 brazilianportuguese.FirewallMsg=Configurando regra no Firewall do Windows para acesso via celular/QR Code...
@@ -56,7 +54,6 @@ english.FirewallMsg=Configuring Windows Firewall rule for phone/QR Code access..
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "headlessicon"; Description: "{cm:HeadlessTask}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "addtopath"; Description: "{cm:AddToPathTask}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -70,7 +67,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "
 Name: "{autodesktop}\{#AppName} (headless)"; Filename: "{app}\{#AppExeName}"; Parameters: "--headless"; WorkingDir: "{app}"; Tasks: headlessicon
 
 [Registry]
-Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addtopath; Check: NeedsAddPath(ExpandConstant('{app}'))
+Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath(ExpandConstant('{app}'))
 
 [Run]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Meu Karaoke"""; Flags: runhidden; StatusMsg: "{cm:FirewallMsg}"
