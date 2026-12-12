@@ -78,7 +78,7 @@ try {
             gh release upload $tag $installerPath --clobber --repo $Repo
         } else {
             Write-Host "Creating GitHub Release $tag..." -ForegroundColor Yellow
-            gh release create $tag $installerPath --repo $Repo --title "Meu Karaoke $tag" --notes-file $notesFile
+            gh release create $tag $installerPath --repo $Repo --title "Meu Karaoke $tag" --notes-file $notesFile --latest
         }
         if ($LASTEXITCODE -ne 0) { throw "gh release command failed" }
     } finally {
