@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=5">
-  <script src="/app.js?v=5" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=6">
+  <script src="/app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -72,13 +72,13 @@
         </article>
         <article class="feature feature-peach">
           <span class="feature-icon" aria-hidden="true">♫</span>
-          <h3>Do YouTube para a festa</h3>
-          <p>Busque versões de karaokê no YouTube e guarde as favoritas no PC para cantar depois.</p>
+          <h3>YouTube e Playlists</h3>
+          <p>Busque músicas por estilo, importe playlists inteiras do YouTube com um clique e guarde tudo organizado no PC.</p>
         </article>
         <article class="feature feature-mint">
           <span class="feature-icon" aria-hidden="true">✦</span>
           <h3>Cante do seu jeito</h3>
-          <p>Ajuste o tom da música, convide alguém para um dueto e receba as reações da plateia na TV.</p>
+          <p>Escolha entre 6 fundos animados HD na TV, ajuste o tom, ative o Modo Dueto, Modo Claro/Escuro e mande reações ao vivo.</p>
         </article>
       </div>
     </section>
@@ -95,25 +95,26 @@
             <div class="screen-tabs" role="tablist" aria-label="Telas do aplicativo">
               <button type="button" class="screen-tab" role="tab" aria-selected="true" data-screen="0">📺 Tela da TV</button>
               <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="1">🎤 Painel &amp; Reações</button>
-              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="2">🔎 Busca YouTube</button>
+              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="2">🔎 Busca &amp; Playlists</button>
               <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="3">🎶 Biblioteca A–Z</button>
+              <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="4">⚙️ Configurações</button>
             </div>
           </div>
 
           <figure class="screen-stage">
             <div class="screen-chrome" aria-hidden="true">
               <span class="chrome-dots"><i></i><i></i><i></i></span>
-              <span class="chrome-title" id="screen-chrome-title">Meu Karaokê — Tela da TV</span>
+              <span class="chrome-title" id="screen-chrome-title">Meu Karaokê v1.0 — Tela da TV</span>
               <button type="button" class="chrome-zoom" id="screen-zoom-btn" aria-label="Ampliar imagem">⤢ Ampliar</button>
             </div>
             <div class="screen-viewport">
-              <img id="screen-image" src="/assets/screens/tv-splash.png" alt="Tela real da TV do Meu Karaokê com logo e QR Code" width="1280" height="720" loading="lazy">
+              <img id="screen-image" src="/assets/screens/tv-splash.png?v=6" alt="Tela real da TV do Meu Karaokê v1.0 com fundo animado Aurora de Palco, logo e QR Code" width="1280" height="720" loading="lazy">
             </div>
             <figcaption class="screen-caption">
-              <p id="screen-desc">Tela em tela cheia na TV com logo, relógio e QR Code para os convidados entrarem pelo celular sem instalar nada.</p>
+              <p id="screen-desc">Tela em tela cheia na TV com 6 animações de fundo HD (como Aurora de Palco), relógio e QR Code para cantar sem instalar app no celular.</p>
               <div class="screen-nav">
                 <button type="button" class="control" id="screen-prev" aria-label="Tela anterior">←</button>
-                <span id="screen-counter">1 / 4</span>
+                <span id="screen-counter">1 / 5</span>
                 <button type="button" class="control" id="screen-next" aria-label="Próxima tela">→</button>
               </div>
             </figcaption>

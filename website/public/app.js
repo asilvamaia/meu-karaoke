@@ -15,28 +15,34 @@ fetch("/api/latest-release")
 /* REAL APP SCREENSHOTS GALLERY */
 const realScreens = [
   {
-    src: "/assets/screens/tv-splash.png",
-    title: "Meu Karaokê — Tela da TV",
-    alt: "Tela real da TV do Meu Karaokê com logo, relógio e QR Code",
-    desc: "Tela em tela cheia na TV com logo, relógio e QR Code para os convidados entrarem pelo celular sem instalar nada.",
+    src: "/assets/screens/tv-splash.png?v=6",
+    title: "Meu Karaokê v1.0 — Tela da TV",
+    alt: "Tela real da TV do Meu Karaokê v1.0 com fundo animado Aurora de Palco, logo e QR Code",
+    desc: "Tela em tela cheia na TV com 6 animações de fundo HD (como Aurora de Palco), relógio e QR Code para cantar sem instalar app no celular.",
   },
   {
-    src: "/assets/screens/home-panel.png",
-    title: "Meu Karaokê — Painel Inicial e Reações",
-    alt: "Tela inicial do Meu Karaokê com busca unificada, reações na TV e modo dueto",
-    desc: "Controle pelo celular ou PC com busca unificada, Modo Dueto em 1 toque e reações animadas enviadas ao vivo para a TV.",
+    src: "/assets/screens/home-panel.png?v=6",
+    title: "Meu Karaokê v1.0 — Painel Inicial e Reações",
+    alt: "Tela inicial do Meu Karaokê v1.0 com busca unificada, modo claro/escuro, reações na TV e modo dueto",
+    desc: "Controle pelo celular ou PC com busca unificada, alternância Modo Claro/Escuro, Modo Dueto em 1 toque e reações ao vivo para a TV.",
   },
   {
-    src: "/assets/screens/search-youtube.png",
-    title: "Meu Karaokê — Busca no YouTube",
-    alt: "Tela de busca no YouTube do Meu Karaokê com sugestões rápidas por estilo musical",
-    desc: "Encontre qualquer música no YouTube com sugestões rápidas por estilo musical, paginação sem repetidos e limpeza automática do nome.",
+    src: "/assets/screens/search-youtube.png?v=6",
+    title: "Meu Karaokê v1.0 — Busca no YouTube e Playlists",
+    alt: "Tela de busca no YouTube do Meu Karaokê v1.0 com Importar Playlist e sugestões rápidas por estilo",
+    desc: "Encontre músicas no YouTube com sugestões rápidas por estilo, Importação de Playlists inteiras com pré-visualização e nomes limpos automaticamente.",
   },
   {
-    src: "/assets/screens/browse-library.png",
-    title: "Meu Karaokê — Biblioteca A–Z Offline",
-    alt: "Biblioteca de músicas do Meu Karaokê organizada de A a Z",
+    src: "/assets/screens/browse-library.png?v=6",
+    title: "Meu Karaokê v1.0 — Biblioteca A–Z Offline",
+    alt: "Biblioteca de músicas do Meu Karaokê v1.0 organizada de A a Z",
     desc: "Todas as suas músicas salvas no computador organizadas de A a Z, prontas para cantar mesmo em festas sem internet.",
+  },
+  {
+    src: "/assets/screens/settings-panel.png?v=6",
+    title: "Meu Karaokê v1.0 — Configurações e Ferramentas",
+    alt: "Painel de Configurações do Meu Karaokê v1.0 com seleção de fundos animados, organizador de biblioteca e logs",
+    desc: "Personalize a animação de fundo da TV, pasta de MP3 de intervalo, monitor da TV, organizador de nomes em lote, backup .zip e atualizações automáticas.",
   },
 ];
 
