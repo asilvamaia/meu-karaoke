@@ -1,0 +1,107 @@
+name: Build Linux & macOS Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to attach assets to (e.g. v1.0). Leave empty for artifacts only."
+        required: false
+        default: "v1.0"
+        type: string
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux (.deb + .AppImage)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libportaudio2 libsndfile1 unzip xz-utils dpkg-dev
+
+      - name: Install Python dependencies and PyInstaller
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e . pyinstaller
+
+      - name: Build Linux .deb and .AppImage
+        run: |
+          chmod +x build_scripts/unix/build_linux.sh
+          bash build_scripts/unix/build_linux.sh
+
+      - name: Smoke test Linux executable
+        run: |
+          ./dist/MeuKaraoke/MeuKaraoke --version
+
+      - name: Upload Linux build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: meukaraoke-linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+
+      - name: Attach Linux binaries to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+        if: ${{ env.TAG != '' }}
+        run: |
+          gh release upload "$TAG" dist/*.deb dist/*.AppImage --clobber
+
+  build-macos:
+    name: Build macOS (.dmg)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PortAudio & FFmpeg fallback via Homebrew
+        run: |
+          brew install portaudio ffmpeg
+
+      - name: Install Python dependencies and PyInstaller
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e . pyinstaller
+
+      - name: Build macOS .dmg
+        run: |
+          chmod +x build_scripts/unix/build_macos.sh
+          bash build_scripts/unix/build_macos.sh
+
+      - name: Smoke test macOS app binary
+        run: |
+          ./dist/MeuKaraoke.app/Contents/MacOS/MeuKaraoke --version
+
+      - name: Upload macOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: meukaraoke-macos
+          path: dist/*.dmg
+
+      - name: Attach macOS DMG to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+        if: ${{ env.TAG != '' }}
+        run: |
+          gh release upload "$TAG" dist/*.dmg --clobber
