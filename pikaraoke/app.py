@@ -8,6 +8,10 @@ from gevent import monkey, spawn
 
 monkey.patch_all()
 
+from pikaraoke.lib.windows_runtime import install_no_console_subprocess_patch
+
+install_no_console_subprocess_patch()
+
 import datetime
 import logging
 import os

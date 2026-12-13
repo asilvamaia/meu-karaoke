@@ -83,3 +83,78 @@ def configure_runtime_path() -> list[str]:
         os.environ["PATH"] = os.pathsep.join(to_prepend + existing_parts)
 
     return to_prepend
+
+
+_GUI_EXECUTABLES = (
+    "chrome.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "brave.exe",
+    "opera.exe",
+    "setup.exe",
+    "explorer.exe",
+)
+
+
+def _extract_executable_name(args: object, executable: object = None) -> str:
+    """Return a lowercased string representation of the target executable."""
+    target = executable
+    if target is None:
+        if isinstance(args, (list, tuple)) and args:
+            target = args[0]
+        else:
+            target = args
+    if isinstance(target, bytes):
+        return target.decode("utf-8", errors="ignore").lower()
+    return str(target or "").lower()
+
+
+def _patch_popen_class(popen_cls: type) -> None:
+    """Patch a Popen class (stdlib or gevent) to suppress console windows on Windows."""
+    import subprocess
+
+    orig_init = popen_cls.__init__
+    if getattr(orig_init, "_meukaraoke_no_console", False):
+        return
+
+    create_no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    startf_useshowwindow = getattr(subprocess, "STARTF_USESHOWWINDOW", 0x00000001)
+    sw_hide = getattr(subprocess, "SW_HIDE", 0)
+    startupinfo_cls = getattr(subprocess, "STARTUPINFO", None)
+
+    def _patched_popen_init(self, args, *pargs, **kwargs):
+        exe = _extract_executable_name(args, kwargs.get("executable"))
+        if not any(gui in exe for gui in _GUI_EXECUTABLES):
+            kwargs["creationflags"] = int(kwargs.get("creationflags", 0) or 0) | create_no_window
+            if (
+                startupinfo_cls is not None
+                and kwargs.get("startupinfo") is None
+                and "powershell" not in exe
+            ):
+                si = startupinfo_cls()
+                si.dwFlags |= startf_useshowwindow
+                si.wShowWindow = sw_hide
+                kwargs["startupinfo"] = si
+        return orig_init(self, args, *pargs, **kwargs)
+
+    _patched_popen_init._meukaraoke_no_console = True  # type: ignore[attr-defined]
+    popen_cls.__init__ = _patched_popen_init  # type: ignore[method-assign]
+
+
+def install_no_console_subprocess_patch() -> None:
+    """Ensure child console processes (ffmpeg, yt-dlp, deno, powershell, etc.)
+    do not flash visible CMD windows on Windows.
+
+    Must be called AFTER ``gevent.monkey.patch_all()`` because gevent replaces
+    ``subprocess.Popen`` with ``gevent.subprocess.Popen``. Safe to call multiple times.
+    """
+    if sys.platform != "win32":
+        return
+
+    import subprocess
+
+    _patch_popen_class(subprocess.Popen)
+
+    gevent_subprocess = sys.modules.get("gevent.subprocess")
+    if gevent_subprocess is not None and hasattr(gevent_subprocess, "Popen"):
+        _patch_popen_class(gevent_subprocess.Popen)
