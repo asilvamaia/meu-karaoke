@@ -8,12 +8,12 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const GITHUB_REPO = process.env.GITHUB_REPO || "asilvamaia/meu-karaoke";
 
 const FALLBACK_RELEASE = {
-  version: "1.24.3",
-  tag: "v1.24.3",
+  version: "1.0",
+  tag: "v1.0",
   download_url:
-    "https://github.com/asilvamaia/meu-karaoke/releases/download/v1.24.3/MeuKaraoke-1.24.3-windows-setup.exe",
+    "https://github.com/asilvamaia/meu-karaoke/releases/download/v1.0/MeuKaraoke-1.0-windows-setup.exe",
   release_url: `https://github.com/${GITHUB_REPO}/releases/latest`,
-  size_mb: 230,
+  size_mb: 235,
   published_at: "",
   notes: "Instalador completo para Windows 10/11 (64-bit) com FFmpeg, Deno e yt-dlp integrados.",
 };
@@ -133,6 +133,11 @@ const server = http.createServer(async (req, res) => {
   if (urlPath === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ status: "ok" }));
+    return;
+  }
+
+  if (urlPath === "/privacidade" || urlPath === "/privacidade/" || urlPath === "/privacy" || urlPath === "/privacy/") {
+    sendFile(res, path.join(PUBLIC_DIR, "privacidade.html"));
     return;
   }
 
