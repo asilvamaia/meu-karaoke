@@ -376,9 +376,17 @@
 			   with `bottom` rather than a height, or starting this far down would
 			   push the last letters off the bottom of the screen. */
 			top: var(--alpha-top, calc(3.25rem + 10px));
-			bottom: 8px;
+			/* Clear the fixed mobile bottom nav bar */
+			bottom: calc(68px + env(safe-area-inset-bottom, 0px));
 			flex-direction: column;
 			max-width: 22px;
+		}
+		/* When the floating mini-player is visible above the bottom nav, stop the
+		   A-Z column cleanly above it so V, W, X, Y, Z are never covered. */
+		body.has-mini-player #alpha-bar {
+			bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+			font-size: 11px;
+			line-height: 1;
 		}
 		/* Equal-height slots fill the strip, since a phone's height varies and no
 		   fixed gap padding would cover it; the desktop gap padding is reset. */
