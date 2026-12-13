@@ -44,7 +44,7 @@ jobs:
 
       - name: Smoke test Linux executable
         run: |
-          ./dist/MeuKaraoke/MeuKaraoke --version
+          ./dist/MeuKaraoke/MeuKaraoke --help | head -n 10
 
       - name: Upload Linux build artifacts
         uses: actions/upload-artifact@v4
@@ -74,9 +74,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install PortAudio & FFmpeg fallback via Homebrew
+      - name: Install PortAudio via Homebrew
         run: |
-          brew install portaudio ffmpeg
+          brew install portaudio
 
       - name: Install Python dependencies and PyInstaller
         run: |
@@ -90,7 +90,7 @@ jobs:
 
       - name: Smoke test macOS app binary
         run: |
-          ./dist/MeuKaraoke.app/Contents/MacOS/MeuKaraoke --version
+          ./dist/MeuKaraoke.app/Contents/MacOS/MeuKaraoke --help | head -n 10
 
       - name: Upload macOS build artifact
         uses: actions/upload-artifact@v4
