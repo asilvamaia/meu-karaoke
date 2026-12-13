@@ -27,6 +27,23 @@ def is_frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
 
 
+def is_msix_package() -> bool:
+    """Return True when running inside a Windows MSIX / Microsoft Store package."""
+    if sys.platform != "win32":
+        return False
+    if "windowsapps" in str(sys.executable).lower():
+        return True
+    try:
+        import ctypes
+
+        length = ctypes.c_uint32(0)
+        rc = ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None)
+        # 122 = ERROR_INSUFFICIENT_BUFFER (packaged app); 15700 = APPMODEL_ERROR_NO_PACKAGE
+        return rc in (0, 122)
+    except Exception:
+        return False
+
+
 def get_app_dir() -> Path:
     """Return the application directory (exe dir when frozen, package root otherwise)."""
     if is_frozen():

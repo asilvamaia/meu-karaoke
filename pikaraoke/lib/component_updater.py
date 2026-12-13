@@ -239,6 +239,17 @@ def check_app_update(
     preferences: Any | None = None,
 ) -> AppUpdateInfo:
     """Check either the configured JSON manifest URL or GitHub Releases for a newer app version."""
+    from pikaraoke.lib.windows_runtime import is_msix_package
+
+    if is_msix_package():
+        return AppUpdateInfo(
+            current_version=VERSION,
+            latest_version=VERSION,
+            update_available=False,
+            download_url=None,
+            release_url=None,
+            notes="Updates managed by Microsoft Store",
+        )
     manifest_url = get_update_manifest_url(preferences)
     if manifest_url:
         import requests
@@ -310,6 +321,10 @@ def prompt_windows_startup_update(preferences: Any | None = None) -> bool:
     (meaning the current process should exit cleanly so files can be replaced).
     """
     if not is_windows():
+        return False
+    from pikaraoke.lib.windows_runtime import is_msix_package
+
+    if is_msix_package():
         return False
     if os.environ.get("MEUKARAOKE_SKIP_UPDATE_CHECK", "").lower() in ("1", "true", "yes"):
         return False
