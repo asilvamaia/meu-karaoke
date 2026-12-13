@@ -386,6 +386,7 @@ class TestSkip:
     def test_skip_drops_the_cued_song_when_nothing_playing(self, mock_karaoke):
         """Autoplay off: skipping the waiting song removes it from the queue head."""
         k = mock_karaoke
+        k.preferences.set("autoplay", False)
         k.queue_manager.enqueue("/songs/Waiting Song---abc123.mp4", "Alice")
         k.queue_manager.enqueue("/songs/Next Song---def456.mp4", "Bob")
         k.playback_controller.is_playing = False
@@ -397,6 +398,16 @@ class TestSkip:
         assert result is True
         assert [item["file"] for item in k.queue_manager.queue] == ["/songs/Next Song---def456.mp4"]
         assert any("Waiting Song" in note for note in notes)
+
+    def test_skip_does_not_drop_queued_songs_when_autoplay_is_on(self, mock_karaoke):
+        """Autoplay on: duplicate/late skip between songs must NOT wipe the queue."""
+        k = mock_karaoke
+        k.preferences.set("autoplay", True)
+        k.queue_manager.enqueue("/songs/Next Song---def456.mp4", "Bob")
+        k.playback_controller.is_playing = False
+
+        assert k.skip() is False
+        assert [item["file"] for item in k.queue_manager.queue] == ["/songs/Next Song---def456.mp4"]
 
     def test_skip_returns_false_when_nothing_playing_or_queued(self, mock_karaoke):
         """Nothing to skip and nothing cued: a no-op that reports it did nothing."""

@@ -202,6 +202,8 @@
             $modal.find('.modal-background').off('.confirm');
             $(document).off('keydown.confirm');
         }
+        // Clear any leftover handlers if confirmAction was triggered more than once
+        teardown();
         function accept() { teardown(); d.resolve(); }
         function dismiss() { teardown(); d.reject(); }
 

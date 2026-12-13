@@ -755,6 +755,9 @@ class Karaoke:
         """
         if self.playback_controller.is_playing:
             return self.playback_controller.skip()
+        if self.preferences.get_or_default("autoplay"):
+            logging.warning("Tried to skip, but no song is currently playing!")
+            return False
         if not self.queue_manager.queue:
             logging.warning("Tried to skip, but nothing is playing or queued!")
             return False

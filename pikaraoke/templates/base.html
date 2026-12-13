@@ -1050,11 +1050,11 @@
           });
         }
 
-        $('#mini-player-pause').on('click', function () {
+        $('#mini-player-pause').off('click.miniplayer').on('click.miniplayer', function () {
           $.post(window.pikaraokeConfig.basePath + '/api/pause');
         });
 
-        $('#mini-player-skip').on('click', function () {
+        $('#mini-player-skip').off('click.miniplayer').on('click.miniplayer', function () {
           window.confirmAction({
             title: window.translations.skipTitle,
             message: window.translations.confirmSkipTrack,
