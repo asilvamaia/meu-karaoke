@@ -7,14 +7,16 @@
 </p>
 
 <p align="center">
-  <a href="https://meukaraoke.shardweb.app">
-    <img src="https://img.shields.io/badge/Site%20Oficial-meukaraoke.shardweb.app-f43f5e?style=for-the-badge" alt="Site Oficial" />
+  <a href="https://meukaraoke.app.br">
+    <img src="https://img.shields.io/badge/Site%20Oficial-meukaraoke.app.br-f43f5e?style=for-the-badge" alt="Site Oficial" />
+  </a>
+  <a href="https://apps.microsoft.com/detail/9PDDSRM6Z3PV">
+    <img src="https://img.shields.io/badge/Microsoft%20Store-Baixar%20Gr%C3%A1tis-0078D4?style=for-the-badge&logo=microsoft&logoColor=white" alt="Microsoft Store" />
   </a>
   <a href="https://github.com/asilvamaia/meu-karaoke/releases/latest">
-    <img src="https://img.shields.io/github/v/release/asilvamaia/meu-karaoke?label=Download%20Windows&color=2dd4bf&style=for-the-badge" alt="Última versão" />
+    <img src="https://img.shields.io/github/v/release/asilvamaia/meu-karaoke?label=GitHub%20Releases&color=2dd4bf&style=for-the-badge" alt="Última versão" />
   </a>
-  <img src="https://img.shields.io/badge/Plataforma-Windows%2010%2F11%20x64-0ea5e9?style=for-the-badge" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Idioma-Portugu%C3%AAs%20(BR)-22c55e?style=for-the-badge" alt="PT-BR" />
+  <img src="https://img.shields.io/badge/Plataformas-Windows%20%7C%20macOS%20%7C%20Linux-0ea5e9?style=for-the-badge" alt="Windows, macOS e Linux" />
   <a href="docs/LICENSE">
     <img src="https://img.shields.io/badge/Licen%C3%A7a-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0" />
   </a>
@@ -30,13 +32,16 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
 
 ---
 
-## Download e Instalação (Windows)
+## Download e Instalação
 
-1. Acesse a **[página de Releases](https://github.com/asilvamaia/meu-karaoke/releases/latest)** e baixe o arquivo `MeuKaraoke-X.Y.Z-windows-setup.exe`.
-2. Execute o instalador e siga o assistente (em Português).
-3. Pronto! **Não é necessário instalar Python, FFmpeg, Deno ou yt-dlp separadamente** — tudo já vem empacotado, e o instalador também configura automaticamente a regra do Firewall do Windows para permitir acesso pelos celulares na rede local.
+- **Windows (Microsoft Store — Recomendado):** instale direto pela **[Microsoft Store](https://apps.microsoft.com/detail/9PDDSRM6Z3PV)** (assinado pela Microsoft e com atualizações automáticas).
+- **Windows (Instalador direto `.exe`):** baixe `MeuKaraoke-X.Y-windows-setup.exe` na **[página de Releases](https://github.com/asilvamaia/meu-karaoke/releases/latest)**.
+- **macOS (`.dmg`):** baixe `MeuKaraoke-X.Y-macos-arm64.dmg`, arraste `MeuKaraoke.app` para *Aplicativos* e na primeira abertura clique com o botão direito → **Abrir**.
+- **Linux (`.deb` / `.AppImage`):** baixe `MeuKaraoke-X.Y-linux-x86_64.deb` (Ubuntu/Debian/Mint) ou `MeuKaraoke-X.Y-linux-x86_64.AppImage` (qualquer distribuição).
 
-> **Dica:** Suas músicas ficam salvas por padrão em `C:\Users\<SeuUsuario>\pikaraoke-songs`.
+**Não é necessário instalar Python, FFmpeg, Deno ou yt-dlp separadamente** — tudo já vem empacotado.
+
+> **Dica:** Suas músicas ficam salvas por padrão em `C:\Users\<SeuUsuario>\pikaraoke-songs` (ou na pasta que você escolher nas Configurações).
 
 ---
 
