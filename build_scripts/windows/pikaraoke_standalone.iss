@@ -47,6 +47,12 @@ RestartApplications=no
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+brazilianportuguese.FinishedLabel=A instalacao do [name] no seu computador foi concluida.%n%nO Meu Karaoke e gratuito e open-source. Se ele animar sua festa e voce quiser apoiar o projeto e as proximas atualizacoes, qualquer contribuicao via Pix ajuda muito:%nChave Pix (e-mail): alemaia@alemaia.com.br%n%nClique em Concluir para finalizar.
+brazilianportuguese.FinishedLabelNoIcons=A instalacao do [name] no seu computador foi concluida.%n%nO Meu Karaoke e gratuito e open-source. Se quiser apoiar as proximas atualizacoes, contribua via Pix:%nChave Pix (e-mail): alemaia@alemaia.com.br
+english.FinishedLabel=Setup has finished installing [name] on your computer.%n%nMeu Karaoke is free and open-source. If you enjoy it and want to support future updates, voluntary donations via Pix are welcome:%nPix key (e-mail): alemaia@alemaia.com.br%n%nClick Finish to exit Setup.
+english.FinishedLabelNoIcons=Setup has finished installing [name] on your computer.%n%nMeu Karaoke is free and open-source. Donations via Pix: alemaia@alemaia.com.br
+
 [CustomMessages]
 brazilianportuguese.HeadlessTask=Criar atalho no modo servidor (sem abrir a tela da TV)
 english.HeadlessTask=Create a headless (server only) desktop shortcut

@@ -1303,6 +1303,19 @@
 				$('#bg-music-reset-btn').on('click', function () {
 					saveBgMusicFolder('');
 				});
+
+				$('#copy-pix-btn').on('click', function () {
+					var key = $('#pix-key-input').val();
+					if (navigator.clipboard) {
+						navigator.clipboard.writeText(key).then(function () {
+							showNotification('Chave Pix copiada: ' + key + ' — Muito obrigado pelo apoio!', 'is-success');
+						});
+					} else {
+						$('#pix-key-input')[0].select();
+						document.execCommand('copy');
+						showNotification('Chave Pix copiada: ' + key + ' — Muito obrigado pelo apoio!', 'is-success');
+					}
+				});
 			});
 		</script>
 
@@ -1318,6 +1331,28 @@
 			<div id="component-update-status" class="notification is-light is-hidden m-3 py-2 px-4 is-size-7"></div>
 			<div id="component-updates-list" class="panel is-shadowless mb-0">
 				<div class="panel-block px-5 py-3 has-text-grey-light is-size-7">{% trans %}Loading...{% endtrans %}</div>
+			</div>
+		</div>
+
+		<div class="card mt-5" style="border: 1px solid rgba(45, 212, 191, 0.35);">
+			<header class="card-header py-3 px-5">
+				<h3 class="m-0">❤️ Apoie o Meu Karaokê</h3>
+			</header>
+			<div class="card-content py-4 px-5">
+				<p class="mb-3 is-size-6">
+					O <strong>Meu Karaokê</strong> é gratuito e baseado em software livre. Se ele animou a sua festa e você quiser ajudar a manter o projeto e as próximas atualizações, qualquer contribuição via <strong>Pix</strong> faz toda a diferença!
+				</p>
+				<div class="field has-addons mb-0" style="max-width: 440px;">
+					<div class="control is-expanded">
+						<input id="pix-key-input" class="input is-small has-text-weight-semibold" type="text" value="alemaia@alemaia.com.br" readonly />
+					</div>
+					<div class="control">
+						<button type="button" id="copy-pix-btn" class="button is-small is-primary">
+							<span class="icon"><i class="ph ph-copy"></i></span>
+							<span>Copiar chave Pix</span>
+						</button>
+					</div>
+				</div>
 			</div>
 		</div>
 
