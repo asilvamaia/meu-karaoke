@@ -1,5 +1,6 @@
 """Splash screen / player display route."""
 
+import os
 import shutil
 import subprocess
 
@@ -89,7 +90,22 @@ def splash():
                 # handle raspiwifi connection mode
                 text = get_raspi_wifi_text(k.url)
 
-    bg_videos = video_choices(k.bg_video_path)
+    from pikaraoke.lib.background_video import builtin_video_options
+
+    is_default_builtin = (
+        k.bg_video_path is not None
+        and os.path.normcase(os.path.abspath(k.bg_video_path))
+        == os.path.normcase(os.path.abspath(k.default_bg_video_path))
+    )
+    if is_default_builtin:
+        builtin_dir = os.path.dirname(k.default_bg_video_path)
+        bg_videos = [
+            opt["value"]
+            for opt in builtin_video_options(builtin_dir)
+            if opt["value"] != "random"
+        ]
+    else:
+        bg_videos = video_choices(k.bg_video_path)
 
     return render_template(
         "splash.html",
@@ -107,6 +123,7 @@ def splash():
         splash_scale=k.splash_scale,
         disable_bg_music=k.disable_bg_music,
         disable_bg_video=k.disable_bg_video,
+        bg_video_choice=k.preferences.get_or_default("bg_video_choice") or "night_sea.mp4",
         disable_score=k.disable_score,
         bg_music_volume=k.bg_music_volume,
         bg_video_urls=[url_for("stream.stream_bg_video", file=name) for name in bg_videos],

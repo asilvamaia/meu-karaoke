@@ -250,10 +250,19 @@ def stream_bg_video(file):
         abort(404)
     directory = path
     if os.path.isfile(path):
-        # Pointing at one video is not consent to share the rest of its folder.
-        if file != os.path.basename(path):
+        from pikaraoke.lib.background_video import BUILTIN_BG_VIDEO_NAMES
+
+        is_default_builtin = (
+            os.path.normcase(os.path.abspath(path))
+            == os.path.normcase(os.path.abspath(k.default_bg_video_path))
+        )
+        if is_default_builtin and file in BUILTIN_BG_VIDEO_NAMES:
+            directory = os.path.dirname(path)
+        elif file != os.path.basename(path):
+            # Pointing at one custom video is not consent to share the rest of its folder.
             abort(404)
-        directory = os.path.dirname(path)
+        else:
+            directory = os.path.dirname(path)
     return send_from_directory(directory, file)
 
 

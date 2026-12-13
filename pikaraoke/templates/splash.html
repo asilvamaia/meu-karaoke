@@ -11,6 +11,7 @@
   // Use this config object to pass data from the jinja2 template to the splash.js code
   const PikaraokeConfig = {
     bgVideoChoices: {{ bg_video_urls | tojson }},
+    bgVideoChoice: {{ bg_video_choice | default('night_sea.mp4') | tojson }},
     disableScore: "{{ disable_score }}" == 'True',
     bgMusicVolume: "{{ bg_music_volume }}" * 1,
     disableBgMusic: "{{ disable_bg_music }}" == 'True',

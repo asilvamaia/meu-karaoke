@@ -157,6 +157,14 @@ const getBackgroundVideoPlayer = () => document.getElementById('bg-video');
 // the base path.
 const getRandomBgVideo = () =>
   bgVideoChoices[Math.floor(Math.random() * bgVideoChoices.length)];
+const getSelectedBgVideo = () => {
+  const choice = PikaraokeConfig.bgVideoChoice;
+  if (choice && choice !== "random") {
+    const match = bgVideoChoices.find((url) => url.endsWith("/" + choice));
+    if (match) return match;
+  }
+  return getRandomBgVideo();
+};
 const getVideoPlayer = () => $("#video")[0]
 
 const getNextBgMusicSong = () => {
@@ -206,7 +214,7 @@ const playBGMusic = async (play) => {
   }
 }
 
-const playBGVideo = async (play) => {
+const playBGVideo = async (play, forceReload = false) => {
   const bgVideo = getBackgroundVideoPlayer();
   const bgVideoContainer = $('#bg-video-container');
   if (!bgVideo) return;
@@ -217,7 +225,8 @@ const playBGVideo = async (play) => {
     if (!autoplayConfirmed) return;
     if (bgVideoChoices.length === 0) return;
 
-    if (isMediaPlaying(bgVideo)) {
+    const targetSrc = getSelectedBgVideo();
+    if (!forceReload && isMediaPlaying(bgVideo) && bgVideo.getAttribute("src") === targetSrc) {
       bgVideoContainer.fadeIn(600);
       return;
     }
@@ -225,8 +234,8 @@ const playBGVideo = async (play) => {
     // backgrounds run ten seconds and are cut to loop, so swapping them out
     // while the splash is up reads as a fault.
     bgVideo.muted = true;
-    bgVideo.setAttribute("src", getRandomBgVideo());
-    if (bgVideo.readyState <= 2) await bgVideo.load();
+    bgVideo.setAttribute("src", targetSrc);
+    if (bgVideo.readyState <= 2 || forceReload) await bgVideo.load();
     await bgVideo.play().catch(() => console.log("Autoplay blocked (video)"));
     if (PikaraokeConfig.disableBgVideo || !shouldBackgroundMediaPlay()) {
       bgVideo.pause();
@@ -649,6 +658,12 @@ const stopClock = () => {
 
 const PREFERENCE_EFFECTS = {
   disable_bg_video:    (v) => { PikaraokeConfig.disableBgVideo = v; applyBackgroundMediaState(); },
+  bg_video_choice:     (v) => {
+    PikaraokeConfig.bgVideoChoice = v;
+    if (shouldBackgroundMediaPlay() && bgVideoChoices.length > 0 && !PikaraokeConfig.disableBgVideo) {
+      playBGVideo(true, true);
+    }
+  },
   disable_bg_music:    (v) => { PikaraokeConfig.disableBgMusic = v; applyBackgroundMediaState(); },
   disable_score:       (v) => { PikaraokeConfig.disableScore = v; },
   show_splash_clock:   (v) => {

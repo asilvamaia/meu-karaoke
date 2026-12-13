@@ -706,6 +706,21 @@
 					<span>{# MSG: Checkbox label which enable/disables background video on the Splash Screen #} {% trans %}Disable background video{% endtrans %}</span>
 					<input id="pref-bg-video" class="user-preference-checkbox switch ml-4 mr-0" type="checkbox" data-pref="disable_bg_video" {% if disable_bg_video == True %}checked{% endif %} />
 				</label>
+				{% if bg_video_options %}
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<label for="pref-bg-video-choice">
+						Animação de fundo da TV
+						<span class="is-block is-size-7 has-text-grey-light">Escolha o vídeo animado exibido na tela da TV entre as músicas (troca ao vivo).</span>
+					</label>
+					<div class="select is-flex-shrink-0 ml-4">
+						<select id="pref-bg-video-choice" class="user-preference-input" data-pref="bg_video_choice" data-start-value="{{ bg_video_choice }}">
+							{% for opt in bg_video_options %}
+							<option value="{{ opt.value }}" {% if bg_video_choice == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				{% endif %}
 				<div class="panel-block px-5 py-3 is-justify-content-space-between">
 					<label for="bg-music-volume">
 						{# MSG: Numberbox label for setting the background music volume#} {% trans %}Background music volume{% endtrans %}

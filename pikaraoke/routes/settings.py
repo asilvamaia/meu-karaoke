@@ -1,5 +1,7 @@
 """Settings page: preferences and host controls."""
 
+import os
+
 import flask_babel
 from flask import render_template
 from flask_smorest import Blueprint
@@ -7,6 +9,7 @@ from flask_smorest import Blueprint
 from pikaraoke.constants import ITUNES_COUNTRIES, LANGUAGES, per_page_options
 from pikaraoke.lib import keep_awake
 from pikaraoke.lib.auth import public
+from pikaraoke.lib.background_video import builtin_video_options
 from pikaraoke.lib.current_app import (
     get_admin_auth,
     get_karaoke_instance,
@@ -16,6 +19,13 @@ from pikaraoke.lib.current_app import (
 from pikaraoke.lib.get_platform import is_linux, is_running_in_docker, is_windows
 
 _ = flask_babel.gettext
+
+
+def _get_bg_video_options(k) -> list[dict[str, str]]:
+    """Return available built-in TV background video options."""
+    default_path = getattr(k, "default_bg_video_path", "")
+    video_dir = os.path.dirname(default_path) if default_path else ""
+    return builtin_video_options(video_dir)
 
 
 settings_bp = Blueprint("settings", __name__)
@@ -42,6 +52,8 @@ def settings():
         bg_music_volume=int(k.bg_music_volume * 100),
         disable_bg_music=k.disable_bg_music,
         disable_bg_video=k.disable_bg_video,
+        bg_video_choice=k.preferences.get_or_default("bg_video_choice") or "night_sea.mp4",
+        bg_video_options=_get_bg_video_options(k),
         disable_score=k.disable_score,
         hide_notifications=k.hide_notifications,
         show_splash_clock=k.show_splash_clock,

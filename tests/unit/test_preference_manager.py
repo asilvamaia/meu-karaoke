@@ -276,6 +276,7 @@ def test_preference_manager_defaults_exist():
         "disable_bg_music",
         "bg_music_volume",
         "disable_bg_video",
+        "bg_video_choice",
         "disable_score",
         "autoplay",
         "limit_user_songs_by",
