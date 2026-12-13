@@ -72,7 +72,9 @@ class QueuePitchQuery(Schema):
 def get_queue():
     """Get the current song queue."""
     k = get_karaoke_instance()
-    return jsonify(k.queue_manager.queue)
+    resp = jsonify(k.queue_manager.queue)
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 @queue_api_bp.route("/api/queue/addrandom/<int:amount>", methods=["POST"])

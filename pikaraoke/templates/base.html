@@ -435,6 +435,9 @@
         $.post(window.pikaraokeConfig.enqueueUrl, body, function (data) {
           // {# MSG: Notification shown after trying to add a song to the queue. The song name comes after this string. #}
           showNotification(data.success[1], data.success[0] ? "is-success" : "is-danger");
+          if (typeof window.refreshQueueBadge === "function") {
+            window.refreshQueueBadge();
+          }
           if (changed && window.spaNavigation) {
             window.spaNavigation.rerender();
           }
@@ -1013,42 +1016,64 @@
         }
       }
 
-      function refreshQueueBadge() {
-        $.getJSON(window.pikaraokeConfig.basePath + '/api/get_queue', function (q) {
-          var count = Array.isArray(q) ? q.length : 0;
-          var $badge = $('#mobile-queue-badge');
-          $badge.text(count).toggleClass('is-hidden', count === 0);
+      window.refreshQueueBadge = function () {
+        $.ajax({
+          url: window.pikaraokeConfig.basePath + '/api/get_queue',
+          dataType: 'json',
+          cache: false,
+          success: function (q) {
+            var count = Array.isArray(q) ? q.length : 0;
+            var $badge = $('#mobile-queue-badge');
+            $badge.text(count).toggleClass('is-hidden', count === 0);
+          }
+        });
+      };
+
+      if (!window._mobileChromeInit) {
+        window._mobileChromeInit = true;
+
+        if (typeof window.socket !== 'undefined') {
+          window.socket.on('now_playing', function (np) {
+            updateMiniPlayer(np);
+            window.refreshQueueBadge();
+          });
+          window.socket.on('queue_update', function () {
+            window.refreshQueueBadge();
+          });
+          window.socket.on('connect', function () {
+            window.refreshQueueBadge();
+          });
+          window.socket.on('playback_position', function (data) {
+            if (!miniDuration || !data || typeof data.position !== 'number') return;
+            var ratio = Math.max(0, Math.min(1, data.position / miniDuration));
+            $('#mini-player-fill').css('transform', 'scaleX(' + ratio + ')');
+          });
+        }
+
+        $('#mini-player-pause').on('click', function () {
+          $.post(window.pikaraokeConfig.basePath + '/api/pause');
+        });
+
+        $('#mini-player-skip').on('click', function () {
+          window.confirmAction({
+            title: window.translations.skipTitle,
+            message: window.translations.confirmSkipTrack,
+            confirmLabel: window.translations.skipAction,
+            confirmIcon: 'ph-skip-forward',
+            danger: true
+          }).done(function () {
+            $.post(window.pikaraokeConfig.basePath + '/api/skip');
+          });
         });
       }
 
-      if (typeof window.socket !== 'undefined') {
-        window.socket.on('now_playing', updateMiniPlayer);
-        window.socket.on('queue_update', refreshQueueBadge);
-        window.socket.on('playback_position', function (data) {
-          if (!miniDuration || !data || typeof data.position !== 'number') return;
-          var ratio = Math.max(0, Math.min(1, data.position / miniDuration));
-          $('#mini-player-fill').css('transform', 'scaleX(' + ratio + ')');
-        });
-      }
-
-      $('#mini-player-pause').on('click', function () {
-        $.post(window.pikaraokeConfig.basePath + '/api/pause');
+      $.ajax({
+        url: window.pikaraokeConfig.basePath + '/api/now_playing',
+        dataType: 'json',
+        cache: false,
+        success: updateMiniPlayer
       });
-
-      $('#mini-player-skip').on('click', function () {
-        window.confirmAction({
-          title: window.translations.skipTitle,
-          message: window.translations.confirmSkipTrack,
-          confirmLabel: window.translations.skipAction,
-          confirmIcon: 'ph-skip-forward',
-          danger: true
-        }).done(function () {
-          $.post(window.pikaraokeConfig.basePath + '/api/skip');
-        });
-      });
-
-      $.getJSON(window.pikaraokeConfig.basePath + '/api/now_playing', updateMiniPlayer);
-      refreshQueueBadge();
+      window.refreshQueueBadge();
       if (typeof window.highlightNavItem === 'function') {
         window.highlightNavItem(window.location.pathname);
       }
