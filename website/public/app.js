@@ -27,10 +27,10 @@ const realScreens = [
     desc: "Controle pelo celular ou PC com busca unificada, alternância Modo Claro/Escuro, Modo Dueto em 1 toque e reações ao vivo para a TV.",
   },
   {
-    src: "/assets/screens/search-youtube.png?v=6",
+    src: "/assets/screens/search-youtube.png?v=7",
     title: "Meu Karaokê v1.0 — Busca no YouTube e Playlists",
-    alt: "Tela de busca no YouTube do Meu Karaokê v1.0 com Importar Playlist e sugestões rápidas por estilo",
-    desc: "Encontre músicas no YouTube com sugestões rápidas por estilo, Importação de Playlists inteiras com pré-visualização e nomes limpos automaticamente.",
+    alt: "Tela real de busca no YouTube por Anitta no Meu Karaokê v1.0 com aviso de músicas já baixadas, miniaturas e Importar Playlist",
+    desc: "Busca real no YouTube com miniaturas, aviso de músicas parecidas já na biblioteca, sugestões por estilo e Importação de Playlists inteiras.",
   },
   {
     src: "/assets/screens/browse-library.png?v=6",
