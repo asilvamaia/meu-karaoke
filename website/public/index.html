@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff9f2">
-  <meta name="description" content="Transforme sua TV em karaokê. Baixe grátis para Windows e deixe seus amigos escolherem as músicas pelo celular.">
+  <meta name="description" content="Transforme sua TV em karaokê. Baixe grátis para Windows, macOS e Linux e deixe seus amigos escolherem as músicas pelo celular.">
   <title>Meu Karaokê — Sua sala, seu show</title>
   <link rel="icon" href="/assets/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=8">
-  <script src="/app.js?v=9" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=9">
+  <script src="/app.js?v=10" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -38,10 +38,17 @@
         <h1 id="hero-title">Sua sala,<br><em>seu show!</em></h1>
         <p class="intro">Transforme sua TV em karaokê. Seus amigos escolhem as músicas pelo celular e todo mundo tem a sua vez no microfone.</p>
         <div class="hero-actions">
-          <a class="button" href="/download">Baixar grátis para Windows <span aria-hidden="true">↓</span></a>
+          <a class="button" id="hero-download-btn" href="/download">Baixar grátis para Windows <span aria-hidden="true">↓</span></a>
           <a class="button button-outline" href="#simulador"><span aria-hidden="true">▷</span> Ver por dentro</a>
         </div>
-        <p class="platform">Windows 10 e 11 · 64 bits<span id="release-info"></span></p>
+        <p class="platform">Windows, macOS e Linux · 64 bits<span id="release-info"></span></p>
+        <p class="platform-links">
+          Também disponível para:
+          <a href="/download/windows" data-dl="windows">Windows (.exe)</a> ·
+          <a href="/download/macos" data-dl="macos">macOS (.dmg)</a> ·
+          <a href="/download/linux-deb" data-dl="linux_deb">Linux (.deb)</a> ·
+          <a href="/download/linux-appimage" data-dl="linux_appimage">Linux (.AppImage)</a>
+        </p>
       </div>
       <div class="hero-visual">
         <img src="/assets/karaoke-party.webp" alt="Amigos se divertem cantando karaokê na sala de casa" fetchpriority="high" width="1280" height="960">
@@ -135,7 +142,7 @@
         <h2>Do download ao primeiro refrão.</h2>
       </div>
       <ol class="steps">
-        <li><span aria-hidden="true">01</span><h3>Instale no Windows</h3><p>Baixe o instalador, siga as instruções e abra o Meu Karaokê no computador.</p></li>
+        <li><span aria-hidden="true">01</span><h3>Instale no computador</h3><p>Baixe a versão para Windows, macOS ou Linux, siga as instruções e abra o Meu Karaokê.</p></li>
         <li><span aria-hidden="true">02</span><h3>Conecte à TV</h3><p>Ligue o computador à TV via HDMI e selecione a tela nas configurações do app.</p></li>
         <li><span aria-hidden="true">03</span><h3>Chame a galera</h3><p>Na mesma rede do computador, escaneie o QR Code da TV para escolher a primeira música pelo celular.</p></li>
       </ol>
@@ -148,7 +155,7 @@
           <h2>Antes de pegar<br> o microfone.</h2>
         </div>
         <div class="faq-list">
-          <details><summary>O Meu Karaokê é gratuito?</summary><p>Sim. A versão atual está disponível gratuitamente para Windows 10 e 11 de 64 bits.</p></details>
+          <details><summary>O Meu Karaokê é gratuito?</summary><p>Sim. É 100% gratuito e open-source (GPL-3.0) para Windows 10/11, macOS (Apple Silicon) e Linux (64 bits).</p></details>
           <details><summary>Preciso instalar algo no celular?</summary><p>Basta abrir o QR Code da TV pelo navegador do iPhone ou Android. O celular e o computador precisam estar na mesma rede local.</p></details>
           <details><summary>Consigo cantar sem internet?</summary><p>Sim, com as músicas já baixadas no computador. A busca e o download pelo YouTube precisam de internet. Para usar os celulares como controle, mantenha a rede local ativa.</p></details>
           <details><summary>Como atualizo o aplicativo?</summary><p>O Meu Karaokê avisa quando há uma nova versão. Você também pode consultar o histórico de versões no GitHub.</p></details>
@@ -157,12 +164,18 @@
     </section>
 
     <section class="wrap final-section" id="planos" aria-labelledby="download-title">
-      <div class="download-card">
+      <div class="download-card download-card-multi">
         <div>
           <h2 id="download-title">Qual é a primeira música?</h2>
-          <p>O Meu Karaokê é gratuito e open-source para Windows 10 e 11 de 64 bits.</p>
+          <p>O Meu Karaokê é gratuito e open-source para Windows, macOS e Linux — escolha seu sistema abaixo.</p>
+          <p class="platform-tip">No macOS, na primeira vez clique com o botão direito em <strong>MeuKaraoke.app → Abrir</strong>. No Linux AppImage, marque como executável (<code>chmod +x</code>).</p>
         </div>
-        <a class="button" href="/download">Baixar para Windows <span aria-hidden="true">↓</span></a>
+        <div class="download-buttons">
+          <a class="button" href="/download/windows" data-dl="windows">Windows (.exe) <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="/download/macos" data-dl="macos">macOS (.dmg) <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="/download/linux-deb" data-dl="linux_deb">Linux (.deb) <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="/download/linux-appimage" data-dl="linux_appimage">Linux (.AppImage) <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
 
       <div class="donate-card" id="apoiar" aria-labelledby="donate-title">

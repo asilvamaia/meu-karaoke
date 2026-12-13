@@ -325,3 +325,39 @@ button:disabled { cursor: default; opacity: .45; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   .reaction { animation: none; }
 }
+
+/* Multiplatform download links */
+.platform-links {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft, #5f5870);
+  line-height: 1.6;
+}
+.platform-links a {
+  color: var(--accent, #7c3aed);
+  font-weight: 600;
+  text-decoration: none;
+}
+.platform-links a:hover {
+  text-decoration: underline;
+}
+.download-card-multi {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.download-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  width: 100%;
+}
+.download-buttons .button {
+  flex: 1 1 175px;
+  justify-content: center;
+}
+.platform-tip {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.82;
+}

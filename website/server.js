@@ -66,6 +66,23 @@ function fetchLatestRelease() {
                 a.name.toLowerCase().endsWith(".exe") &&
                 a.name.toLowerCase().includes("setup")
             );
+            const macAsset = assets.find(
+              (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".dmg")
+            );
+            const debAsset = assets.find(
+              (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".deb")
+            );
+            const appImageAsset = assets.find(
+              (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".appimage")
+            );
+            const toInfo = (a) =>
+              a
+                ? {
+                    name: a.name,
+                    url: a.browser_download_url,
+                    size_mb: a.size ? Math.round(a.size / (1024 * 1024)) : 0,
+                  }
+                : null;
             const data = {
               version,
               tag,
@@ -73,9 +90,15 @@ function fetchLatestRelease() {
                 ? exeAsset.browser_download_url
                 : rel.html_url || FALLBACK_RELEASE.download_url,
               release_url: rel.html_url || FALLBACK_RELEASE.release_url,
-              size_mb: exeAsset && exeAsset.size ? Math.round(exeAsset.size / (1024 * 1024)) : 230,
+              size_mb: exeAsset && exeAsset.size ? Math.round(exeAsset.size / (1024 * 1024)) : 235,
               published_at: rel.published_at || "",
               notes: String(rel.body || "").trim() || FALLBACK_RELEASE.notes,
+              platforms: {
+                windows: toInfo(exeAsset),
+                macos: toInfo(macAsset),
+                linux_deb: toInfo(debAsset),
+                linux_appimage: toInfo(appImageAsset),
+              },
             };
             releaseCache = { ts: Date.now(), data };
             resolve(data);
@@ -123,9 +146,34 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (urlPath === "/download") {
+  if (urlPath === "/download" || urlPath === "/download/windows") {
     const data = await fetchLatestRelease();
-    res.writeHead(302, { Location: data.download_url });
+    const target = (data.platforms && data.platforms.windows && data.platforms.windows.url) || data.download_url;
+    res.writeHead(302, { Location: target });
+    res.end();
+    return;
+  }
+
+  if (urlPath === "/download/macos") {
+    const data = await fetchLatestRelease();
+    const target = (data.platforms && data.platforms.macos && data.platforms.macos.url) || data.release_url;
+    res.writeHead(302, { Location: target });
+    res.end();
+    return;
+  }
+
+  if (urlPath === "/download/linux-deb") {
+    const data = await fetchLatestRelease();
+    const target = (data.platforms && data.platforms.linux_deb && data.platforms.linux_deb.url) || data.release_url;
+    res.writeHead(302, { Location: target });
+    res.end();
+    return;
+  }
+
+  if (urlPath === "/download/linux-appimage") {
+    const data = await fetchLatestRelease();
+    const target = (data.platforms && data.platforms.linux_appimage && data.platforms.linux_appimage.url) || data.release_url;
+    res.writeHead(302, { Location: target });
     res.end();
     return;
   }

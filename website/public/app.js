@@ -1,11 +1,36 @@
 const releaseInfo = document.getElementById("release-info");
+const heroDownloadBtn = document.getElementById("hero-download-btn");
+
+function detectVisitorOS() {
+  const ua = (navigator.userAgent || "").toLowerCase();
+  const plat = (navigator.platform || "").toLowerCase();
+  if (plat.includes("mac") || ua.includes("mac os")) return "macos";
+  if (plat.includes("linux") || (ua.includes("linux") && !ua.includes("android"))) return "linux";
+  return "windows";
+}
 
 fetch("/api/latest-release")
   .then((response) => (response.ok ? response.json() : null))
   .then((release) => {
     if (!release?.version) return;
+    const os = detectVisitorOS();
+    const p = release.platforms || {};
+    let activeSize = release.size_mb;
+
+    if (heroDownloadBtn) {
+      if (os === "macos" && p.macos) {
+        heroDownloadBtn.href = "/download/macos";
+        heroDownloadBtn.innerHTML = 'Baixar grátis para macOS <span aria-hidden="true">↓</span>';
+        activeSize = p.macos.size_mb || activeSize;
+      } else if (os === "linux" && (p.linux_deb || p.linux_appimage)) {
+        heroDownloadBtn.href = p.linux_deb ? "/download/linux-deb" : "/download/linux-appimage";
+        heroDownloadBtn.innerHTML = 'Baixar grátis para Linux <span aria-hidden="true">↓</span>';
+        activeSize = (p.linux_deb || p.linux_appimage).size_mb || activeSize;
+      }
+    }
+
     const parts = ["", `Versão ${release.version}`];
-    if (release.size_mb > 0) parts.push(`${release.size_mb} MB`);
+    if (activeSize > 0) parts.push(`${activeSize} MB`);
     if (releaseInfo) releaseInfo.textContent = parts.join(" · ");
   })
   .catch(() => {
