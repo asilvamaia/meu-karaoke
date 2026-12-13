@@ -15,10 +15,10 @@ fetch("/api/latest-release")
 /* REAL APP SCREENSHOTS GALLERY */
 const realScreens = [
   {
-    src: "/assets/screens/tv-splash.png?v=6",
+    src: "/assets/screens/tv-splash.png?v=7",
     title: "Meu Karaokê v1.0 — Tela da TV",
-    alt: "Tela real da TV do Meu Karaokê v1.0 com fundo animado Aurora de Palco, logo e QR Code",
-    desc: "Tela em tela cheia na TV com 6 animações de fundo HD (como Aurora de Palco), relógio e QR Code para cantar sem instalar app no celular.",
+    alt: "Tela real da TV do Meu Karaokê v1.0 tocando Anitta - Você Já Sabe com letra sincronizada, QR Code e próxima música",
+    desc: "Tela em tela cheia na TV tocando Anitta - Você Já Sabe, com letra sincronizada, cantor atual, próxima música na fila e QR Code para pedir direto do celular.",
   },
   {
     src: "/assets/screens/home-panel.png?v=6",
