@@ -20,10 +20,14 @@ fetch("/api/latest-release")
     if (heroDownloadBtn) {
       if (os === "macos" && p.macos) {
         heroDownloadBtn.href = "/download/macos";
+        heroDownloadBtn.removeAttribute("target");
+        heroDownloadBtn.removeAttribute("rel");
         heroDownloadBtn.innerHTML = 'Baixar grátis para macOS <span aria-hidden="true">↓</span>';
         activeSize = p.macos.size_mb || activeSize;
       } else if (os === "linux" && (p.linux_deb || p.linux_appimage)) {
         heroDownloadBtn.href = p.linux_deb ? "/download/linux-deb" : "/download/linux-appimage";
+        heroDownloadBtn.removeAttribute("target");
+        heroDownloadBtn.removeAttribute("rel");
         heroDownloadBtn.innerHTML = 'Baixar grátis para Linux <span aria-hidden="true">↓</span>';
         activeSize = (p.linux_deb || p.linux_appimage).size_mb || activeSize;
       }

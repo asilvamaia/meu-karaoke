@@ -146,7 +146,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+const MICROSOFT_STORE_URL = "https://apps.microsoft.com/detail/9PDDSRM6Z3PV";
+
   if (urlPath === "/download" || urlPath === "/download/windows") {
+    res.writeHead(302, { Location: MICROSOFT_STORE_URL });
+    res.end();
+    return;
+  }
+
+  if (urlPath === "/download/windows-exe") {
     const data = await fetchLatestRelease();
     const target = (data.platforms && data.platforms.windows && data.platforms.windows.url) || data.download_url;
     res.writeHead(302, { Location: target });
