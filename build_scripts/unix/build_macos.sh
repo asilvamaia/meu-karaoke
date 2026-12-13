@@ -42,30 +42,16 @@ unzip -o /tmp/deno.zip -d "$BIN_DIR"
 chmod +x "$BIN_DIR/deno"
 rm -f /tmp/deno.zip
 
-# ffmpeg + ffprobe via Homebrew (installed in runner) or static download
-if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then
-  # Copy static or brew ffmpeg if available; prefer evermeet/static or brew + dylibs?
-  # Static binaries are self-contained without Homebrew dylib path issues!
-  true
-fi
-
-# Download self-contained static macOS ffmpeg & ffprobe builds
+# Download self-contained static macOS ffmpeg & ffprobe builds (martin-riedl.de)
 if [[ "$ARCH_LABEL" == "arm64" ]]; then
-  curl -fsSL "https://www.osxexperts.net/ffmpeg71arm.zip" -o /tmp/ffmpeg.zip || true
-  curl -fsSL "https://www.osxexperts.net/ffprobe71arm.zip" -o /tmp/ffprobe.zip || true
+  MR_ARCH="arm64"
 else
-  curl -fsSL "https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip" -o /tmp/ffmpeg.zip || true
-  curl -fsSL "https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip" -o /tmp/ffprobe.zip || true
+  MR_ARCH="amd64"
 fi
-
-if [[ -s /tmp/ffmpeg.zip && -s /tmp/ffprobe.zip ]] && unzip -tq /tmp/ffmpeg.zip >/dev/null 2>&1 && unzip -tq /tmp/ffprobe.zip >/dev/null 2>&1; then
-  unzip -o /tmp/ffmpeg.zip -d "$BIN_DIR"
-  unzip -o /tmp/ffprobe.zip -d "$BIN_DIR"
-else
-  echo "Falling back to system ffmpeg/ffprobe..."
-  cp "$(command -v ffmpeg)" "$BIN_DIR/ffmpeg"
-  cp "$(command -v ffprobe)" "$BIN_DIR/ffprobe"
-fi
+curl -fsSL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/${MR_ARCH}/snapshot/ffmpeg.zip" -o /tmp/ffmpeg.zip
+curl -fsSL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/${MR_ARCH}/snapshot/ffprobe.zip" -o /tmp/ffprobe.zip
+unzip -o /tmp/ffmpeg.zip -d "$BIN_DIR"
+unzip -o /tmp/ffprobe.zip -d "$BIN_DIR"
 chmod +x "$BIN_DIR/ffmpeg" "$BIN_DIR/ffprobe"
 rm -f /tmp/ffmpeg.zip /tmp/ffprobe.zip
 
