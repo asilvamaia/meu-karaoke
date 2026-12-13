@@ -8,6 +8,7 @@ import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from pikaraoke.lib.get_platform import get_installed_js_runtime
@@ -311,6 +312,75 @@ def get_search_results(query: str, num_results: int = 10) -> list[SearchResult]:
     except subprocess.CalledProcessError as e:
         logging.debug(f"Error while executing search: {e}")
         raise
+
+
+def is_youtube_playlist_url(url: str | None) -> bool:
+    """Return True when ``url`` is a YouTube playlist URL (with a ``list=`` parameter)."""
+    if not url or not isinstance(url, str):
+        return False
+    cleaned = url.strip()
+    if not cleaned.startswith(("http://", "https://")):
+        return False
+    parsed = urlparse(cleaned)
+    host = (parsed.hostname or "").lower()
+    if host not in (
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "music.youtube.com",
+        "youtu.be",
+    ):
+        return False
+    qs = parse_qs(parsed.query)
+    return bool(qs.get("list") and qs["list"][0].strip())
+
+
+def get_playlist_entries(playlist_url: str, max_items: int = 100) -> dict[str, Any]:
+    """Fetch flat metadata for videos inside a YouTube playlist using yt-dlp."""
+    limit = max(1, min(200, int(max_items)))
+    cmd = ytdlp_command() + [
+        "--flat-playlist",
+        "--dump-single-json",
+        "--no-warnings",
+        "--playlist-end",
+        str(limit),
+        "--",
+        playlist_url,
+    ]
+    logging.info("Inspecting YouTube playlist: %s", playlist_url)
+    output = subprocess.check_output(
+        cmd, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45
+    ).decode("utf-8", "ignore")
+    data = json.loads(output)
+    title = str(data.get("title") or "Playlist do YouTube").strip()
+    raw_entries = data.get("entries") or []
+    entries: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for item in raw_entries:
+        if not isinstance(item, dict):
+            continue
+        vid = str(item.get("id") or "").strip()
+        item_title = str(item.get("title") or "").strip()
+        if not vid or not item_title:
+            continue
+        if item_title in ("[Deleted video]", "[Private video]") or vid in seen_ids:
+            continue
+        seen_ids.add(vid)
+        duration_raw = item.get("duration")
+        duration_str = ""
+        if isinstance(duration_raw, (int, float)) and duration_raw > 0:
+            secs = int(duration_raw)
+            duration_str = f"{secs // 60}:{secs % 60:02d}"
+        entries.append(
+            {
+                "video_id": vid,
+                "title": item_title,
+                "url": f"https://www.youtube.com/watch?v={vid}",
+                "duration": duration_str,
+                "channel": str(item.get("channel") or item.get("uploader") or ""),
+            }
+        )
+    return {"title": title, "entries": entries}
 
 
 # yt-dlp reports HLS variants as ext=mp4 even though their URL is an .m3u8 playlist

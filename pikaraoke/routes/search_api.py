@@ -1,14 +1,19 @@
 """API for previewing and downloading YouTube results."""
 
 import flask_babel
-from flask import jsonify
+from flask import jsonify, request
 from flask_smorest import Blueprint
 from marshmallow import Schema, ValidationError, fields, validate, validates_schema
 
 from pikaraoke.lib.auth import public
 from pikaraoke.lib.current_app import get_karaoke_instance
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
-from pikaraoke.lib.youtube_dl import canonical_youtube_url, get_stream_url
+from pikaraoke.lib.youtube_dl import (
+    canonical_youtube_url,
+    get_playlist_entries,
+    get_stream_url,
+    is_youtube_playlist_url,
+)
 
 _ = flask_babel.gettext
 
@@ -84,3 +89,65 @@ def download(form):
     k.download_manager.queue_download(song, queue, user, title)
 
     return jsonify({"status": "ok"})
+
+
+@search_api_bp.route("/api/playlist/inspect", methods=["POST"])
+def inspect_playlist():
+    """Inspect a YouTube playlist URL and mark tracks already in the local library."""
+    payload = request.get_json(silent=True) or {}
+    raw_url = str(payload.get("url") or "").strip()
+    if not is_youtube_playlist_url(raw_url):
+        return jsonify({"error": "Informe um link válido de playlist do YouTube (com ?list=...)."}), 400
+
+    k = get_karaoke_instance()
+    try:
+        result = get_playlist_entries(raw_url, max_items=100)
+    except Exception as exc:
+        return jsonify({"error": f"Não foi possível ler a playlist: {exc}"}), 500
+
+    entries = result["entries"]
+    video_ids = [e["video_id"] for e in entries]
+    existing = k.db.get_paths_by_youtube_ids(video_ids) if video_ids else {}
+    already_count = 0
+    for entry in entries:
+        is_local = entry["video_id"] in existing
+        entry["already_downloaded"] = is_local
+        if is_local:
+            already_count += 1
+
+    return jsonify(
+        {
+            "title": result["title"],
+            "total": len(entries),
+            "already_downloaded": already_count,
+            "entries": entries,
+        }
+    )
+
+
+@search_api_bp.route("/api/playlist/download", methods=["POST"])
+def download_playlist():
+    """Queue multiple selected videos from a YouTube playlist for background download."""
+    payload = request.get_json(silent=True) or {}
+    items = payload.get("items") or []
+    user = str(payload.get("user") or "Playlist").strip()[:SINGER_NAME_MAX_LENGTH] or "Playlist"
+    if not isinstance(items, list) or not items:
+        return jsonify({"error": "Nenhuma música selecionada."}), 400
+
+    k = get_karaoke_instance()
+    queued = 0
+    skipped = 0
+    for item in items[:100]:
+        if not isinstance(item, dict):
+            skipped += 1
+            continue
+        raw_url = str(item.get("url") or "").strip()
+        canonical = canonical_youtube_url(raw_url)
+        title = str(item.get("title") or "").strip() or raw_url
+        if not canonical:
+            skipped += 1
+            continue
+        k.download_manager.queue_download(canonical, False, user, title)
+        queued += 1
+
+    return jsonify({"status": "ok", "queued": queued, "skipped": skipped})

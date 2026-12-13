@@ -219,9 +219,21 @@
 			});
 		});
 
+		function isPlaylistURL(s) {
+			return !!(s && /https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(s) && /[?&]list=[^&]+/i.test(s));
+		}
+
 		function runSearch() {
 			const term = searchInput.value.trim();
 			if (!term) return;
+			// Auto-detect YouTube playlist URLs pasted in the main search bar
+			if (isPlaylistURL(term) && $("#playlist-import-panel").length) {
+				$("#playlist-import-panel").slideDown(180);
+				$("#show-playlist-import").attr("aria-expanded", "true");
+				$("#playlist-url-input").val(term);
+				inspectPlaylist(term);
+				return;
+			}
 			$("#searching_loader").removeClass("is-hidden");
 			$("#searching_loader #search_term").text(term);
 			$("#search-link").attr("disabled", "true").addClass("is-loading");
@@ -233,6 +245,129 @@
 			searchInput.blur();
 			$("#container_search_form form").submit();
 		}
+
+		var playlistEntries = [];
+		function updatePlaylistDownloadCount() {
+			var count = $(".pl-entry-check:checked").length;
+			$("#playlist-download-btn").prop("disabled", count === 0);
+			$("#playlist-selected-count").text(count);
+		}
+
+		function inspectPlaylist(url) {
+			var cleanUrl = (url || "").trim();
+			if (!cleanUrl) return;
+			var $btn = $("#playlist-load-btn").addClass("is-loading").prop("disabled", true);
+			$("#playlist-error").addClass("is-hidden").text("");
+			$("#playlist-results-wrap").addClass("is-hidden");
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/playlist/inspect",
+				method: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ url: cleanUrl })
+			}).done(function (data) {
+				playlistEntries = (data && data.entries) || [];
+				if (!playlistEntries.length) {
+					$("#playlist-error").removeClass("is-hidden").text("Nenhum vídeo disponível encontrado nessa playlist.");
+					return;
+				}
+				$("#playlist-title-heading").text(data.title || "Playlist do YouTube");
+				var summary = data.total + " música(s) encontrada(s)";
+				if (data.already_downloaded > 0) {
+					summary += " · " + data.already_downloaded + " já na biblioteca";
+				}
+				$("#playlist-summary").text(summary);
+				var $list = $("#playlist-entries-list").empty();
+				playlistEntries.forEach(function (item, idx) {
+					var checked = item.already_downloaded ? "" : "checked";
+					var badge = item.already_downloaded
+						? '<span class="tag is-success is-light is-small ml-2">✓ Já baixada</span>'
+						: "";
+					var dur = item.duration ? '<span class="is-size-7 has-text-grey-light ml-2">(' + item.duration + ')</span>' : "";
+					var $row = $('<label class="is-flex is-align-items-center py-2 px-2" style="gap: 0.65rem; border-bottom: 1px solid rgba(148,163,184,0.12); cursor: pointer;">');
+					$row.append($('<input type="checkbox" class="pl-entry-check">').attr("data-idx", idx).prop("checked", !item.already_downloaded));
+					$row.append($('<img style="width: 48px; height: 27px; object-fit: cover; border-radius: 4px; flex-shrink: 0;">').attr("src", "https://img.youtube.com/vi/" + item.video_id + "/mqdefault.jpg"));
+					var $txt = $('<div style="min-width: 0; flex: 1;">');
+					$txt.append($('<span class="is-size-7 has-text-weight-semibold">').text(item.title));
+					if (dur) $txt.append(dur);
+					if (badge) $txt.append(badge);
+					$row.append($txt);
+					$list.append($row);
+				});
+				$("#playlist-results-wrap").removeClass("is-hidden");
+				updatePlaylistDownloadCount();
+			}).fail(function (xhr) {
+				var err = (xhr.responseJSON && xhr.responseJSON.error) || "Erro ao carregar a playlist.";
+				$("#playlist-error").removeClass("is-hidden").text(err);
+			}).always(function () {
+				$btn.removeClass("is-loading").prop("disabled", false);
+			});
+		}
+
+		$("#show-playlist-import").on("click", function (e) {
+			e.preventDefault();
+			var $panel = $("#playlist-import-panel");
+			var open = $panel.is(":visible");
+			$panel.slideToggle(180);
+			$(this).attr("aria-expanded", String(!open));
+			if (!open) $("#playlist-url-input").focus();
+		});
+
+		$("#playlist-load-btn").on("click", function () {
+			inspectPlaylist($("#playlist-url-input").val());
+		});
+
+		$("#playlist-url-input").on("keypress", function (e) {
+			if (e.which === 13) {
+				e.preventDefault();
+				inspectPlaylist($(this).val());
+			}
+		});
+
+		$("#playlist-entries-list").on("change", ".pl-entry-check", updatePlaylistDownloadCount);
+
+		$("#playlist-select-new").on("click", function () {
+			$(".pl-entry-check").each(function () {
+				var idx = Number($(this).attr("data-idx"));
+				$(this).prop("checked", playlistEntries[idx] && !playlistEntries[idx].already_downloaded);
+			});
+			updatePlaylistDownloadCount();
+		});
+
+		$("#playlist-select-none").on("click", function () {
+			$(".pl-entry-check").prop("checked", false);
+			updatePlaylistDownloadCount();
+		});
+
+		$("#playlist-download-btn").on("click", function () {
+			var selected = [];
+			$(".pl-entry-check:checked").each(function () {
+				var idx = Number($(this).attr("data-idx"));
+				if (playlistEntries[idx]) {
+					selected.push({ url: playlistEntries[idx].url, title: playlistEntries[idx].title });
+				}
+			});
+			if (!selected.length) return;
+			var $btn = $(this).addClass("is-loading").prop("disabled", true);
+			var user = typeof getCurrentSinger === "function" ? (getCurrentSinger() || "Playlist") : (Cookies.get("user") || "Playlist");
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/playlist/download",
+				method: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ items: selected, user: user })
+			}).done(function (data) {
+				var q = (data && data.queued) || selected.length;
+				showNotification(q + " música(s) colocada(s) na fila de download em segundo plano!", "is-success");
+				$("#playlist-import-panel").slideUp(180);
+				$("#playlist-results-wrap").addClass("is-hidden");
+				$("#playlist-url-input").val("");
+			}).fail(function (xhr) {
+				var err = (xhr.responseJSON && xhr.responseJSON.error) || "Erro ao iniciar downloads da playlist.";
+				showNotification(err, "is-danger");
+			}).always(function () {
+				$btn.removeClass("is-loading");
+				updatePlaylistDownloadCount();
+			});
+		});
 
 		$("#search-link").on("click", function (e) {
 			e.preventDefault();
@@ -557,6 +692,9 @@
 				have a singer and are not just instrumentals.) #} {% trans %}Include non-karaoke matches{% endtrans %}
 			</label>
 			<span class="is-inline-flex is-align-items-center is-gap-2.5 ml-auto">
+				{% if is_admin() %}
+				<a id="show-playlist-import" class="has-text-info" aria-expanded="false" style="cursor: pointer;">📋 Importar Playlist</a>
+				{% endif %}
 				{# MSG: Link which clears the text from the search box. #}
 				<a id="clear-search" class="has-text-danger">{% trans %}Clear{% endtrans %}</a>
 				{# MSG: Link which reveals the direct-URL download form. #}
@@ -575,6 +713,39 @@
 			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="infantil disney">🎈 Infantil</button>
 			<button type="button" class="button is-small is-rounded genre-chip-btn" data-query="axe carnaval">🎉 Axé</button>
 		</div>
+
+		{% if is_admin() %}
+		<div id="playlist-import-panel" class="box has-background-dark mt-2" style="display: none">
+			<div class="label mb-1">📋 Importar Playlist do YouTube</div>
+			<p class="is-size-7 has-text-grey-light mb-2">Cole o link de uma playlist do YouTube para escolher e baixar várias músicas de uma vez (músicas já baixadas são detectadas automaticamente).</p>
+			<div class="field has-addons mb-2">
+				<div class="control is-expanded">
+					<input id="playlist-url-input" class="input" type="text" placeholder="https://www.youtube.com/playlist?list=..." />
+				</div>
+				<div class="control">
+					<button type="button" id="playlist-load-btn" class="button is-info">Carregar playlist</button>
+				</div>
+			</div>
+			<div id="playlist-error" class="notification is-danger is-light is-hidden py-2 px-3 is-size-7 mb-2"></div>
+			<div id="playlist-results-wrap" class="is-hidden mt-3">
+				<div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-2" style="gap: 0.5rem;">
+					<div>
+						<strong id="playlist-title-heading"></strong>
+						<span id="playlist-summary" class="is-block is-size-7 has-text-grey-light"></span>
+					</div>
+					<div class="buttons mb-0">
+						<button type="button" id="playlist-select-new" class="button is-small is-light is-outlined">Selecionar novas</button>
+						<button type="button" id="playlist-select-none" class="button is-small is-light is-outlined">Desmarcar todas</button>
+						<button type="button" id="playlist-download-btn" class="button is-small is-success" disabled>
+							<span class="icon"><i class="ph ph-download-simple"></i></span>
+							<span>Baixar selecionadas (<span id="playlist-selected-count">0</span>)</span>
+						</button>
+					</div>
+				</div>
+				<div id="playlist-entries-list" style="max-height: 320px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.18); border-radius: 10px; padding: 0.25rem 0.5rem;"></div>
+			</div>
+		</div>
+		{% endif %}
 
 		<div id="advanced-settings" class="box has-background-dark mt-2" style="display: none">
 			<div class="control">
