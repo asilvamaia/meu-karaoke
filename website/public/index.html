@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=7">
-  <script src="/app.js?v=7" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=8">
+  <script src="/app.js?v=8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -160,9 +160,25 @@
       <div class="download-card">
         <div>
           <h2 id="download-title">Qual é a primeira música?</h2>
-          <p>A versão atual é gratuita para Windows 10 e 11 de 64 bits.</p>
+          <p>O Meu Karaokê é gratuito e open-source para Windows 10 e 11 de 64 bits.</p>
         </div>
         <a class="button" href="/download">Baixar para Windows <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="donate-card" id="apoiar" aria-labelledby="donate-title">
+        <div class="donate-copy">
+          <p class="kicker">Projeto gratuito e open-source</p>
+          <h3 id="donate-title">Curtiu a festa? Apoie as próximas atualizações!</h3>
+          <p>O Meu Karaokê não tem mensalidade nem versão travada. Se ele animou a sua sala e você quiser contribuir para manter o projeto sempre atualizado, qualquer valor via Pix ajuda muito.</p>
+        </div>
+        <div class="donate-pix">
+          <span class="pix-label">Chave Pix (e-mail)</span>
+          <div class="pix-row">
+            <code id="site-pix-key">alemaia@alemaia.com.br</code>
+            <button type="button" class="button button-small" id="site-copy-pix">Copiar Pix</button>
+          </div>
+          <p class="pix-feedback" id="site-pix-feedback" role="status"></p>
+        </div>
       </div>
     </section>
   </main>

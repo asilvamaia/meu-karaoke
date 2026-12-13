@@ -98,3 +98,21 @@ lightbox?.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
 });
+
+/* PIX DONATION COPY BUTTON */
+const copyPixBtn = document.getElementById("site-copy-pix");
+const pixKeyEl = document.getElementById("site-pix-key");
+const pixFeedback = document.getElementById("site-pix-feedback");
+copyPixBtn?.addEventListener("click", () => {
+  const key = pixKeyEl?.textContent?.trim() || "alemaia@alemaia.com.br";
+  const done = () => {
+    if (pixFeedback) pixFeedback.textContent = "Chave Pix copiada! Obrigado pelo apoio 💜";
+    copyPixBtn.textContent = "Copiado ✓";
+    setTimeout(() => { copyPixBtn.textContent = "Copiar Pix"; }, 2200);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(key).then(done).catch(done);
+  } else {
+    done();
+  }
+});
