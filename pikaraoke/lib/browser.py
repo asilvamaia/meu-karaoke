@@ -133,6 +133,7 @@ class Browser:
                     "--disable-infobars",
                     "--disable-session-crashed-bubble",
                     "--disable-translate",
+                    "--disable-features=Translate,TranslateUI",
                     "--disable-restore-session-state",
                     "--disable-background-networking",
                     "--check-for-update-interval=31536000",
