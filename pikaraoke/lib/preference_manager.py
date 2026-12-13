@@ -36,6 +36,7 @@ class PreferenceManager:
         "screensaver_timeout": 300,
         "disable_bg_music": False,
         "bg_music_volume": 0.3,
+        "bg_music_path": "",
         "disable_bg_video": False,
         "bg_video_choice": "night_sea.mp4",
         "disable_score": False,

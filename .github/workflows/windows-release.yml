@@ -44,9 +44,9 @@ jobs:
             $ver = "${{ github.event.release.tag_name }}".TrimStart("v")
           }
           if ($ver) {
-            & .\build_scripts\windows\build_windows.ps1 -Version $ver
+            & .\build_scripts\windows\build_windows.ps1 -Version $ver -NoConsole
           } else {
-            & .\build_scripts\windows\build_windows.ps1
+            & .\build_scripts\windows\build_windows.ps1 -NoConsole
           }
 
       - name: Upload unsigned installer artifact

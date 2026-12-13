@@ -275,6 +275,7 @@ def test_preference_manager_defaults_exist():
         "screensaver_timeout",
         "disable_bg_music",
         "bg_music_volume",
+        "bg_music_path",
         "disable_bg_video",
         "bg_video_choice",
         "disable_score",

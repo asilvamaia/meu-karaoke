@@ -1,9 +1,10 @@
 Param(
-    # New version to publish (e.g. "1.24.0"). Defaults to pikaraoke/version.py.
+    # New version to publish (e.g. "1.0"). Defaults to pikaraoke/version.py.
     [string]$Version = "",
     [string]$Notes = "",
     [string]$Repo = "asilvamaia/meu-karaoke",
-    [switch]$SkipBuild = $false
+    [switch]$SkipBuild = $false,
+    [switch]$NoConsole = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -38,7 +39,9 @@ Write-Host "=== Publishing Meu Karaoke $tag to $Repo ===" -ForegroundColor Cyan
 
 # 2. Build standalone executable & Windows installer
 if (!$SkipBuild) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $buildScript -Version $Version
+    $buildArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $buildScript, "-Version", $Version)
+    if ($NoConsole) { $buildArgs += "-NoConsole" }
+    & powershell @buildArgs
     if ($LASTEXITCODE -ne 0) { throw "Windows build failed with exit code $LASTEXITCODE" }
 }
 

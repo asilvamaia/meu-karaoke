@@ -255,14 +255,20 @@ def main() -> None:
         force=True,
     )
 
-    # Respect a custom song folder saved via Settings when --download-path was not explicitly passed
+    # Respect a custom song folder / bg music folder saved via Settings when not passed via CLI
     cli_has_dl = any(a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:])
-    if not cli_has_dl:
+    cli_has_bgm = any(a in ("--bg-music-path",) or a.startswith("--bg-music-path=") for a in sys.argv[1:])
+    if not cli_has_dl or not cli_has_bgm:
         try:
             saved_prefs = PreferenceManager(args.config_file_path)
-            saved_dl = str(saved_prefs.get("download_path") or "").strip()
-            if saved_dl and os.path.isdir(saved_dl):
-                args.download_path = saved_dl
+            if not cli_has_dl:
+                saved_dl = str(saved_prefs.get("download_path") or "").strip()
+                if saved_dl and os.path.isdir(saved_dl):
+                    args.download_path = saved_dl
+            if not cli_has_bgm:
+                saved_bgm = str(saved_prefs.get("bg_music_path") or "").strip()
+                if saved_bgm and os.path.exists(saved_bgm):
+                    args.bg_music_path = saved_bgm
         except Exception:
             pass
 
@@ -388,10 +394,11 @@ def main() -> None:
     # Pre-populate SERVER_NAME so gevent's pywsgi skips the reverse-DNS (getfqdn)
     # lookup it otherwise runs at startup, which can hang for a long time on hosts
     # without working reverse DNS (observed hanging PiKaraoke launch on macOS).
+    has_console = bool(sys.stderr and getattr(sys.stderr, "isatty", lambda: False)())
     server = WSGIServer(
         ("0.0.0.0", int(args.port)),
         app,
-        log="default",
+        log="default" if has_console else None,
         error_log=logging.getLogger(),
         environ={"SERVER_NAME": k.ip},
     )

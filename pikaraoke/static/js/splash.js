@@ -790,6 +790,18 @@ const setupSocketEvents = () => {
   socket.on("now_playing", handleNowPlayingUpdate);
   socket.on("preferences_update", applyPreferenceUpdate);
   socket.on("preferences_reset", applyPreferencesReset);
+  socket.on("bg_playlist_updated", () => {
+    $.get(withBasePath("/api/bg_playlist"), function (data) {
+      bg_playlist = Array.isArray(data) ? data : [];
+      const audio = getBackgroundMusicPlayer();
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (autoplayConfirmed) applyBackgroundMediaState();
+    });
+  });
   socket.on("score_phrases_update", (phrases) => { scoreReviews = phrases; });
 
   socket.on("playback_position", (position) => {

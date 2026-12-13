@@ -728,6 +728,26 @@
 					</label>
 					<input id="bg-music-volume" class="user-preference-input input is-flex-shrink-0 ml-4" type="number" min="0" max="100" step="5" data-pref="bg_music_volume" data-start-value="{{ bg_music_volume }}" value="{{ bg_music_volume }}" />
 				</div>
+				<div class="panel-block px-5 py-3 is-block">
+					<label class="label is-small mb-1" for="bg-music-folder-input">Pasta de músicas de intervalo (MP3)</label>
+					<span class="is-block is-size-7 has-text-grey-light mb-2">Escolha uma pasta com seus MP3 para tocar entre as músicas (ou deixe vazio para usar a faixa padrão).</span>
+					<div class="field has-addons mb-0">
+						<div class="control is-expanded">
+							<input id="bg-music-folder-input" class="input is-small" type="text" value="{{ bg_music_path }}" placeholder="Música padrão do Meu Karaokê" />
+						</div>
+						{% if is_windows %}
+						<div class="control">
+							<button type="button" id="bg-music-browse-btn" class="button is-small is-info is-outlined">Escolher pasta</button>
+						</div>
+						{% endif %}
+						<div class="control">
+							<button type="button" id="bg-music-save-btn" class="button is-small is-primary">Salvar</button>
+						</div>
+						<div class="control">
+							<button type="button" id="bg-music-reset-btn" class="button is-small is-light is-outlined" title="Voltar para a música padrão">Padrão</button>
+						</div>
+					</div>
+				</div>
 			</div>
 
 			<hr class="my-0">
@@ -1247,6 +1267,41 @@
 				});
 				$('#logs-close-btn, #logs-close-footer, #logs-modal .modal-background').on('click', function () {
 					$('#logs-modal').removeClass('is-active');
+				});
+
+				function saveBgMusicFolder(pathVal) {
+					$.ajax({
+						url: window.pikaraokeConfig.basePath + '/api/settings/bg_music_path',
+						method: 'POST',
+						contentType: 'application/json',
+						data: JSON.stringify({ path: pathVal })
+					}).done(function (data) {
+						if (data && data.success) {
+							$('#bg-music-folder-input').val(data.path || '');
+							showNotification(data.using_default ? 'Música de intervalo restaurada para o padrão!' : 'Pasta de músicas de intervalo salva!', 'is-success');
+						} else {
+							showNotification((data && data.error) || 'Não foi possível salvar a pasta.', 'is-danger');
+						}
+					}).fail(function (xhr) {
+						showNotification((xhr.responseJSON && xhr.responseJSON.error) || 'Erro ao salvar pasta de músicas.', 'is-danger');
+					});
+				}
+				$('#bg-music-browse-btn').on('click', function () {
+					var $btn = $(this).addClass('is-loading');
+					$.post(window.pikaraokeConfig.basePath + '/api/choose_bg_music_folder')
+						.done(function (data) {
+							if (data && data.path) {
+								$('#bg-music-folder-input').val(data.path);
+								saveBgMusicFolder(data.path);
+							}
+						})
+						.always(function () { $btn.removeClass('is-loading'); });
+				});
+				$('#bg-music-save-btn').on('click', function () {
+					saveBgMusicFolder($('#bg-music-folder-input').val().trim());
+				});
+				$('#bg-music-reset-btn').on('click', function () {
+					saveBgMusicFolder('');
 				});
 			});
 		</script>

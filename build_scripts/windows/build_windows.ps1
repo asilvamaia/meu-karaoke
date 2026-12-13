@@ -1,7 +1,8 @@
 Param(
     [string]$Version = "",
     [switch]$SkipInstaller = $false,
-    [switch]$RefreshBinaries = $false
+    [switch]$RefreshBinaries = $false,
+    [switch]$NoConsole = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -152,6 +153,8 @@ Ensure-YtDlp
 
 # 5. Build standalone executable with PyInstaller
 Write-Host "Running PyInstaller..." -ForegroundColor Yellow
+$env:MEUKARAOKE_NOCONSOLE = if ($NoConsole) { "1" } else { "0" }
+Write-Host "Console mode: $(if ($NoConsole) { 'OFF (Production GUI)' } else { 'ON (Debug Terminal)' })" -ForegroundColor Cyan
 Push-Location $repoRoot
 try {
     $prevEap = $ErrorActionPreference

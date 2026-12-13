@@ -679,3 +679,57 @@ def onboarding():
 
     k.preferences.set("onboarding_completed", True)
     return jsonify({"success": True})
+
+
+@admin_bp.route("/api/choose_bg_music_folder", methods=["POST"])
+def choose_bg_music_folder():
+    """Open a native Windows folder picker to choose a custom background music directory."""
+    if not is_windows():
+        return jsonify({"error": "Folder picker is only supported on Windows."}), 400
+
+    ps_script = (
+        "Add-Type -AssemblyName System.Windows.Forms; "
+        "$f = New-Object System.Windows.Forms.FolderBrowserDialog; "
+        "$f.Description = 'Escolha a pasta de músicas de intervalo (MP3)'; "
+        "$f.ShowNewFolderButton = $false; "
+        "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $f.SelectedPath }"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-STA", "-Command", ps_script],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            stdin=subprocess.DEVNULL,
+        )
+        chosen = (res.stdout or "").strip()
+        if not chosen:
+            return jsonify({"cancelled": True})
+        return jsonify({"path": chosen})
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@admin_bp.route("/api/settings/bg_music_path", methods=["POST"])
+def set_bg_music_path():
+    """Set or reset the background music directory and notify connected TV screens."""
+    from pikaraoke.lib.current_app import broadcast_event
+
+    payload = request.get_json(silent=True) or request.form or {}
+    raw_path = str(payload.get("path", "")).strip()
+    k = get_karaoke_instance()
+
+    if not raw_path:
+        k.preferences.set("bg_music_path", "")
+        k.bg_music_path = k.default_bg_music_path
+        broadcast_event("bg_playlist_updated", {})
+        return jsonify({"success": True, "path": "", "using_default": True})
+
+    resolved = os.path.abspath(os.path.expanduser(raw_path))
+    if not os.path.exists(resolved):
+        return jsonify({"error": "Pasta não encontrada."}), 400
+
+    k.preferences.set("bg_music_path", resolved)
+    k.bg_music_path = resolved
+    broadcast_event("bg_playlist_updated", {})
+    return jsonify({"success": True, "path": resolved, "using_default": False})
