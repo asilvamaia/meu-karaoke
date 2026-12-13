@@ -113,6 +113,16 @@ powershell -ExecutionPolicy Bypass -File build_scripts\windows\publish_release.p
 
 ---
 
+## Política de Assinatura de Código (Code Signing Policy)
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) *(pending approval)*.
+
+- **Committers & Reviewers:** Repository maintainers (`@asilvamaia`) review all changes and approve release builds.
+- **Privacy & Safety:** Meu Karaokê runs locally on the user's machine/LAN, does not collect telemetry, does not transmit personal data to third parties, and contains no malware or adware.
+- **Build Integrity:** Official Windows installers are built transparently from public source via GitHub Actions (`.github/workflows/windows-release.yml`).
+
+---
+
 ## Créditos e Licença
 
 Este projeto é derivado do **[PiKaraoke](https://github.com/vicwomg/pikaraoke)** criado por **Vic Wong** e colaboradores, licenciado sob a **GNU General Public License v3.0 (GPL-3.0)**. Veja o arquivo [docs/LICENSE](docs/LICENSE) para mais detalhes.
