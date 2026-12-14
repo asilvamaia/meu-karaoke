@@ -8,11 +8,6 @@ on:
         required: false
         default: ""
         type: string
-      overwrite_existing:
-        description: "Allow replacing existing release assets (--clobber). Keep false for immutable releases."
-        required: false
-        default: false
-        type: boolean
   release:
     types: [published]
 
@@ -71,14 +66,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
-          OVERWRITE: ${{ inputs.overwrite_existing }}
         if: ${{ env.TAG != '' }}
         run: |
-          CLOBBER_FLAG=""
-          if [[ "$OVERWRITE" == "true" ]]; then
-            CLOBBER_FLAG="--clobber"
-          fi
-          gh release upload "$TAG" dist/*.deb dist/*.AppImage dist/SHA256SUMS-linux.txt $CLOBBER_FLAG
+          gh release upload "$TAG" dist/*.deb dist/*.AppImage dist/SHA256SUMS-linux.txt
 
   build-macos:
     name: Build macOS (.dmg)
@@ -129,11 +119,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
-          OVERWRITE: ${{ inputs.overwrite_existing }}
         if: ${{ env.TAG != '' }}
         run: |
-          CLOBBER_FLAG=""
-          if [[ "$OVERWRITE" == "true" ]]; then
-            CLOBBER_FLAG="--clobber"
-          fi
-          gh release upload "$TAG" dist/*.dmg dist/SHA256SUMS-macos.txt $CLOBBER_FLAG
+          gh release upload "$TAG" dist/*.dmg dist/SHA256SUMS-macos.txt

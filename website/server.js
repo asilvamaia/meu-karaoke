@@ -14,6 +14,7 @@ const MAX_GITHUB_BODY_BYTES = 512 * 1024; // 512 KB response size cap
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 60; // per IP per minute on /api/latest-release
+const RATE_LIMIT_MAX_ENTRIES = 5000; // hard memory cap for 512 MB container
 
 const FALLBACK_RELEASE = {
   version: "1.0",
@@ -73,32 +74,64 @@ let releaseCache = {
 };
 let inFlightReleasePromise = null;
 
-// Lightweight in-memory rate limiter for /api/latest-release
+// Lightweight bounded in-memory rate limiter for /api/latest-release
 const apiRateLimits = new Map();
 
+function normalizeIp(raw) {
+  const ip = String(raw || "").trim();
+  return ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+}
+
+function isTrustedProxyIp(rawIp) {
+  const ip = normalizeIp(rawIp).toLowerCase();
+  if (!ip) return false;
+  if (ip === "::1" || ip.startsWith("127.") || ip.startsWith("10.") || ip.startsWith("192.168.")) {
+    return true;
+  }
+  if (ip.startsWith("172.")) {
+    const second = parseInt(ip.split(".")[1], 10);
+    if (second >= 16 && second <= 31) return true;
+  }
+  // IPv6 ULA (fc00::/7) and link-local (fe80::/10)
+  if (ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80:")) {
+    return true;
+  }
+  return false;
+}
+
 function getClientIp(req) {
-  const cfIp = req.headers["cf-connecting-ip"];
-  if (typeof cfIp === "string" && cfIp.trim()) return cfIp.trim();
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim()) return xff.split(",")[0].trim();
-  return req.socket.remoteAddress || "unknown";
+  const remoteIp = normalizeIp(req.socket.remoteAddress || "unknown");
+  // Trust forwarding headers only when the TCP connection comes from our local/private reverse proxy
+  if (isTrustedProxyIp(remoteIp)) {
+    const cfIp = req.headers["cf-connecting-ip"];
+    if (typeof cfIp === "string" && cfIp.trim()) return normalizeIp(cfIp);
+    const xff = req.headers["x-forwarded-for"];
+    if (typeof xff === "string" && xff.trim()) return normalizeIp(xff.split(",")[0]);
+  }
+  return remoteIp;
 }
 
 function isRateLimited(ip) {
   const now = Date.now();
-  // Periodic cleanup so the map stays bounded under spoofed/rotating IPs
-  if (apiRateLimits.size > 2000) {
-    for (const [k, entry] of apiRateLimits.entries()) {
-      if (now >= entry.resetAt) apiRateLimits.delete(k);
+  const entry = apiRateLimits.get(ip);
+  if (entry && now < entry.resetAt) {
+    entry.count += 1;
+    return entry.count > RATE_LIMIT_MAX_REQUESTS;
+  }
+  if (entry) {
+    apiRateLimits.delete(ip);
+  }
+  if (apiRateLimits.size >= RATE_LIMIT_MAX_ENTRIES) {
+    for (const [k, existing] of apiRateLimits.entries()) {
+      if (now >= existing.resetAt) apiRateLimits.delete(k);
+    }
+    while (apiRateLimits.size >= RATE_LIMIT_MAX_ENTRIES) {
+      const oldestKey = apiRateLimits.keys().next().value;
+      apiRateLimits.delete(oldestKey);
     }
   }
-  const entry = apiRateLimits.get(ip);
-  if (!entry || now >= entry.resetAt) {
-    apiRateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT_MAX_REQUESTS;
+  apiRateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  return false;
 }
 
 function queryGitHubRelease() {
