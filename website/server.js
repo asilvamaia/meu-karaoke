@@ -4,8 +4,16 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = parseInt(process.env.PORT || "80", 10);
-const PUBLIC_DIR = path.join(__dirname, "public");
+const PUBLIC_DIR = path.resolve(__dirname, "public");
 const GITHUB_REPO = process.env.GITHUB_REPO || "asilvamaia/meu-karaoke";
+const MICROSOFT_STORE_URL = "https://apps.microsoft.com/detail/9PDDSRM6Z3PV";
+
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 min on successful GitHub lookup
+const ERROR_BACKOFF_MS = 60 * 1000; // 60 s backoff on failed GitHub lookup
+const MAX_GITHUB_BODY_BYTES = 512 * 1024; // 512 KB response size cap
+
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 60; // per IP per minute on /api/latest-release
 
 const FALLBACK_RELEASE = {
   version: "1.0",
@@ -15,11 +23,35 @@ const FALLBACK_RELEASE = {
   release_url: `https://github.com/${GITHUB_REPO}/releases/latest`,
   size_mb: 235,
   published_at: "",
-  notes: "Instalador completo para Windows 10/11 (64-bit) com FFmpeg, Deno e yt-dlp integrados.",
+  notes: "Instalador completo para Windows, macOS e Linux.",
+  platforms: {
+    windows: null,
+    macos: null,
+    linux_deb: null,
+    linux_appimage: null,
+  },
 };
 
-let releaseCache = { ts: 0, data: FALLBACK_RELEASE };
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const SECURITY_HEADERS = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -34,12 +66,51 @@ const MIME_TYPES = {
   ".webp": "image/webp",
 };
 
-function fetchLatestRelease() {
-  return new Promise((resolve) => {
-    const now = Date.now();
-    if (now - releaseCache.ts < CACHE_TTL_MS && releaseCache.data) {
-      return resolve(releaseCache.data);
+let releaseCache = {
+  data: FALLBACK_RELEASE,
+  hasRealData: false,
+  expiresAt: 0,
+};
+let inFlightReleasePromise = null;
+
+// Lightweight in-memory rate limiter for /api/latest-release
+const apiRateLimits = new Map();
+
+function getClientIp(req) {
+  const cfIp = req.headers["cf-connecting-ip"];
+  if (typeof cfIp === "string" && cfIp.trim()) return cfIp.trim();
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff.trim()) return xff.split(",")[0].trim();
+  return req.socket.remoteAddress || "unknown";
+}
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  // Periodic cleanup so the map stays bounded under spoofed/rotating IPs
+  if (apiRateLimits.size > 2000) {
+    for (const [k, entry] of apiRateLimits.entries()) {
+      if (now >= entry.resetAt) apiRateLimits.delete(k);
     }
+  }
+  const entry = apiRateLimits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    apiRateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX_REQUESTS;
+}
+
+function queryGitHubRelease() {
+  if (inFlightReleasePromise) {
+    return inFlightReleasePromise;
+  }
+
+  inFlightReleasePromise = new Promise((resolve) => {
+    const failWithBackoff = () => {
+      releaseCache.expiresAt = Date.now() + ERROR_BACKOFF_MS;
+      resolve(releaseCache.data);
+    };
 
     const req = https.get(
       `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`,
@@ -51,12 +122,29 @@ function fetchLatestRelease() {
         timeout: 4500,
       },
       (res) => {
-        let body = "";
-        res.on("data", (chunk) => (body += chunk));
+        if (res.statusCode !== 200) {
+          res.resume();
+          return failWithBackoff();
+        }
+
+        const chunks = [];
+        let totalBytes = 0;
+        let aborted = false;
+
+        res.on("data", (chunk) => {
+          totalBytes += chunk.length;
+          if (totalBytes > MAX_GITHUB_BODY_BYTES) {
+            aborted = true;
+            req.destroy();
+            return;
+          }
+          chunks.push(chunk);
+        });
+
         res.on("end", () => {
+          if (aborted) return failWithBackoff();
           try {
-            if (res.statusCode !== 200) return resolve(releaseCache.data);
-            const rel = JSON.parse(body);
+            const rel = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
             const tag = String(rel.tag_name || FALLBACK_RELEASE.tag);
             const version = tag.replace(/^v/i, "");
             const assets = Array.isArray(rel.assets) ? rel.assets : [];
@@ -100,116 +188,215 @@ function fetchLatestRelease() {
                 linux_appimage: toInfo(appImageAsset),
               },
             };
-            releaseCache = { ts: Date.now(), data };
+            releaseCache = {
+              data,
+              hasRealData: true,
+              expiresAt: Date.now() + CACHE_TTL_MS,
+            };
             resolve(data);
           } catch {
-            resolve(releaseCache.data);
+            failWithBackoff();
           }
         });
       }
     );
 
-    req.on("error", () => resolve(releaseCache.data));
+    req.on("error", failWithBackoff);
     req.on("timeout", () => {
       req.destroy();
-      resolve(releaseCache.data);
+      failWithBackoff();
     });
+  }).finally(() => {
+    inFlightReleasePromise = null;
   });
+
+  return inFlightReleasePromise;
 }
 
-function sendFile(res, filePath) {
+function fetchLatestRelease() {
+  const now = Date.now();
+  if (now < releaseCache.expiresAt) {
+    return Promise.resolve(releaseCache.data);
+  }
+  // Stale-while-revalidate: serve last known real release immediately while refreshing
+  if (releaseCache.hasRealData) {
+    void queryGitHubRelease();
+    return Promise.resolve(releaseCache.data);
+  }
+  return queryGitHubRelease();
+}
+
+function writeResponse(res, statusCode, headers, body, isHead = false) {
+  res.writeHead(statusCode, { ...SECURITY_HEADERS, ...headers });
+  if (isHead || body == null) {
+    res.end();
+  } else {
+    res.end(body);
+  }
+}
+
+function send404(req, res, isHead) {
+  const acceptsHtml = String(req.headers.accept || "").includes("text/html");
+  const notFoundPage = path.join(PUBLIC_DIR, "404.html");
+  if (acceptsHtml) {
+    fs.readFile(notFoundPage, (err, content) => {
+      if (!err) {
+        writeResponse(
+          res,
+          404,
+          { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+          content,
+          isHead
+        );
+      } else {
+        writeResponse(
+          res,
+          404,
+          { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+          "404 Not Found",
+          isHead
+        );
+      }
+    });
+    return;
+  }
+  writeResponse(
+    res,
+    404,
+    { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    "404 Not Found",
+    isHead
+  );
+}
+
+function sendFile(req, res, filePath, isHead) {
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not found");
-      return;
+      return send404(req, res, isHead);
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
-      "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=86400",
-    });
-    res.end(content);
+    writeResponse(
+      res,
+      200,
+      {
+        "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
+        "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=86400",
+      },
+      content,
+      isHead
+    );
   });
 }
 
 const server = http.createServer(async (req, res) => {
-  const urlPath = (req.url || "/").split("?")[0];
+  const method = (req.method || "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") {
+    return writeResponse(
+      res,
+      405,
+      { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" },
+      "Method Not Allowed"
+    );
+  }
+  const isHead = method === "HEAD";
 
-  if (urlPath === "/api/latest-release") {
-    const data = await fetchLatestRelease();
-    res.writeHead(200, {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=120",
-    });
-    res.end(JSON.stringify(data));
-    return;
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    return writeResponse(res, 400, { "Content-Type": "text/plain; charset=utf-8" }, "Bad Request", isHead);
   }
 
-const MICROSOFT_STORE_URL = "https://apps.microsoft.com/detail/9PDDSRM6Z3PV";
+  if (urlPath === "/api/latest-release") {
+    if (isRateLimited(getClientIp(req))) {
+      return writeResponse(
+        res,
+        429,
+        {
+          "Content-Type": "application/json; charset=utf-8",
+          "Retry-After": "60",
+          "Cache-Control": "no-store",
+        },
+        JSON.stringify({ error: "Too many requests" }),
+        isHead
+      );
+    }
+    const data = await fetchLatestRelease();
+    return writeResponse(
+      res,
+      200,
+      {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=120",
+      },
+      JSON.stringify(data),
+      isHead
+    );
+  }
 
   if (urlPath === "/download" || urlPath === "/download/windows") {
-    res.writeHead(302, { Location: MICROSOFT_STORE_URL });
-    res.end();
-    return;
+    return writeResponse(res, 302, { Location: MICROSOFT_STORE_URL, "Cache-Control": "no-cache" }, null, isHead);
   }
 
   if (urlPath === "/download/windows-exe") {
     const data = await fetchLatestRelease();
     const target = (data.platforms && data.platforms.windows && data.platforms.windows.url) || data.download_url;
-    res.writeHead(302, { Location: target });
-    res.end();
-    return;
+    return writeResponse(res, 302, { Location: target, "Cache-Control": "no-cache" }, null, isHead);
   }
 
   if (urlPath === "/download/macos") {
     const data = await fetchLatestRelease();
     const target = (data.platforms && data.platforms.macos && data.platforms.macos.url) || data.release_url;
-    res.writeHead(302, { Location: target });
-    res.end();
-    return;
+    return writeResponse(res, 302, { Location: target, "Cache-Control": "no-cache" }, null, isHead);
   }
 
   if (urlPath === "/download/linux-deb") {
     const data = await fetchLatestRelease();
     const target = (data.platforms && data.platforms.linux_deb && data.platforms.linux_deb.url) || data.release_url;
-    res.writeHead(302, { Location: target });
-    res.end();
-    return;
+    return writeResponse(res, 302, { Location: target, "Cache-Control": "no-cache" }, null, isHead);
   }
 
   if (urlPath === "/download/linux-appimage") {
     const data = await fetchLatestRelease();
-    const target = (data.platforms && data.platforms.linux_appimage && data.platforms.linux_appimage.url) || data.release_url;
-    res.writeHead(302, { Location: target });
-    res.end();
-    return;
+    const target =
+      (data.platforms && data.platforms.linux_appimage && data.platforms.linux_appimage.url) || data.release_url;
+    return writeResponse(res, 302, { Location: target, "Cache-Control": "no-cache" }, null, isHead);
   }
 
   if (urlPath === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ status: "ok" }));
-    return;
+    return writeResponse(
+      res,
+      200,
+      { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      JSON.stringify({ status: "ok" }),
+      isHead
+    );
+  }
+
+  if (urlPath === "/" || urlPath === "/index.html") {
+    return sendFile(req, res, path.join(PUBLIC_DIR, "index.html"), isHead);
   }
 
   if (urlPath === "/privacidade" || urlPath === "/privacidade/" || urlPath === "/privacy" || urlPath === "/privacy/") {
-    sendFile(res, path.join(PUBLIC_DIR, "privacidade.html"));
-    return;
+    return sendFile(req, res, path.join(PUBLIC_DIR, "privacidade.html"), isHead);
   }
 
-  const safePath = path.normalize(urlPath === "/" ? "/index.html" : urlPath).replace(/^(\.\.[/\\])+/, "");
-  const fullPath = path.join(PUBLIC_DIR, safePath);
-  if (!fullPath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403);
-    res.end("Forbidden");
-    return;
+  // Block hidden/dotfiles and resolve strictly inside PUBLIC_DIR
+  const segments = urlPath.split("/").filter(Boolean);
+  if (segments.some((seg) => seg.startsWith("."))) {
+    return send404(req, res, isHead);
+  }
+
+  const fullPath = path.resolve(PUBLIC_DIR, ...segments);
+  if (!fullPath.startsWith(PUBLIC_DIR + path.sep)) {
+    return send404(req, res, isHead);
   }
 
   fs.stat(fullPath, (err, stats) => {
     if (!err && stats.isFile()) {
-      sendFile(res, fullPath);
+      sendFile(req, res, fullPath, isHead);
     } else {
-      sendFile(res, path.join(PUBLIC_DIR, "index.html"));
+      send404(req, res, isHead);
     }
   });
 });

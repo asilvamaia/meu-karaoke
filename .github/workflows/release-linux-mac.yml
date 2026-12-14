@@ -4,26 +4,33 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "GitHub Release tag to attach assets to (e.g. v1.0). Leave empty for artifacts only."
+        description: "GitHub Release tag to attach assets to (e.g. v1.1). Leave empty for artifacts only."
         required: false
-        default: "v1.0"
+        default: ""
         type: string
+      overwrite_existing:
+        description: "Allow replacing existing release assets (--clobber). Keep false for immutable releases."
+        required: false
+        default: false
+        type: boolean
   release:
     types: [published]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-linux:
     name: Build Linux (.deb + .AppImage)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -46,31 +53,44 @@ jobs:
         run: |
           ./dist/MeuKaraoke/MeuKaraoke --help | head -n 10
 
+      - name: Generate SHA-256 checksums
+        run: |
+          (cd dist && sha256sum *.deb *.AppImage > SHA256SUMS-linux.txt)
+          cat dist/SHA256SUMS-linux.txt
+
       - name: Upload Linux build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: meukaraoke-linux
           path: |
             dist/*.deb
             dist/*.AppImage
+            dist/SHA256SUMS-linux.txt
 
       - name: Attach Linux binaries to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          OVERWRITE: ${{ inputs.overwrite_existing }}
         if: ${{ env.TAG != '' }}
         run: |
-          gh release upload "$TAG" dist/*.deb dist/*.AppImage --clobber
+          CLOBBER_FLAG=""
+          if [[ "$OVERWRITE" == "true" ]]; then
+            CLOBBER_FLAG="--clobber"
+          fi
+          gh release upload "$TAG" dist/*.deb dist/*.AppImage dist/SHA256SUMS-linux.txt $CLOBBER_FLAG
 
   build-macos:
     name: Build macOS (.dmg)
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -92,16 +112,28 @@ jobs:
         run: |
           ./dist/MeuKaraoke.app/Contents/MacOS/MeuKaraoke --help | head -n 10
 
+      - name: Generate SHA-256 checksums
+        run: |
+          (cd dist && shasum -a 256 *.dmg > SHA256SUMS-macos.txt)
+          cat dist/SHA256SUMS-macos.txt
+
       - name: Upload macOS build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: meukaraoke-macos
-          path: dist/*.dmg
+          path: |
+            dist/*.dmg
+            dist/SHA256SUMS-macos.txt
 
       - name: Attach macOS DMG to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          OVERWRITE: ${{ inputs.overwrite_existing }}
         if: ${{ env.TAG != '' }}
         run: |
-          gh release upload "$TAG" dist/*.dmg --clobber
+          CLOBBER_FLAG=""
+          if [[ "$OVERWRITE" == "true" ]]; then
+            CLOBBER_FLAG="--clobber"
+          fi
+          gh release upload "$TAG" dist/*.dmg dist/SHA256SUMS-macos.txt $CLOBBER_FLAG
