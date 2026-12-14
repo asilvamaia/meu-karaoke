@@ -3192,4 +3192,3 @@ msgstr "Confirmar"
 # auto-translated
 #~ msgid "Top performers"
 #~ msgstr "Melhores desempenhos"
-
