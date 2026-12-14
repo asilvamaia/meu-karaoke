@@ -97,7 +97,10 @@ def inspect_playlist():
     payload = request.get_json(silent=True) or {}
     raw_url = str(payload.get("url") or "").strip()
     if not is_youtube_playlist_url(raw_url):
-        return jsonify({"error": "Informe um link válido de playlist do YouTube (com ?list=...)."}), 400
+        return (
+            jsonify({"error": "Informe um link válido de playlist do YouTube (com ?list=...)."}),
+            400,
+        )
 
     k = get_karaoke_instance()
     try:

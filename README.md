@@ -22,7 +22,7 @@
   </a>
 </p>
 
----
+______________________________________________________________________
 
 ## Sobre o Projeto
 
@@ -30,7 +30,7 @@ O **Meu Karaokê** é um port e personalização para Windows baseado no excelen
 
 Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaokê profissional para festas e reuniões: a TV exibe os vídeos, letras e QR Code, enquanto os convidados escaneiam o QR Code no celular para escolher músicas, buscar no YouTube, entrar na fila e acompanhar sua vez — sem precisar instalar nada no celular.
 
----
+______________________________________________________________________
 
 ## Download e Instalação
 
@@ -43,7 +43,7 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
 
 > **Dica:** Suas músicas ficam salvas por padrão em `C:\Users\<SeuUsuario>\pikaraoke-songs` (ou na pasta que você escolher nas Configurações).
 
----
+______________________________________________________________________
 
 ## Principais Recursos e Diferenciais deste Port
 
@@ -76,7 +76,7 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
   - Mudança de tom (semitons) em tempo real e memorização de tom por cantor/música.
   - Gerenciamento de sessões, histórico de reproduções, rankings, favoritos, fila justa (rodízio), modo KJ e passthrough de microfone.
 
----
+______________________________________________________________________
 
 ## Como Usar na Festa
 
@@ -84,39 +84,44 @@ Ele transforma qualquer PC Windows conectado a uma TV em uma máquina de karaok�
 2. A tela da TV (Splash) abrirá automaticamente com o **QR Code** e o endereço local (ex.: `http://192.168.0.x:5555`).
 3. Conecte os celulares na **mesma rede Wi-Fi** do PC, escaneie o QR Code e comece a cantar!
 
----
+______________________________________________________________________
 
 ## Compilar e Publicar Novas Versões (Desenvolvimento)
 
 ### Pré-requisitos no Windows
+
 - Python 3.10+
 - [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install -e --id JRSoftware.InnoSetup`)
 - [GitHub CLI](https://cli.github.com/) (`gh`) autenticado (apenas para publicar Releases)
 
 ### Gerar Executável e Instalador localmente
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_scripts\windows\build_windows.ps1
 ```
+
 Os artefatos são gerados em `dist\MeuKaraoke\MeuKaraoke.exe` e `dist\MeuKaraoke-<versão>-windows-setup.exe`.
 
 ### Publicar uma nova versão no GitHub (dispara update automático para todos os usuários)
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_scripts\windows\publish_release.ps1 -Version "1.24.0" -Notes "Descrição das novidades"
 ```
 
 ### Rodar os testes unitários
+
 ```powershell
 .venv\Scripts\pytest.exe tests/unit -q
 ```
 
----
+______________________________________________________________________
 
 ## Roadmap / Implementações Futuras
 
 - **Importação de Playlists do YouTube:** baixar playlists inteiras de karaokê de uma só vez para montar a biblioteca rapidamente.
 - **Remoção Vocal com IA (opcional):** transformar músicas comuns em versões karaokê removendo a voz principal automaticamente.
 
----
+______________________________________________________________________
 
 ## Política de Assinatura de Código (Code Signing Policy)
 
@@ -126,7 +131,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 - **Privacy & Safety:** Meu Karaokê runs locally on the user's machine/LAN, does not collect telemetry, does not transmit personal data to third parties, and contains no malware or adware.
 - **Build Integrity:** Official Windows installers are built transparently from public source via GitHub Actions (`.github/workflows/windows-release.yml`).
 
----
+______________________________________________________________________
 
 ## Créditos e Licença
 

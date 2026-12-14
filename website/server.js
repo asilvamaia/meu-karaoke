@@ -14,6 +14,7 @@ const MAX_GITHUB_BODY_BYTES = 512 * 1024; // 512 KB response size cap
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 60; // per IP per minute on /api/latest-release
+const RATE_LIMIT_GLOBAL_MAX_REQUESTS = 300; // global cap across all IPs per minute
 const RATE_LIMIT_MAX_ENTRIES = 5000; // hard memory cap for 512 MB container
 
 const FALLBACK_RELEASE = {
@@ -76,6 +77,7 @@ let inFlightReleasePromise = null;
 
 // Lightweight bounded in-memory rate limiter for /api/latest-release
 const apiRateLimits = new Map();
+let globalRateWindow = { count: 0, resetAt: 0 };
 
 function normalizeIp(raw) {
   const ip = String(raw || "").trim();
@@ -113,6 +115,15 @@ function getClientIp(req) {
 
 function isRateLimited(ip) {
   const now = Date.now();
+  // Global safety cap prevents bypass even if upstream proxy headers were spoofed
+  if (now >= globalRateWindow.resetAt) {
+    globalRateWindow = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+  } else {
+    globalRateWindow.count += 1;
+    if (globalRateWindow.count > RATE_LIMIT_GLOBAL_MAX_REQUESTS) {
+      return true;
+    }
+  }
   const entry = apiRateLimits.get(ip);
   if (entry && now < entry.resetAt) {
     entry.count += 1;

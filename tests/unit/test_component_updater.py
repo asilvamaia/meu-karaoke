@@ -49,7 +49,10 @@ class TestConfigureRuntimePath:
         monkeypatch.setenv("PATH", r"C:\Windows\System32")
         with (
             patch("pikaraoke.lib.windows_runtime.get_managed_bin_dir", return_value=managed),
-            patch("pikaraoke.lib.windows_runtime.get_data_directory", return_value=str(tmp_path / "data")),
+            patch(
+                "pikaraoke.lib.windows_runtime.get_data_directory",
+                return_value=str(tmp_path / "data"),
+            ),
             patch("pikaraoke.lib.windows_runtime.get_bundled_bin_dir", return_value=bundled),
         ):
             added = configure_runtime_path()

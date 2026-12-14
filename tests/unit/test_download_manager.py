@@ -885,11 +885,17 @@ class TestDownloadedFilenameNormalization:
         "raw,expected",
         [
             ("KARAOKE - Legião Urbana - Tempo Perdido", "Legião Urbana - Tempo Perdido"),
-            ("Chitãozinho e Xororó - Evidências (Versão Karaokê)", "Chitãozinho e Xororó - Evidências"),
+            (
+                "Chitãozinho e Xororó - Evidências (Versão Karaokê)",
+                "Chitãozinho e Xororó - Evidências",
+            ),
             ("Queen - Bohemian Rhapsody Karaoke Version HD", "Queen - Bohemian Rhapsody"),
             ("Adele - Hello [Karaokê Playback]", "Adele - Hello"),
             ("(Karaoke) Roberto Carlos - Emoções", "Roberto Carlos - Emoções"),
-            ("17498 - EMICIDA _ MC THA - ORDEM NATURAL DAS COISAS", "EMICIDA MC THA - ORDEM NATURAL DAS COISAS"),
+            (
+                "17498 - EMICIDA _ MC THA - ORDEM NATURAL DAS COISAS",
+                "EMICIDA MC THA - ORDEM NATURAL DAS COISAS",
+            ),
             ("17498: EMICIDA - ORDEM NATURAL DAS COISAS", "EMICIDA - ORDEM NATURAL DAS COISAS"),
             ("[0423] Legião Urbana - Pais e Filhos", "Legião Urbana - Pais e Filhos"),
             ("#1234 - Titãs - Epitáfio", "Titãs - Epitáfio"),
@@ -924,7 +930,9 @@ class TestDownloadedFilenameNormalization:
         raw_file = tmp_path / "KARAOKE - Banda Local - Minha Música (Karaokê)---abc12345678.mp4"
         raw_file.write_bytes(b"video")
 
-        with patch("pikaraoke.lib.metadata_providers.suggest_metadata", side_effect=OSError("offline")):
+        with patch(
+            "pikaraoke.lib.metadata_providers.suggest_metadata", side_effect=OSError("offline")
+        ):
             new_path = download_manager._normalize_downloaded_filename(str(raw_file))
 
         assert new_path == str(tmp_path / "Banda Local - Minha Música---abc12345678.mp4")

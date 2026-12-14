@@ -35,7 +35,12 @@ from pikaraoke.lib.component_updater import prompt_windows_startup_update
 from pikaraoke.lib.current_app import favourite_paths, get_karaoke_instance, is_admin
 from pikaraoke.lib.ffmpeg import is_ffmpeg_installed
 from pikaraoke.lib.file_resolver import delete_tmp_dir
-from pikaraoke.lib.get_platform import get_data_directory, get_platform, has_js_runtime, is_windows
+from pikaraoke.lib.get_platform import (
+    get_data_directory,
+    get_platform,
+    has_js_runtime,
+    is_windows,
+)
 from pikaraoke.lib.login_throttle import LoginThrottle
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
@@ -234,6 +239,7 @@ def main() -> None:
     # Configure logging (console + rotating log file) before any PreferenceManager/helper
     # calls so INFO logs always appear in the terminal and in Settings -> Ver Logs.
     from logging.handlers import RotatingFileHandler
+
     from pikaraoke.lib.get_platform import get_data_directory
 
     log_handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
@@ -260,8 +266,12 @@ def main() -> None:
     )
 
     # Respect a custom song folder / bg music folder saved via Settings when not passed via CLI
-    cli_has_dl = any(a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:])
-    cli_has_bgm = any(a in ("--bg-music-path",) or a.startswith("--bg-music-path=") for a in sys.argv[1:])
+    cli_has_dl = any(
+        a in ("-d", "--download-path") or a.startswith("--download-path=") for a in sys.argv[1:]
+    )
+    cli_has_bgm = any(
+        a in ("--bg-music-path",) or a.startswith("--bg-music-path=") for a in sys.argv[1:]
+    )
     if not cli_has_dl or not cli_has_bgm:
         try:
             saved_prefs = PreferenceManager(args.config_file_path)
@@ -409,7 +419,11 @@ def main() -> None:
     try:
         server.start()
     except OSError as exc:
-        if getattr(exc, "winerror", None) == 10048 or getattr(exc, "errno", None) in (98, 48, 10048):
+        if getattr(exc, "winerror", None) == 10048 or getattr(exc, "errno", None) in (
+            98,
+            48,
+            10048,
+        ):
             logging.warning(f"Port {args.port} is already in use: {exc}")
             if is_windows():
                 import ctypes

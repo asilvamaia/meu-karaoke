@@ -247,25 +247,44 @@ class TestSearchPagination:
     def test_next_page_returns_distinct_results_without_duplicates(self, client):
         k = MagicMock()
         k.db.get_paths_by_youtube_ids.return_value = {}
-        k.preferences.get_or_default.side_effect = lambda key: 2 if key == "youtube_search_results" else None
+        k.preferences.get_or_default.side_effect = lambda key: (
+            2 if key == "youtube_search_results" else None
+        )
 
         batch_page_1 = [
-            SearchResult("Song 1", "https://youtube.com/watch?v=vid00000001", "vid00000001", "Ch1", "3:00"),
-            SearchResult("Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"),
-            SearchResult("Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"),
+            SearchResult(
+                "Song 1", "https://youtube.com/watch?v=vid00000001", "vid00000001", "Ch1", "3:00"
+            ),
+            SearchResult(
+                "Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"
+            ),
+            SearchResult(
+                "Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"
+            ),
         ]
         # Page 2 returns overlapping vid00000002 + new results vid00000004 & vid00000005
         batch_page_2 = [
-            SearchResult("Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"),
-            SearchResult("Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"),
-            SearchResult("Song 4", "https://youtube.com/watch?v=vid00000004", "vid00000004", "Ch4", "3:30"),
-            SearchResult("Song 5", "https://youtube.com/watch?v=vid00000005", "vid00000005", "Ch5", "3:40"),
+            SearchResult(
+                "Song 2", "https://youtube.com/watch?v=vid00000002", "vid00000002", "Ch2", "3:10"
+            ),
+            SearchResult(
+                "Song 3", "https://youtube.com/watch?v=vid00000003", "vid00000003", "Ch3", "3:20"
+            ),
+            SearchResult(
+                "Song 4", "https://youtube.com/watch?v=vid00000004", "vid00000004", "Ch4", "3:30"
+            ),
+            SearchResult(
+                "Song 5", "https://youtube.com/watch?v=vid00000005", "vid00000005", "Ch5", "3:40"
+            ),
         ]
 
         with (
             patch("pikaraoke.routes.search.get_karaoke_instance", return_value=k),
             patch("pikaraoke.routes.search.get_site_name", return_value="Meu Karaokê"),
-            patch("pikaraoke.routes.search.get_search_results", side_effect=[batch_page_1, batch_page_2]),
+            patch(
+                "pikaraoke.routes.search.get_search_results",
+                side_effect=[batch_page_1, batch_page_2],
+            ),
         ):
             r1 = client.get("/search?search_string=evidencias")
             assert r1.status_code == 200

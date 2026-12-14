@@ -39,7 +39,7 @@ def _copy_to_clipboard(text: str) -> None:
 
 def _load_tray_image():
     """Load the Meu Karaokê icon as a PIL Image for pystray."""
-    from PIL import Image
+    from PIL import Image  # pylint: disable=import-error
 
     base = Path(__file__).resolve().parent.parent
     for rel in ("static/images/microphone.png", "static/icons/logo.ico"):
@@ -130,7 +130,7 @@ class WindowsTray:
     def _handle_open_songs(self, icon=None, item=None) -> None:
         try:
             if os.path.isdir(self._k.download_path):
-                os.startfile(self._k.download_path)
+                os.startfile(self._k.download_path)  # pylint: disable=no-member
         except Exception as exc:
             logging.warning("Could not open songs folder: %s", exc)
 

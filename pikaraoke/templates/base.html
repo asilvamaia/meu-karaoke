@@ -9,7 +9,7 @@
   {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="google" content="notranslate">
-  <meta name="theme-color" content="#0f172a" id="meta-theme-color">
+  <meta name="theme-color" content="" id="meta-theme-color">
   {% if not blank_page %}
   <script>
     (function () {
@@ -17,10 +17,6 @@
         var saved = localStorage.getItem("meukaraoke-theme");
         if (saved === "light" || saved === "dark") {
           document.documentElement.setAttribute("data-theme", saved);
-          if (saved === "light") {
-            var meta = document.getElementById("meta-theme-color");
-            if (meta) meta.setAttribute("content", "#f8fafc");
-          }
         }
       } catch (e) {}
     })();
@@ -1213,7 +1209,10 @@
         var isLight = theme === 'light';
         document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
         var meta = document.getElementById('meta-theme-color');
-        if (meta) meta.setAttribute('content', isLight ? '#f8fafc' : '#0f172a');
+        if (meta) {
+          var metaColor = getComputedStyle(document.documentElement).getPropertyValue('--mk-theme-meta').trim();
+          if (metaColor) meta.setAttribute('content', metaColor);
+        }
         $('.js-theme-icon').removeClass('ph-sun ph-moon').addClass(isLight ? 'ph-moon' : 'ph-sun');
         $('.js-theme-label').text(isLight ? 'Modo escuro' : 'Modo claro');
       }

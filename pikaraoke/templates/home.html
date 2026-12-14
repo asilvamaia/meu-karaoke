@@ -774,7 +774,7 @@
 	</div>
 
 	<!-- Pódio da Noite (Party Ranking) -->
-	<div id="party-podium-card" class="box mt-5" style="display: none; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(251, 191, 36, 0.35);">
+	<div id="party-podium-card" class="box mt-5" style="display: none;">
 		<div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
 			<h3 class="title is-5 mb-0 has-text-warning">🏆 Pódio da Noite</h3>
 			<span id="podium-scope-tag" class="tag is-warning is-light is-rounded"></span>
@@ -801,7 +801,7 @@
 				data.singers.slice(0, 3).forEach(function (s, idx) {
 					var label = s.plays === 1 ? '1 música' : s.plays + ' músicas';
 					var $col = $('<div class="column is-4-tablet is-12-mobile">');
-					var $tile = $('<div class="p-3 has-text-centered" style="background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">');
+					var $tile = $('<div class="p-3 has-text-centered podium-tile">');
 					$tile.append($('<div class="is-size-4">').text(medals[idx] || '🎤'));
 					$tile.append($('<div class="has-text-weight-bold has-text-white">').text(s.name));
 					$tile.append($('<div class="is-size-7 has-text-warning">').text(label));

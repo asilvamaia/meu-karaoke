@@ -67,7 +67,11 @@ def _get_paginated_results(
                 cached_results.append(item)
                 seen_ids.add(item.video_id)
                 added += 1
-        if len(fetched) < fetch_count or (page > 1 and added == 0) or fetch_count >= _MAX_TOTAL_RESULTS:
+        if (
+            len(fetched) < fetch_count
+            or (page > 1 and added == 0)
+            or fetch_count >= _MAX_TOTAL_RESULTS
+        ):
             exhausted = True
 
         with _search_cache_lock:

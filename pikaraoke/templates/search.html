@@ -283,7 +283,7 @@
 						? '<span class="tag is-success is-light is-small ml-2">✓ Já baixada</span>'
 						: "";
 					var dur = item.duration ? '<span class="is-size-7 has-text-grey-light ml-2">(' + item.duration + ')</span>' : "";
-					var $row = $('<label class="is-flex is-align-items-center py-2 px-2" style="gap: 0.65rem; border-bottom: 1px solid rgba(148,163,184,0.12); cursor: pointer;">');
+					var $row = $('<label class="is-flex is-align-items-center py-2 px-2 pl-entry-row">');
 					$row.append($('<input type="checkbox" class="pl-entry-check">').attr("data-idx", idx).prop("checked", !item.already_downloaded));
 					$row.append($('<img style="width: 48px; height: 27px; object-fit: cover; border-radius: 4px; flex-shrink: 0;">').attr("src", "https://img.youtube.com/vi/" + item.video_id + "/mqdefault.jpg"));
 					var $txt = $('<div style="min-width: 0; flex: 1;">');
@@ -747,7 +747,7 @@
 						</button>
 					</div>
 				</div>
-				<div id="playlist-entries-list" style="max-height: 320px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.18); border-radius: 10px; padding: 0.25rem 0.5rem;"></div>
+				<div id="playlist-entries-list"></div>
 			</div>
 		</div>
 		{% endif %}

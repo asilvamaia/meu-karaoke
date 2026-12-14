@@ -48,22 +48,6 @@
     animation: tv-reaction-float 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     will-change: transform, opacity;
   }
-  .tv-reaction-emoji {
-    font-size: 3.4rem;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
-    line-height: 1;
-  }
-  .tv-reaction-sender {
-    margin-top: 4px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.82);
-    border: 1px solid rgba(45, 212, 191, 0.45);
-    color: #f8fafc;
-    font-size: 0.9rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
   @keyframes tv-reaction-float {
     0% {
       transform: translateY(0) scale(0.6) rotate(0deg);
@@ -150,53 +134,6 @@
   <div class="stage-call-song" id="stage-call-song"></div>
   <div class="stage-call-hint">Prepare o microfone!</div>
 </div>
-<style>
-  #stage-call-banner {
-    position: fixed;
-    left: 50%;
-    bottom: 130px;
-    transform: translateX(-50%);
-    z-index: 4;
-    text-align: center;
-    padding: 1.1rem 2.2rem;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.9));
-    border: 2px solid rgba(45, 212, 191, 0.65);
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 32px rgba(45, 212, 191, 0.28);
-    backdrop-filter: blur(10px);
-    max-width: 82vw;
-    animation: stage-call-pulse 2.2s ease-in-out infinite;
-  }
-  .stage-call-kicker {
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: #2dd4bf;
-    margin-bottom: 0.25rem;
-  }
-  .stage-call-singer {
-    font-size: 2.3rem;
-    font-weight: 800;
-    color: #fbbf24;
-    line-height: 1.15;
-    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
-  }
-  .stage-call-song {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #f8fafc;
-    margin-top: 0.25rem;
-  }
-  .stage-call-hint {
-    font-size: 0.9rem;
-    color: #94a3b8;
-    margin-top: 0.35rem;
-  }
-  @keyframes stage-call-pulse {
-    0%, 100% { box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 26px rgba(45, 212, 191, 0.25); }
-    50% { box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 42px rgba(251, 191, 36, 0.45); }
-  }
-</style>
 
 <div id="ap-container" class="overlay">
   <div id="clock" class="stroke has-text-white is-size-4" style="display: none;"></div>

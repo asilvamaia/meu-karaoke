@@ -744,9 +744,13 @@ def update_pikaraoke_component(k: Karaoke | None = None) -> UpdateResult:
     # Non-frozen install: try uv tool upgrade, else pip
     try:
         if shutil.which("uv"):
-            uv_list = subprocess.check_output(["uv", "tool", "list"], text=True, stderr=subprocess.STDOUT)
+            uv_list = subprocess.check_output(
+                ["uv", "tool", "list"], text=True, stderr=subprocess.STDOUT
+            )
             if "pikaraoke" in uv_list.lower():
-                subprocess.check_output(["uv", "tool", "upgrade", "pikaraoke"], stderr=subprocess.STDOUT)
+                subprocess.check_output(
+                    ["uv", "tool", "upgrade", "pikaraoke"], stderr=subprocess.STDOUT
+                )
                 return UpdateResult(
                     component="pikaraoke",
                     success=True,

@@ -16,7 +16,17 @@ import time
 import zipfile
 
 import flask_babel
-from flask import Response, current_app, flash, jsonify, redirect, request, send_file, session, url_for
+from flask import (
+    Response,
+    current_app,
+    flash,
+    jsonify,
+    redirect,
+    request,
+    send_file,
+    session,
+    url_for,
+)
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
@@ -250,7 +260,11 @@ def app_update_check():
     now = time.time()
     force = request.args.get("force", "0").lower() in ("1", "true", "yes")
     cached_data = _APP_UPDATE_CACHE.get("data")
-    if force or cached_data is None or (now - float(_APP_UPDATE_CACHE.get("ts", 0.0))) > _APP_UPDATE_CACHE_TTL:
+    if (
+        force
+        or cached_data is None
+        or (now - float(_APP_UPDATE_CACHE.get("ts", 0.0))) > _APP_UPDATE_CACHE_TTL
+    ):
         k = get_karaoke_instance()
         info = check_app_update(timeout=4.0, preferences=k.preferences)
         cached_data = {
@@ -507,7 +521,9 @@ def party_podium():
     scope = "session"
 
     singers = k.play_history.get_singers(session_uuid=session_uuid) if session_uuid else []
-    top_songs = k.play_history.get_top_songs(limit=3, session_uuid=session_uuid) if session_uuid else []
+    top_songs = (
+        k.play_history.get_top_songs(limit=3, session_uuid=session_uuid) if session_uuid else []
+    )
 
     if not singers:
         scope = "all"
@@ -520,8 +536,7 @@ def party_podium():
         if int(s.get("plays", 0)) > 0
     ]
     songs = [
-        {"title": s.get("song_title", ""), "plays": int(s.get("plays", 0))}
-        for s in top_songs[:3]
+        {"title": s.get("song_title", ""), "plays": int(s.get("plays", 0))} for s in top_songs[:3]
     ]
     return jsonify(
         {
@@ -553,8 +568,8 @@ def open_splash():
     splash_url = f"http://127.0.0.1:{k.port}/splash"
     try:
         browser = Browser(k, window_size=window_size, external_monitor=monitor_idx > 0)
-        opened = browser.launch_splash_screen()
-        if not opened:
+        browser.launch_splash_screen()
+        if browser.browser_process is None:
             import webbrowser
 
             webbrowser.open(splash_url)
@@ -574,7 +589,9 @@ def get_logs():
     try:
         with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
             all_lines = fh.readlines()
-        return jsonify({"path": log_path, "lines": [ln.rstrip("\r\n") for ln in all_lines[-max_lines:]]})
+        return jsonify(
+            {"path": log_path, "lines": [ln.rstrip("\r\n") for ln in all_lines[-max_lines:]]}
+        )
     except OSError as exc:
         return jsonify({"error": str(exc), "path": log_path, "lines": []}), 500
 

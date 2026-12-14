@@ -253,11 +253,9 @@ def stream_bg_video(file):
         from pikaraoke.lib.background_video import BUILTIN_BG_VIDEO_NAMES
 
         default_bg = getattr(k, "default_bg_video_path", None)
-        is_default_builtin = (
-            isinstance(default_bg, str)
-            and os.path.normcase(os.path.abspath(path))
-            == os.path.normcase(os.path.abspath(default_bg))
-        )
+        is_default_builtin = isinstance(default_bg, str) and os.path.normcase(
+            os.path.abspath(path)
+        ) == os.path.normcase(os.path.abspath(default_bg))
         if is_default_builtin and file in BUILTIN_BG_VIDEO_NAMES:
             directory = os.path.dirname(path)
         elif file != os.path.basename(path):

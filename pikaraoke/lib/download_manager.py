@@ -15,7 +15,11 @@ from gevent import Greenlet, spawn
 
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.get_platform import is_windows
-from pikaraoke.lib.metadata_parser import regex_tidy, sanitize_filename, youtube_id_suffix
+from pikaraoke.lib.metadata_parser import (
+    regex_tidy,
+    sanitize_filename,
+    youtube_id_suffix,
+)
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.queue_manager import QueueManager
 from pikaraoke.lib.song_manager import SongManager
@@ -615,7 +619,10 @@ class DownloadManager:
 
         try:
             # Lazy import so requests/urllib3 are never loaded before gevent monkey-patching.
-            from pikaraoke.lib.metadata_providers import ITunesProvider, suggest_metadata
+            from pikaraoke.lib.metadata_providers import (
+                ITunesProvider,
+                suggest_metadata,
+            )
 
             country = self._preferences.get_or_default("itunes_search_country") or "BR"
             suggestions = suggest_metadata(
@@ -644,7 +651,11 @@ class DownloadManager:
 
         try:
             os.rename(song_path, new_path)
-            logging.info("Normalized downloaded filename: '%s' -> '%s'", os.path.basename(song_path), os.path.basename(new_path))
+            logging.info(
+                "Normalized downloaded filename: '%s' -> '%s'",
+                os.path.basename(song_path),
+                os.path.basename(new_path),
+            )
             return new_path
         except OSError as exc:
             logging.warning("Could not rename downloaded file '%s': %s", song_path, exc)

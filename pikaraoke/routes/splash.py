@@ -102,15 +102,15 @@ def splash():
     if is_default_builtin:
         builtin_dir = os.path.dirname(default_bg)
         bg_videos = [
-            opt["value"]
-            for opt in builtin_video_options(builtin_dir)
-            if opt["value"] != "random"
+            opt["value"] for opt in builtin_video_options(builtin_dir) if opt["value"] != "random"
         ]
     else:
         bg_videos = video_choices(k.bg_video_path)
 
     raw_bg_choice = k.preferences.get_or_default("bg_video_choice")
-    bg_video_choice = raw_bg_choice if isinstance(raw_bg_choice, str) and raw_bg_choice else "night_sea.mp4"
+    bg_video_choice = (
+        raw_bg_choice if isinstance(raw_bg_choice, str) and raw_bg_choice else "night_sea.mp4"
+    )
 
     return render_template(
         "splash.html",
