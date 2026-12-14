@@ -101,12 +101,12 @@ function isTrustedProxyIp(rawIp) {
 
 function getClientIp(req) {
   const remoteIp = normalizeIp(req.socket.remoteAddress || "unknown");
-  // Trust forwarding headers only when the TCP connection comes from our local/private reverse proxy
+  // Trust only CF-Connecting-IP (overwritten by Cloudflare at the edge) when
+  // the TCP connection arrives from our internal/private reverse proxy.
+  // Never trust client-modifiable X-Forwarded-For chains.
   if (isTrustedProxyIp(remoteIp)) {
     const cfIp = req.headers["cf-connecting-ip"];
     if (typeof cfIp === "string" && cfIp.trim()) return normalizeIp(cfIp);
-    const xff = req.headers["x-forwarded-for"];
-    if (typeof xff === "string" && xff.trim()) return normalizeIp(xff.split(",")[0]);
   }
   return remoteIp;
 }
