@@ -38,6 +38,7 @@ ______________________________________________________________________
 - **Windows (Instalador direto `.exe`):** baixe `MeuKaraoke-X.Y-windows-setup.exe` na **[página de Releases](https://github.com/asilvamaia/meu-karaoke/releases/latest)**.
 - **macOS (`.dmg`):** baixe `MeuKaraoke-X.Y-macos-arm64.dmg`, arraste `MeuKaraoke.app` para *Aplicativos* e na primeira abertura clique com o botão direito → **Abrir**.
 - **Linux (`.deb` / `.AppImage`):** baixe `MeuKaraoke-X.Y-linux-x86_64.deb` (Ubuntu/Debian/Mint) ou `MeuKaraoke-X.Y-linux-x86_64.AppImage` (qualquer distribuição).
+- **Manual completo do usuário (PDF):** [meukaraoke.app.br/manual](https://meukaraoke.app.br/manual).
 
 **Não é necessário instalar Python, FFmpeg, Deno ou yt-dlp separadamente** — tudo já vem empacotado.
 

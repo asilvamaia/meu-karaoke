@@ -66,6 +66,7 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".webp": "image/webp",
+  ".pdf": "application/pdf",
 };
 
 let releaseCache = {
@@ -423,6 +424,24 @@ const server = http.createServer(async (req, res) => {
 
   if (urlPath === "/privacidade" || urlPath === "/privacidade/" || urlPath === "/privacy" || urlPath === "/privacy/") {
     return sendFile(req, res, path.join(PUBLIC_DIR, "privacidade.html"), isHead);
+  }
+
+  if (urlPath === "/manual" || urlPath === "/manual/" || urlPath === "/manual-meu-karaoke.pdf") {
+    const manualPath = path.join(PUBLIC_DIR, "manual-meu-karaoke.pdf");
+    return fs.readFile(manualPath, (err, content) => {
+      if (err) return send404(req, res, isHead);
+      return writeResponse(
+        res,
+        200,
+        {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": 'inline; filename="Manual-Meu-Karaoke-v1.0.pdf"',
+          "Cache-Control": "public, max-age=86400",
+        },
+        content,
+        isHead
+      );
+    });
   }
 
   // Block hidden/dotfiles and resolve strictly inside PUBLIC_DIR
