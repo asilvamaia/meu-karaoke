@@ -53,7 +53,7 @@ def settings():
         bg_music_path=k.preferences.get_or_default("bg_music_path") or "",
         disable_bg_music=k.disable_bg_music,
         disable_bg_video=k.disable_bg_video,
-        bg_video_choice=k.preferences.get_or_default("bg_video_choice") or "night_sea.mp4",
+        bg_video_choice=k.preferences.get_or_default("bg_video_choice") or "palco_microfone_4k.mp4",
         bg_video_options=_get_bg_video_options(k),
         disable_score=k.disable_score,
         hide_notifications=k.hide_notifications,

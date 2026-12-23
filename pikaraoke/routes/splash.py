@@ -109,7 +109,9 @@ def splash():
 
     raw_bg_choice = k.preferences.get_or_default("bg_video_choice")
     bg_video_choice = (
-        raw_bg_choice if isinstance(raw_bg_choice, str) and raw_bg_choice else "night_sea.mp4"
+        raw_bg_choice
+        if isinstance(raw_bg_choice, str) and raw_bg_choice
+        else "palco_microfone_4k.mp4"
     )
 
     return render_template(

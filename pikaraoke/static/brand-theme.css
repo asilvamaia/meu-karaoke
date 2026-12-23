@@ -1,0 +1,395 @@
+/* =====================================================================
+   Meu Karaokê — Brand Identity Theme (matches meukaraoke.app.br)
+   Supports both Light Mode (data-theme="light") and Dark Mode (data-theme="dark")
+   without altering any app behavior or functionality.
+   ===================================================================== */
+
+:root {
+  --mko-display: "Bricolage Grotesque", "Lato", system-ui, sans-serif;
+  --mko-body: "DM Sans", "Lato", system-ui, sans-serif;
+  --mko-yellow: #ffe16d;
+  --mko-yellow-hover: #ffe88f;
+  --mko-lilac-soft: #eee1ff;
+  --mko-peach-soft: #ffe0d5;
+  --mko-mint-soft: #ddf5df;
+  --mko-violet-dark: #6828ab;
+  --mko-ink-light: #29193f;
+  --mk-theme-meta: #140d21;
+}
+
+/* ---- DARK MODE (Stage Plum Night — matches meukaraoke.app.br TV palette) ---- */
+:root,
+html[data-theme="dark"] {
+  --mko-bg: #140d21;
+  --mko-bg-glow: rgba(112, 55, 163, 0.34);
+  --mko-surface: #1f1433;
+  --mko-surface-alt: #281a40;
+  --mko-surface-card: #24173b;
+  --mko-ink: #f8f2ff;
+  --mko-muted: #c8b6d8;
+  --mko-border: #3d2a5c;
+  --mko-border-strong: #5c3e8a;
+  --mko-violet: #b98af7;
+  --mko-btn-shadow: #0a0512;
+  --mk-theme-meta: #140d21;
+
+  --bulma-family-primary: var(--mko-body);
+  --bulma-scheme-h: 264;
+  --bulma-scheme-s: 42%;
+  --bulma-scheme-main-l: 14%;
+  --bulma-scheme-main-bis-l: 17%;
+  --bulma-scheme-main-ter-l: 19%;
+  --bulma-background-l: 21%;
+  --bulma-border-weak-l: 25%;
+  --bulma-border-l: 31%;
+  --bulma-body-background-color: var(--mko-bg);
+  --bulma-text-h: 274deg;
+  --bulma-text-s: 45%;
+  --bulma-text-l: 96%;
+  --bulma-text-weak-l: 78%;
+  --bulma-text-strong-l: 99%;
+  --bulma-dark-h: 264;
+  --bulma-dark-s: 42%;
+  --bulma-dark-l: 11%;
+  --bulma-primary-h: 269deg;
+  --bulma-primary-s: 62%;
+  --bulma-primary-l: 52%;
+  --bulma-link-h: 269deg;
+  --bulma-link-s: 78%;
+  --bulma-link-l: 74%;
+  --bulma-success-h: 148deg;
+  --bulma-success-s: 58%;
+  --bulma-success-l: 48%;
+  --bulma-warning-h: 48deg;
+  --bulma-warning-s: 100%;
+  --bulma-warning-l: 71%;
+  --bulma-radius: 16px;
+}
+
+/* ---- LIGHT MODE (Exact match to meukaraoke.app.br) ---- */
+html[data-theme="light"] {
+  --mko-bg: #fffaf5;
+  --mko-bg-glow: rgba(238, 225, 255, 0.72);
+  --mko-surface: #ffffff;
+  --mko-surface-alt: #f5ecff;
+  --mko-surface-card: #fffaf5;
+  --mko-ink: #29193f;
+  --mko-muted: #62536e;
+  --mko-border: #e6d9e6;
+  --mko-border-strong: #29193f;
+  --mko-violet: #6828ab;
+  --mko-btn-shadow: #29193f;
+  --mk-theme-meta: #fffaf5;
+
+  --bulma-family-primary: var(--mko-body);
+  --bulma-body-background-color: var(--mko-bg);
+  --bulma-scheme-main: var(--mko-surface);
+  --bulma-scheme-main-ter: #faf4ff;
+  --bulma-dark: #f3e8ff;
+  --bulma-text: var(--mko-ink);
+  --bulma-text-weak: var(--mko-muted);
+  --bulma-border-weak: var(--mko-border);
+  --bulma-border: #d7c4dc;
+  --bulma-primary: #6828ab;
+  --bulma-link: #6828ab;
+  --bulma-radius: 16px;
+}
+
+/* ---- Global Typography & Background (skip pure-black TV splash body) ---- */
+html,
+body {
+  font-family: var(--mko-body) !important;
+}
+
+body:not(.splash-body) {
+  color: var(--mko-ink) !important;
+  background: radial-gradient(ellipse at 50% -10%, var(--mko-bg-glow), transparent 62%), var(--mko-bg) !important;
+}
+
+html[data-theme="light"] body:not(.splash-body) {
+  background: radial-gradient(ellipse at 85% 0%, var(--mko-bg-glow), transparent 52%), var(--mko-bg) !important;
+}
+
+h1,
+h2,
+h3,
+.title {
+  font-family: var(--mko-display) !important;
+  letter-spacing: -0.03em;
+}
+
+/* ---- Surfaces (Boxes, Cards, Modals, Panels) ---- */
+body:not(.splash-body) .box,
+body:not(.splash-body) .card,
+body:not(.splash-body) .modal-content.box,
+body:not(.splash-body) .modal-card {
+  background: var(--mko-surface) !important;
+  border: 1.5px solid var(--mko-border) !important;
+  border-radius: 22px !important;
+  color: var(--mko-ink) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-theme="light"] body:not(.splash-body) .box,
+html[data-theme="light"] body:not(.splash-body) .card,
+html[data-theme="light"] body:not(.splash-body) .modal-content.box,
+html[data-theme="light"] body:not(.splash-body) .modal-card {
+  box-shadow: 0 4px 0 rgba(41, 25, 63, 0.08) !important;
+}
+
+body:not(.splash-body) .card-header,
+body:not(.splash-body) .modal-card-head,
+body:not(.splash-body) .modal-card-foot {
+  background: var(--mko-surface-alt) !important;
+  border-color: var(--mko-border) !important;
+  color: var(--mko-ink) !important;
+}
+
+body:not(.splash-body) .modal-card-body {
+  background: var(--mko-surface) !important;
+  color: var(--mko-ink) !important;
+}
+
+html[data-theme="light"] .has-text-white,
+html[data-theme="light"] .title,
+html[data-theme="light"] .subtitle,
+html[data-theme="light"] .label,
+html[data-theme="light"] .modal-card-title {
+  color: var(--mko-ink) !important;
+}
+
+html[data-theme="light"] .has-text-grey-light {
+  color: var(--mko-muted) !important;
+}
+
+html[data-theme="light"] .has-text-warning {
+  color: #8f5600 !important;
+}
+
+html[data-theme="light"] .has-text-success {
+  color: #166534 !important;
+}
+
+html[data-theme="light"] .has-text-link,
+html[data-theme="light"] .has-text-primary,
+html[data-theme="light"] .has-text-info {
+  color: var(--mko-violet-dark) !important;
+}
+
+/* ---- Inputs & Form Controls ---- */
+body:not(.splash-body) .input,
+body:not(.splash-body) .select select,
+body:not(.splash-body) .textarea {
+  background: #140d21 !important;
+  border: 1.5px solid var(--mko-border-strong) !important;
+  color: var(--mko-ink) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme="light"] body:not(.splash-body) .input,
+html[data-theme="light"] body:not(.splash-body) .select select,
+html[data-theme="light"] body:not(.splash-body) .textarea {
+  background: #ffffff !important;
+  border: 1.5px solid #bfa8ca !important;
+  color: var(--mko-ink) !important;
+}
+
+/* ---- Signature Pill Buttons (matches meukaraoke.app.br tactile feel) ---- */
+body:not(.splash-body) .button {
+  font-family: var(--mko-body) !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease !important;
+}
+
+body:not(.splash-body) .button.is-success,
+body:not(.splash-body) .button.is-warning {
+  background: var(--mko-yellow) !important;
+  color: var(--mko-ink-light) !important;
+  border: 2px solid var(--mko-ink-light) !important;
+  box-shadow: 0 3px 0 var(--mko-btn-shadow) !important;
+}
+
+body:not(.splash-body) .button.is-success:hover,
+body:not(.splash-body) .button.is-warning:hover {
+  background: var(--mko-yellow-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--mko-btn-shadow) !important;
+}
+
+body:not(.splash-body) .button.is-success:active,
+body:not(.splash-body) .button.is-warning:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--mko-btn-shadow) !important;
+}
+
+body:not(.splash-body) .button.is-primary,
+body:not(.splash-body) .button.is-info {
+  background: var(--mko-violet-dark) !important;
+  color: #ffffff !important;
+  border: 2px solid var(--mko-ink-light) !important;
+  box-shadow: 0 3px 0 var(--mko-btn-shadow) !important;
+}
+
+body:not(.splash-body) .button.is-primary:hover,
+body:not(.splash-body) .button.is-info:hover {
+  background: #7c35c6 !important;
+}
+
+html[data-theme="light"] body:not(.splash-body) .button.is-dark,
+html[data-theme="light"] body:not(.splash-body) .button.is-light {
+  background: var(--mko-lilac-soft) !important;
+  color: var(--mko-ink-light) !important;
+  border: 1px solid #d7c0f2 !important;
+}
+
+html[data-theme="dark"] body:not(.splash-body) .button.is-dark {
+  background: var(--mko-surface-alt) !important;
+  color: var(--mko-ink) !important;
+  border: 1px solid var(--mko-border-strong) !important;
+}
+
+/* ---- Top Navbar, Mobile Bottom Nav & Mini-Player ---- */
+body:not(.splash-body) .navbar,
+body:not(.splash-body) .mobile-bottom-nav {
+  background: rgba(24, 15, 40, 0.96) !important;
+  border-color: var(--mko-border) !important;
+  backdrop-filter: blur(10px);
+}
+
+html[data-theme="light"] body:not(.splash-body) .navbar,
+html[data-theme="light"] body:not(.splash-body) .mobile-bottom-nav {
+  background: rgba(255, 250, 245, 0.96) !important;
+  border-color: var(--mko-border) !important;
+}
+
+body:not(.splash-body) .navbar-menu {
+  background: var(--mko-surface) !important;
+  border-color: var(--mko-border) !important;
+}
+
+body:not(.splash-body) .navbar-item,
+body:not(.splash-body) .mobile-bottom-nav a {
+  color: var(--mko-ink) !important;
+}
+
+body:not(.splash-body) .navbar-item.is-active,
+body:not(.splash-body) .mobile-bottom-nav a.is-active {
+  color: var(--mko-violet) !important;
+  background: rgba(185, 138, 247, 0.14) !important;
+  border-radius: 12px;
+}
+
+html[data-theme="light"] body:not(.splash-body) .navbar-item.is-active,
+html[data-theme="light"] body:not(.splash-body) .mobile-bottom-nav a.is-active {
+  color: var(--mko-violet-dark) !important;
+  background: var(--mko-lilac-soft) !important;
+}
+
+#mobile-queue-badge {
+  background: var(--mko-violet-dark) !important;
+  color: #ffffff !important;
+}
+
+#mini-player {
+  background: rgba(31, 20, 51, 0.96) !important;
+  border-color: var(--mko-border-strong) !important;
+}
+
+html[data-theme="light"] #mini-player {
+  background: rgba(238, 225, 255, 0.97) !important;
+  border-color: #c7a9ee !important;
+  color: var(--mko-ink-light) !important;
+}
+
+#mini-player-fill {
+  background: linear-gradient(90deg, var(--mko-violet-dark), var(--mko-yellow)) !important;
+}
+
+/* ---- Tables, Lists & Podium ---- */
+body:not(.splash-body) .table {
+  background: transparent !important;
+  color: var(--mko-ink) !important;
+}
+
+body:not(.splash-body) .table.is-striped tbody tr:not(.is-selected):nth-child(even) {
+  background-color: var(--mko-surface-alt) !important;
+}
+
+#party-podium-card {
+  background: linear-gradient(135deg, rgba(104, 40, 171, 0.28), rgba(255, 225, 109, 0.12)) !important;
+  border: 1.5px solid rgba(185, 138, 247, 0.45) !important;
+}
+
+html[data-theme="light"] #party-podium-card {
+  background: var(--mko-lilac-soft) !important;
+  border: 1.5px solid #c7a9ee !important;
+}
+
+.podium-tile {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(185, 138, 247, 0.25) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme="light"] .podium-tile {
+  background: #ffffff !important;
+  border: 1px solid #e2d2f4 !important;
+}
+
+.support-pix-card {
+  border: 1.5px solid rgba(185, 138, 247, 0.45) !important;
+}
+
+/* ---- Brand Wordmark (matches meukaraoke.app.br) ---- */
+.mko-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--mko-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--mko-ink);
+  text-decoration: none;
+}
+
+.mko-wordmark img {
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 10px;
+  display: block;
+}
+
+html[data-theme="light"] .mko-wordmark strong {
+  color: var(--mko-violet-dark);
+}
+
+html[data-theme="dark"] .mko-wordmark strong {
+  color: var(--mko-yellow);
+}
+
+/* ---- TV Splash Overlays (Bricolage + Stage Plum & Gold accents) ---- */
+#stage-call-banner {
+  background: linear-gradient(135deg, rgba(31, 20, 51, 0.94), rgba(20, 13, 33, 0.94)) !important;
+  border: 2px solid rgba(185, 138, 247, 0.72) !important;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.68), 0 0 34px rgba(104, 40, 171, 0.42) !important;
+  font-family: var(--mko-body) !important;
+}
+
+.stage-call-kicker {
+  color: #b98af7 !important;
+}
+
+.stage-call-singer {
+  font-family: var(--mko-display) !important;
+  color: #ffe16d !important;
+}
+
+.tv-reaction-sender {
+  background: rgba(31, 20, 51, 0.88) !important;
+  border: 1px solid rgba(185, 138, 247, 0.55) !important;
+  color: #f8f2ff !important;
+}

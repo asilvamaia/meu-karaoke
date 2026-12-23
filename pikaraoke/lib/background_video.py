@@ -10,7 +10,8 @@ VIDEO_EXTENSIONS = (".mp4", ".m4v", ".webm")
 
 # Built-in animated stage backgrounds shipped in pikaraoke/static/video/
 BUILTIN_BG_VIDEOS: list[tuple[str, str]] = [
-    ("night_sea.mp4", "Mar Noturno (Padrão)"),
+    ("palco_microfone_4k.mp4", "Palco Microfone (Padrão)"),
+    ("night_sea.mp4", "Mar Noturno"),
     ("the_drive_by_visualdon.mp4", "Estrada Neon (Synthwave)"),
     ("aurora_palco.mp4", "Aurora de Palco"),
     ("confete_festa.mp4", "Festa & Luzes Bokeh"),
