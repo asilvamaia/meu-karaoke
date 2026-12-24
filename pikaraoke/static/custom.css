@@ -1460,3 +1460,15 @@ html[data-theme="light"] a.navbar-item.navbar-item-quit:focus {
   background: linear-gradient(135deg, rgba(104, 40, 171, 0.25), rgba(255, 225, 109, 0.14));
   border: 1px solid rgba(238, 225, 255, 0.18);
 }
+
+/* Make song titles in browse & quick search directly clickable */
+.song-title-link {
+  color: inherit !important;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  text-decoration: none;
+}
+.song-title-link:hover {
+  text-decoration: underline;
+}

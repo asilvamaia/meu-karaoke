@@ -387,28 +387,35 @@
 			var $btn = $(this);
 			var songPath = $btn.data("path");
 			var songTitle = $btn.data("title");
-			var user = typeof getCurrentSinger === "function" ? getCurrentSinger() : (Cookies.get("user") || "");
-			$btn.addClass("is-loading");
-			$.post("{{ url_for('queue_api.enqueue_form') }}", {
-				song_to_add: songPath,
-				song_added_by: user
-			}).done(function (data) {
-				var ok = data && Array.isArray(data.success) ? data.success[0] : Boolean(data && data.success);
-				var msg = data && Array.isArray(data.success) ? data.success[1] : ((data && data.message) || "");
-				if (ok) {
-					showNotification(msg || ("Adicionada à fila: " + songTitle), "is-success");
-					$btn.removeClass("is-loading is-success").addClass("is-static").text("Na fila ✓");
-					if (typeof window.refreshQueueBadge === "function") {
-						window.refreshQueueBadge();
+			var doPost = function (user) {
+				$btn.addClass("is-loading");
+				$.post("{{ url_for('queue_api.enqueue_form') }}", {
+					song_to_add: songPath,
+					song_added_by: user
+				}).done(function (data) {
+					var ok = data && Array.isArray(data.success) ? data.success[0] : Boolean(data && data.success);
+					var msg = data && Array.isArray(data.success) ? data.success[1] : ((data && data.message) || "");
+					if (ok) {
+						showNotification(msg || ("Adicionada à fila: " + songTitle), "is-success");
+						$btn.removeClass("is-loading is-success").addClass("is-static").text("Na fila ✓");
+						if (typeof window.refreshQueueBadge === "function") {
+							window.refreshQueueBadge();
+						}
+					} else {
+						showNotification(msg || "Não foi possível adicionar à fila", "is-danger");
+						$btn.removeClass("is-loading");
 					}
-				} else {
-					showNotification(msg || "Não foi possível adicionar à fila", "is-danger");
+				}).fail(function () {
+					showNotification("Erro ao adicionar música à fila", "is-danger");
 					$btn.removeClass("is-loading");
-				}
-			}).fail(function () {
-				showNotification("Erro ao adicionar música à fila", "is-danger");
-				$btn.removeClass("is-loading");
-			});
+				});
+			};
+			if (typeof resolveSinger === "function") {
+				resolveSinger().done(function (name) { doPost(name); });
+			} else {
+				var user = typeof getCurrentSinger === "function" ? getCurrentSinger() : (Cookies.get("user") || "Convidado");
+				doPost(user);
+			}
 		});
 
 		// The input submits on Enter rather than firing per keystroke, so this page

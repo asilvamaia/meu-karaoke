@@ -30,7 +30,15 @@
 				><span class="icon"><i class="ph ph-plus-circle"></i></span>
 			</a>
 		</td>
-		<td class="break-word px-0">{{display_name}}</td>
+		<td class="break-word px-0">
+			<a
+				class="add-song-link song-title-link"
+				href="#"
+				data-song="{{encoded}}"
+				title="{{ _('Add to queue') | forceescape }}"
+				>{{display_name}}</a
+			>
+		</td>
 		<td class="action-cell">
 			{# setRowStar() keeps this and the trigger in step. #}
 			<a
