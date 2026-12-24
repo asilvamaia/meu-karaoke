@@ -167,13 +167,21 @@
 			// Randomizer and Pikaraoke are not people, so an "added" date for them
 			// says nothing; leave the cell blank.
 			var added = s.is_system ? '<td class="when"></td>' : whenCell(s.added);
+			var roleBadge = (!s.is_system && s.role === "kj") ? ' <span class="tag is-info is-light ml-1">KJ</span>' : "";
+			var banBadge = (!s.is_system && s.banned) ? ' <span class="tag is-danger is-light ml-1">Banido</span>' : "";
+			var modBtns = (!s.is_system && !isTomb)
+				? ' <span class="is-inline-flex is-gap-1 ml-2">' +
+					'<button type="button" class="button is-small is-light js-singer-role" data-role="' + (s.role === "kj" ? "guest" : "kj") + '" title="Alternar KJ">' + (s.role === "kj" ? "Convidado" : "Promover KJ") + "</button>" +
+					'<button type="button" class="button is-small ' + (s.banned ? "is-success" : "is-danger") + ' is-light js-singer-ban" data-banned="' + (s.banned ? "0" : "1") + '">' + (s.banned ? "Desbanir" : "Banir") + "</button>" +
+				  "</span>"
+				: "";
 			return (
 				'<tr class="singer-row' + (isTomb ? " is-tombstone" : "") +
 					'" data-name="' + name + '">' +
 					'<td class="col-select">' + check + "</td>" +
 					'<td class="col-avatar">' + badge + "</td>" +
 					'<td class="col-name"><span class="singer-name' + (isTomb ? " is-italic" : "") +
-						'">' + name + "</span>" + mergedNote + "</td>" +
+						'">' + name + "</span>" + roleBadge + banBadge + mergedNote + modBtns + "</td>" +
 					'<td class="col-plays has-text-right">' + s.play_count + "</td>" +
 					added +
 				"</tr>"
@@ -313,6 +321,36 @@
 	$(function () {
 		$mergeModal = $("#merge-modal");
 		loadRoster();
+
+		$(document).on("click", ".js-singer-ban", function () {
+			var $btn = $(this);
+			var name = $btn.closest("tr").data("name");
+			var banned = $btn.data("banned") == "1";
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/participants/ban",
+				type: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ name: name, banned: banned })
+			}).done(function () {
+				showNotification(banned ? (name + " foi suspenso da festa.") : (name + " foi liberado."), "is-info");
+				loadRoster();
+			});
+		});
+
+		$(document).on("click", ".js-singer-role", function () {
+			var $btn = $(this);
+			var name = $btn.closest("tr").data("name");
+			var role = $btn.data("role");
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/participants/role",
+				type: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ name: name, role: role })
+			}).done(function () {
+				showNotification(name + " agora é " + (role === "kj" ? "KJ" : "Convidado") + ".", "is-success");
+				loadRoster();
+			});
+		});
 
 		// A play landing while the page is open moves a count and can add a singer.
 		window.onPageSocket("play_logged", debounce(loadRoster, 400));

@@ -214,6 +214,7 @@ class Karaoke:
 
         # Set non-preference attributes (not stored in config)
         self.port = port
+        self.queue_locked: bool = False
         self.hide_splash_screen = hide_splash_screen
         # Experimental launch-only gate: must be re-passed each run, never persisted to config.
         self.enable_mic_passthrough = enable_mic_passthrough
@@ -814,9 +815,21 @@ class Karaoke:
 
         # Get playback state from PlaybackController
         playback_state = self.playback_controller.get_now_playing()
+        vote_fn = getattr(self.play_history, "get_vote_summary", None)
+        votes = vote_fn() if callable(vote_fn) else {"vote_avg": 0.0, "vote_count": 0}
+        if not isinstance(votes, dict):
+            votes = {"vote_avg": 0.0, "vote_count": 0}
 
         return {
             **playback_state,
+            "queue_locked": bool(getattr(self, "queue_locked", False)),
+            "current_play_id": (
+                getattr(self.play_history, "current_play_id", None)
+                if not hasattr(getattr(self.play_history, "current_play_id", None), "return_value")
+                else None
+            ),
+            "vote_avg": votes.get("vote_avg", 0.0),
+            "vote_count": votes.get("vote_count", 0),
             "up_next": next_song["title"] if next_song else None,
             "next_user": next_song["user"] if next_song else None,
             # Drive the waiting-song panel: the control box when autoplay is off,

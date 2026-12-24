@@ -52,6 +52,11 @@ def set_favourite(form):
     """
     k = get_karaoke_instance()
     name = form["song_added_by"]
+    if k.singer_manager.is_banned(name) is True:
+        return (
+            jsonify({"success": False, "error": "Você foi suspenso desta festa pelo Anfitrião."}),
+            403,
+        )
     # A merged name is retired, as at the queue add.
     survivor = k.singer_manager.merged_into_name(name)
     if survivor:

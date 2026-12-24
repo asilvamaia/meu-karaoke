@@ -1,7 +1,7 @@
 """Play history pages: session management, the play log, and rankings."""
 
 import flask_babel
-from flask import render_template
+from flask import render_template, request
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields, validate
 
@@ -110,4 +110,20 @@ def rankings(query):
         selected_session=query["session"],
         limits=query,
         ranking_sizes=_RANKING_SIZES,
+    )
+
+
+@sessions_bp.route("/retrospective")
+@public
+def retrospective():
+    """Printable and shareable party retrospective summary."""
+    k = get_karaoke_instance()
+    session_uuid = str(request.args.get("session") or "").strip() or None
+    summary = k.play_history.get_retrospective(session_uuid)
+    return render_template(
+        "retrospective.html",
+        site_title=get_site_name(),
+        title="Retrospectiva da Festa",
+        summary=summary,
+        sessions=_filter_sessions(),
     )

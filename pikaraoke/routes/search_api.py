@@ -6,7 +6,7 @@ from flask_smorest import Blueprint
 from marshmallow import Schema, ValidationError, fields, validate, validates_schema
 
 from pikaraoke.lib.auth import public
-from pikaraoke.lib.current_app import get_karaoke_instance
+from pikaraoke.lib.current_app import get_karaoke_instance, is_admin
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
 from pikaraoke.lib.youtube_dl import (
     canonical_youtube_url,
@@ -84,6 +84,11 @@ def download(form):
     user = form["song_added_by"]
     title = form["song_title"]
     queue = form.get("queue", False)
+
+    if k.singer_manager.is_banned(user) is True:
+        return jsonify({"error": "Você foi suspenso desta festa pelo Anfitrião."}), 403
+    if queue and k.queue_locked is True and not is_admin():
+        return jsonify({"error": "A fila está fechada no momento (últimas músicas)."}), 403
 
     # Queue the download (processed serially by the download worker)
     k.download_manager.queue_download(song, queue, user, title)

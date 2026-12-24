@@ -309,6 +309,8 @@ class SingerManager:
                    s.name,
                    s.merged_into,
                    surv.name AS merged_into_name,
+                   COALESCE(s.banned, 0) AS banned,
+                   COALESCE(s.role, 'guest') AS role,
                    COUNT(p.id) AS play_count,
                    -- Stored UTC, shown wall-clock, converted here in SQL.
                    datetime(s.created_at, 'localtime') AS added
@@ -321,11 +323,83 @@ class SingerManager:
         roster = []
         for row in rows:
             singer = dict(row)
+            singer["banned"] = bool(singer.get("banned"))
             # Randomizer and Pikaraoke are the system's own names, not people: the
             # page excludes them from merge and delete, as rename already does.
             singer["is_system"] = singer["name"].lower() in PLACEHOLDER_SINGERS
             roster.append(singer)
         return roster
+
+    def get_favourite_songs(self, name: str) -> list[dict]:
+        """Return library paths and display titles of a singer's starred songs."""
+        singer = self.find(name)
+        if singer is None:
+            return []
+        rows = self.db.query(
+            """
+            SELECT s.file_path, ss.song_title AS title
+            FROM singer_songs ss
+            JOIN songs s ON (ss.youtube_id IS NOT NULL AND s.youtube_id = ss.youtube_id)
+                         OR (ss.youtube_id IS NULL AND s.id = ss.song_id)
+            WHERE ss.singer_id = ? AND ss.starred = 1
+            ORDER BY ss.song_title COLLATE NOCASE
+            """,
+            (singer["id"],),
+        )
+        return [
+            {
+                "file_path": row["file_path"],
+                "title": self.song_display_name(row["file_path"]) or row["title"],
+            }
+            for row in rows
+        ]
+
+    def is_banned(self, name: str) -> bool:
+        """Return True if the named singer is currently banned by the host."""
+        clean = normalize_name(name)
+        if not clean:
+            return False
+        rows = self.db.query(
+            "SELECT banned FROM singers WHERE name = ? COLLATE NOCASE AND merged_into IS NULL",
+            (clean,),
+        )
+        return bool(rows and rows[0]["banned"])
+
+    def set_banned(self, name: str, banned: bool) -> bool:
+        """Ban or unban a singer (creating the row if they haven't sung yet)."""
+        clean = normalize_name(name)
+        if not clean or clean.lower() in PLACEHOLDER_SINGERS:
+            return False
+        singer_id = self.get_or_create(clean, refresh_casing=False)
+        self.db.execute(
+            "UPDATE singers SET banned = ? WHERE id = ?",
+            (1 if banned else 0, singer_id),
+        )
+        return True
+
+    def get_role(self, name: str) -> str:
+        """Return a singer's party role ('guest' or 'kj')."""
+        clean = normalize_name(name)
+        if not clean:
+            return "guest"
+        rows = self.db.query(
+            "SELECT role FROM singers WHERE name = ? COLLATE NOCASE AND merged_into IS NULL",
+            (clean,),
+        )
+        return (rows[0]["role"] or "guest") if rows else "guest"
+
+    def set_role(self, name: str, role: str) -> bool:
+        """Set a singer's party role ('guest' or 'kj')."""
+        clean = normalize_name(name)
+        if not clean or clean.lower() in PLACEHOLDER_SINGERS:
+            return False
+        clean_role = "kj" if role == "kj" else "guest"
+        singer_id = self.get_or_create(clean, refresh_casing=False)
+        self.db.execute(
+            "UPDATE singers SET role = ? WHERE id = ?",
+            (clean_role, singer_id),
+        )
+        return True
 
     def merged_into_name(self, name: str) -> str | None:
         """The surviving name when `name` is a merge tombstone, else None.

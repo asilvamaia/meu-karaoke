@@ -7,7 +7,7 @@ import threading
 from pikaraoke.lib.get_platform import get_data_directory
 
 # Bump when the schema changes and add a branch to _migrate().
-_SCHEMA_VERSION = 3
+_SCHEMA_VERSION = 4
 
 _SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -84,7 +84,9 @@ CREATE TABLE IF NOT EXISTS singers (
     merged_into INTEGER REFERENCES singers(id) ON DELETE CASCADE,
     -- Relative path to an uploaded avatar; NULL until set. Reserved here, written
     -- only once avatars land behind the name lock (never on an unprotected name).
-    avatar_path TEXT
+    avatar_path TEXT,
+    banned INTEGER NOT NULL DEFAULT 0,
+    role TEXT NOT NULL DEFAULT 'guest'
 );
 
 -- Three ways of saying "which song", each for a different job:
@@ -183,6 +185,17 @@ CREATE TABLE IF NOT EXISTS singer_preferences (
     PRIMARY KEY (singer_id, key),
     FOREIGN KEY (singer_id) REFERENCES singers(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS play_votes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    play_id INTEGER NOT NULL,
+    voter_name TEXT NOT NULL COLLATE NOCASE,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (play_id, voter_name),
+    FOREIGN KEY (play_id) REFERENCES plays(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_play_votes_play ON play_votes(play_id);
 """
 
 
@@ -263,6 +276,20 @@ class KaraokeDatabase:
                         "REFERENCES singers(id) ON DELETE CASCADE"
                     )
                     self._conn.execute("ALTER TABLE singers ADD COLUMN avatar_path TEXT")
+            if from_version < 4:
+                if self._table_exists("singers"):
+                    cols = {
+                        row[1]
+                        for row in self._conn.execute("PRAGMA table_info(singers)").fetchall()
+                    }
+                    if "banned" not in cols:
+                        self._conn.execute(
+                            "ALTER TABLE singers ADD COLUMN banned INTEGER NOT NULL DEFAULT 0"
+                        )
+                    if "role" not in cols:
+                        self._conn.execute(
+                            "ALTER TABLE singers ADD COLUMN role TEXT NOT NULL DEFAULT 'guest'"
+                        )
 
     def _table_exists(self, name: str) -> bool:
         row = self._conn.execute(

@@ -136,9 +136,21 @@
 		$("#focus-playing").toggle(playing || gap).toggleClass("is-inert", gap);
 		$("#focus-pending").toggle(manualWait);
 
-		// The ways-in: shown only on the idle screen, so a guest has somewhere to go.
+		// Live reactions & crowd voting bar (only when a song is playing)
 		$("#home-signpost").toggle(idle);
 		$("#tv-reactions-bar").toggle(playing);
+		$("#crowd-vote-bar").toggle(playing);
+		if (playing) {
+			var vCount = Number(np.vote_count || 0);
+			var vAvg = Number(np.vote_avg || 0);
+			$("#crowd-vote-summary").text(vCount > 0 ? (vAvg.toFixed(1) + "★ (" + vCount + ")") : "Sem votos");
+		}
+
+		// Queue lock indicator & admin toggle button
+		var locked = Boolean(np.queue_locked);
+		$("#queue-locked-banner").toggleClass("is-hidden", !locked);
+		$("#home-lock-queue-btn").toggleClass("is-warning", locked).toggleClass("is-outlined", !locked);
+		$("#home-lock-queue-label").text(locked ? "Fila fechada (Abrir)" : "Fechar fila");
 
 		// Progress bar: on screen whenever there is a focus song - an empty track
 		// before playback, filling once a position and duration arrive. Seed from
@@ -497,6 +509,39 @@
 			setTimeout(function () { $btn.removeClass("is-link"); }, 220);
 		});
 
+		// Crowd 5-star voting
+		$(".crowd-vote-btn").on("click", function () {
+			var rating = Number($(this).data("rating") || 0);
+			var voter = (typeof getUserCookie === "function") ? (getUserCookie() || "Convidado") : "Convidado";
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/vote",
+				type: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ rating: rating, voter: voter })
+			}).done(function (res) {
+				if (res && res.success) {
+					showNotification("Voto registrado: " + rating + "★ (Média " + Number(res.vote_avg || rating).toFixed(1) + "★)", "is-success");
+				}
+			}).fail(function (xhr) {
+				var msg = (xhr.responseJSON && xhr.responseJSON.error) || "Não foi possível registrar seu voto.";
+				showNotification(msg, "is-danger");
+			});
+		});
+
+		// Host Queue Lock toggle
+		$("#home-lock-queue-btn").on("click", function () {
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/queue/lock",
+				type: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({})
+			}).done(function (res) {
+				if (res && res.success) {
+					showNotification(res.queue_locked ? "🔒 Fila fechada para novos pedidos!" : "🔓 Fila reaberta!", "is-info");
+				}
+			});
+		});
+
 		// Duet Mode toggle (sings as "You & Partner", switch back to solo in 1 tap)
 		function syncDuetUi() {
 			var solo = localStorage.getItem("meukaraoke_solo_name") || "";
@@ -643,6 +688,10 @@
 		<p id="newcomer-state" class="is-size-5 has-text-weight-semibold mt-4 mb-0"></p>
 	</div>
 
+	<div id="queue-locked-banner" class="notification is-warning is-light py-2 px-3 mb-3 is-hidden">
+		🔒 <strong>Fila fechada pelo Anfitrião</strong> — últimas músicas da festa!
+	</div>
+
 	<div id="focus-song"><p class="is-size-4 has-text-warning mb-1">&nbsp;</p></div>
 
 	<div id="tv-reactions-bar" class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-2 mt-2" style="display: none">
@@ -654,7 +703,17 @@
 		<button type="button" class="button is-small tv-react-btn" data-emoji="🎉" aria-label="🎉">🎉</button>
 	</div>
 
-	<div class="mt-3 mb-2">
+	<div id="crowd-vote-bar" class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-1 mt-2" style="display: none">
+		<span class="is-size-7 has-text-grey-light mr-1">⭐ Avaliar:</span>
+		<button type="button" class="button is-small crowd-vote-btn" data-rating="1" aria-label="1 estrela">1★</button>
+		<button type="button" class="button is-small crowd-vote-btn" data-rating="2" aria-label="2 estrelas">2★</button>
+		<button type="button" class="button is-small crowd-vote-btn" data-rating="3" aria-label="3 estrelas">3★</button>
+		<button type="button" class="button is-small crowd-vote-btn" data-rating="4" aria-label="4 estrelas">4★</button>
+		<button type="button" class="button is-small crowd-vote-btn" data-rating="5" aria-label="5 estrelas">5★</button>
+		<span id="crowd-vote-summary" class="tag is-dark ml-1">Sem votos</span>
+	</div>
+
+	<div class="mt-3 mb-2 is-flex is-flex-wrap-wrap is-gap-2">
 		<button type="button" id="duet-start-btn" class="button is-small is-info is-outlined">
 			<span class="icon"><i class="ph ph-users"></i></span>
 			<span>{% trans %}Sing as a duet{% endtrans %}</span>
@@ -663,6 +722,16 @@
 			<span class="icon"><i class="ph ph-users"></i></span>
 			<span>{% trans %}End duet{% endtrans %} (<span id="duet-active-label"></span>)</span>
 		</button>
+		{% if admin %}
+		<button type="button" id="home-lock-queue-btn" class="button is-small is-outlined">
+			<span class="icon"><i class="ph ph-lock-simple"></i></span>
+			<span id="home-lock-queue-label">Fechar fila</span>
+		</button>
+		{% endif %}
+		<a href="{{ url_for('sessions.retrospective') }}" class="button is-small is-outlined">
+			<span class="icon"><i class="ph ph-sparkle"></i></span>
+			<span>Retrospectiva</span>
+		</a>
 	</div>
 
 	{# The bar is on screen whenever there is a focus song: an empty track before

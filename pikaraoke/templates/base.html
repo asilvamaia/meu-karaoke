@@ -778,6 +778,10 @@
             {# MSG: Menu link to the most-played songs and most active singers. #}
             <span>{% trans %}Rankings{% endtrans %}</span>
           </a>
+          <a id="retrospective" class="navbar-item" href="{{ url_for('sessions.retrospective') }}">
+            <span class="icon"><i class="ph ph-sparkle"></i></span>
+            <span>Retrospectiva</span>
+          </a>
           <a id="history" class="navbar-item" href="{{ url_for('sessions.history') }}">
             <span class="icon"><i class="ph ph-clock-counter-clockwise"></i></span>
             {# MSG: Menu link to the log of everything that has been sung. #}

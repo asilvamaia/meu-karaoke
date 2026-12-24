@@ -17,6 +17,7 @@ from pikaraoke.routes.info import info_bp
 from pikaraoke.routes.library_api import library_bp
 from pikaraoke.routes.metadata_api import metadata_bp
 from pikaraoke.routes.now_playing import nowplaying_bp
+from pikaraoke.routes.party_api import party_api_bp
 from pikaraoke.routes.preferences import preferences_bp
 from pikaraoke.routes.queue import queue_bp
 from pikaraoke.routes.queue_api import queue_api_bp
@@ -44,6 +45,7 @@ API_BLUEPRINTS = [
     metadata_bp,
     sessions_api_bp,
     singers_api_bp,
+    party_api_bp,
 ]
 
 # Hidden from /apidocs: pages, media byte streams, and the JSON only this app's

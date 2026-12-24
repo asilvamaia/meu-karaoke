@@ -3,12 +3,12 @@
 from urllib.parse import unquote
 
 import flask_babel
-from flask import Response, jsonify
+from flask import Response, jsonify, request
 from flask_smorest import Blueprint
 from marshmallow import Schema, ValidationError, fields, post_load
 
 from pikaraoke.lib.auth import public
-from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance
+from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance, is_admin
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH, normalize_name
 
 _ = flask_babel.gettext
@@ -155,6 +155,23 @@ def queue_pitch(query):
 
 def _do_enqueue(song: str, user: str) -> Response | tuple[Response, int]:
     k = get_karaoke_instance()
+    if k.singer_manager.is_banned(user) is True:
+        return (
+            jsonify(
+                {"song": user, "success": [False, "Você foi suspenso desta festa pelo Anfitrião."]}
+            ),
+            403,
+        )
+    if k.queue_locked is True and not is_admin():
+        return (
+            jsonify(
+                {
+                    "song": user,
+                    "success": [False, "A fila está fechada no momento (últimas músicas)."],
+                }
+            ),
+            403,
+        )
     if song not in k.song_manager.songs:
         return (
             jsonify(
@@ -178,6 +195,20 @@ def _do_enqueue(song: str, user: str) -> Response | tuple[Response, int]:
     broadcast_event("queue_update")
     song_title = k.song_manager.display_name_from_path(song)
     return jsonify({"song": song_title, "success": rc})
+
+
+@queue_api_bp.route("/api/queue/lock", methods=["POST"])
+def toggle_queue_lock():
+    """Lock or unlock new song requests in the queue (admin only)."""
+    k = get_karaoke_instance()
+    payload = request.get_json(silent=True) or request.form or {}
+    if "locked" in payload:
+        val = payload.get("locked")
+        k.queue_locked = val if isinstance(val, bool) else str(val).lower() in ("1", "true", "yes")
+    else:
+        k.queue_locked = not k.queue_locked
+    k.update_now_playing_socket()
+    return jsonify({"success": True, "queue_locked": k.queue_locked})
 
 
 @queue_api_bp.route("/api/enqueue", methods=["POST"])

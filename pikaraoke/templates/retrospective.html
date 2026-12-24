@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block header %}
+<style>
+  .retro-hero {
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .retro-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+  .retro-kpi {
+    border-radius: 14px;
+    padding: 1rem;
+    background: var(--bulma-scheme-main-bis);
+    border: 1px solid var(--bulma-border-weak);
+    text-align: center;
+  }
+  .retro-kpi strong {
+    display: block;
+    font-size: 1.85rem;
+    line-height: 1.1;
+  }
+  .retro-awards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+  .retro-award-card {
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    background: var(--bulma-scheme-main-bis);
+    border: 1px solid var(--bulma-border-weak);
+  }
+  @media print {
+    .navbar, .retro-actions, .retro-session-picker { display: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="retro-actions is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap is-gap-2 mb-4">
+  <div class="retro-session-picker is-flex is-align-items-center is-gap-2">
+    <label for="retro-session-select" class="is-size-7 has-text-weight-semibold">Sessão:</label>
+    <div class="select is-small">
+      <select id="retro-session-select" onchange="if(this.value) window.location.href='{{ url_for('sessions.retrospective') }}?session=' + encodeURIComponent(this.value)">
+        {% for s in sessions %}
+        <option value="{{ s.uuid }}" {% if summary.session_uuid == s.uuid %}selected{% endif %}>
+          {{ s.name or ('Sessão #' ~ s.id) }} ({{ s.play_count }} músicas)
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="buttons mb-0">
+    <button type="button" class="button is-small is-info is-outlined" id="retro-copy-btn">
+      <span class="icon"><i class="ph ph-copy"></i></span>
+      <span>Copiar Resumo</span>
+    </button>
+    <button type="button" class="button is-small is-primary" onclick="window.print()">
+      <span class="icon"><i class="ph ph-printer"></i></span>
+      <span>Imprimir / PDF</span>
+    </button>
+  </div>
+</div>
+
+{% if not summary.has_data %}
+<div class="notification is-info is-light">
+  Nenhuma música cantada nesta sessão ainda. Assim que a galera soltar a voz, a retrospectiva aparece aqui!
+</div>
+{% else %}
+<div class="retro-hero">
+  <p class="is-size-7 has-text-weight-bold is-uppercase mb-1" style="letter-spacing:.08em;">🎉 Retrospectiva Oficial da Festa</p>
+  <h2 class="title is-3 mb-1">{{ summary.session_name }}</h2>
+  {% if summary.started_at %}
+  <p class="is-size-7 has-text-grey-light">Início: {{ summary.started_at }}{% if summary.ended_at %} · Fim: {{ summary.ended_at }}{% endif %}</p>
+  {% endif %}
+</div>
+
+<div class="retro-kpi-grid">
+  <div class="retro-kpi">
+    <span class="is-size-7 has-text-grey-light">Músicas cantadas</span>
+    <strong class="has-text-warning">{{ summary.total_plays }}</strong>
+  </div>
+  <div class="retro-kpi">
+    <span class="is-size-7 has-text-grey-light">Cantores no palco</span>
+    <strong class="has-text-info">{{ summary.unique_singers }}</strong>
+  </div>
+  <div class="retro-kpi">
+    <span class="is-size-7 has-text-grey-light">Destaque da plateia</span>
+    <strong class="has-text-success">
+      {% if summary.crowd_favorite %}{{ summary.crowd_favorite.avg_rating }}★{% else %}--{% endif %}
+    </strong>
+  </div>
+</div>
+
+{% if summary.awards %}
+<h3 class="title is-5 mb-3">🏆 Prêmios da Noite</h3>
+<div class="retro-awards-grid">
+  {% for a in summary.awards %}
+  <div class="retro-award-card">
+    <div class="is-size-4 mb-1">{{ a.icon }}</div>
+    <div class="is-size-7 has-text-grey-light has-text-weight-semibold">{{ a.title }}</div>
+    <div class="title is-5 mb-1">{{ a.winner }}</div>
+    <div class="is-size-7">{{ a.detail }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="columns">
+  <div class="column">
+    <h3 class="title is-5 mb-2">🥇 Pódio dos Cantores</h3>
+    <table class="table is-fullwidth is-striped">
+      <thead>
+        <tr><th>#</th><th>Cantor</th><th class="has-text-right">Músicas</th></tr>
+      </thead>
+      <tbody>
+        {% for s in summary.podium %}
+        <tr>
+          <td>{{ '🥇' if loop.index == 1 else ('🥈' if loop.index == 2 else '🥉') }}</td>
+          <td><strong>{{ s.performer }}</strong></td>
+          <td class="has-text-right">{{ s.play_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="column">
+    <h3 class="title is-5 mb-2">🎶 Mais Tocadas</h3>
+    <table class="table is-fullwidth is-striped">
+      <thead>
+        <tr><th>#</th><th>Música</th><th class="has-text-right">Vezes</th></tr>
+      </thead>
+      <tbody>
+        {% for song in summary.top_songs %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ song.song }}</td>
+          <td class="has-text-right">{{ song.play_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  $(function () {
+    $("#retro-copy-btn").on("click", function () {
+      var summary = {{ summary | tojson }};
+      if (!summary || !summary.has_data) return;
+      var lines = [
+        "🎤 Retrospectiva — " + (summary.session_name || "Meu Karaokê"),
+        "🎵 " + summary.total_plays + " músicas cantadas · 👥 " + summary.unique_singers + " cantores",
+        ""
+      ];
+      if (summary.podium && summary.podium.length) {
+        lines.push("🏆 Pódio:");
+        var medals = ["🥇", "🥈", "🥉"];
+        summary.podium.forEach(function (s, idx) {
+          lines.push((medals[idx] || (idx + 1) + ".") + " " + s.performer + " (" + s.play_count + ")");
+        });
+        lines.push("");
+      }
+      if (summary.crowd_favorite) {
+        lines.push("⭐ Favorita da Plateia: " + summary.crowd_favorite.performer + " — " + summary.crowd_favorite.song + " (" + summary.crowd_favorite.avg_rating + "★)");
+      }
+      var text = lines.join("\n");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () {
+          showNotification("Resumo copiado para compartilhar!", "is-success");
+        });
+      }
+    });
+  });
+</script>
+{% endblock %}

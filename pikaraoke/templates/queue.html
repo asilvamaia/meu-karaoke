@@ -81,6 +81,9 @@
   window.queuePage_syncAutoplayToggle = function(np) {
     if (!isAdmin) return;
     $('#queue-autoplay').prop('checked', !np || np.autoplay !== false);
+    var locked = Boolean(np && np.queue_locked);
+    $('#queue-lock-btn').toggleClass('is-warning', locked).toggleClass('is-outlined', !locked);
+    $('#queue-lock-label').text(locked ? 'Fila fechada' : 'Fechar fila');
   };
 
   window.initSortable = function() {
@@ -660,6 +663,20 @@
           $.post("{{ url_for('preferences.change_preferences') }}",
               { pref: "autoplay", val: this.checked ? "True" : "False" });
       });
+
+      $(document).on('click', '#queue-lock-btn', function() {
+          $.ajax({
+              url: window.pikaraokeConfig.basePath + '/api/queue/lock',
+              type: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({})
+          }).done(function(res) {
+              if (res && res.success) {
+                  showNotification(res.queue_locked ? '🔒 Fila fechada!' : '🔓 Fila reaberta!', 'is-info');
+                  window.queuePage_getQueue();
+              }
+          });
+      });
   });
 
   // Keep the toggle in step when autoplay is changed from another page.
@@ -693,7 +710,13 @@
 
 {% block heading_action %}
 {% if admin %}
-<label class="checkbox heading-action"><input type="checkbox" class="switch" id="queue-autoplay" {% if autoplay %}checked{% endif %}> {% trans %}Autoplay{% endtrans %}</label>
+<div class="is-flex is-align-items-center is-gap-2 heading-action">
+  <button type="button" id="queue-lock-btn" class="button is-small is-outlined">
+    <span class="icon"><i class="ph ph-lock-simple"></i></span>
+    <span id="queue-lock-label">Fechar fila</span>
+  </button>
+  <label class="checkbox"><input type="checkbox" class="switch" id="queue-autoplay" {% if autoplay %}checked{% endif %}> {% trans %}Autoplay{% endtrans %}</label>
+</div>
 {% endif %}
 {% endblock %}
 

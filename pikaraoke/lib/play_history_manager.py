@@ -771,3 +771,147 @@ class PlayHistoryManager:
             params,
         )
         return [dict(row) for row in rows]
+
+    @property
+    def current_play_id(self) -> int | None:
+        return self._current_play_id
+
+    def cast_vote(self, voter_name: str, rating: int, play_id: int | None = None) -> dict:
+        """Record or update a 1..5 crowd vote for the currently playing performance."""
+        target_id = play_id or self._current_play_id
+        if target_id is None:
+            rows = self.db.query(
+                "SELECT id FROM plays WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1"
+            )
+            if rows:
+                target_id = rows[0]["id"]
+        if target_id is None:
+            raise ValueError("Nenhuma música tocando para avaliar agora.")
+
+        clean_voter = str(voter_name or "Convidado").strip()[:40] or "Convidado"
+        clean_rating = max(1, min(5, int(rating)))
+        self.db.execute(
+            """
+            INSERT INTO play_votes (play_id, voter_name, rating)
+            VALUES (?, ?, ?)
+            ON CONFLICT(play_id, voter_name) DO UPDATE SET rating = excluded.rating
+            """,
+            (target_id, clean_voter, clean_rating),
+        )
+        summary = self.get_vote_summary(target_id)
+        return {"play_id": target_id, "rating": clean_rating, **summary}
+
+    def get_vote_summary(self, play_id: int | None = None) -> dict:
+        """Return {vote_avg, vote_count} for a play (defaults to current play)."""
+        target_id = play_id or self._current_play_id
+        if target_id is None:
+            return {"vote_avg": 0.0, "vote_count": 0}
+        rows = self.db.query(
+            "SELECT ROUND(AVG(rating), 1) AS avg_r, COUNT(*) AS cnt FROM play_votes WHERE play_id = ?",
+            (target_id,),
+        )
+        if not rows or not rows[0]["cnt"]:
+            return {"vote_avg": 0.0, "vote_count": 0}
+        return {"vote_avg": float(rows[0]["avg_r"] or 0.0), "vote_count": int(rows[0]["cnt"] or 0)}
+
+    def get_retrospective(self, session_uuid: str | None = None) -> dict:
+        """Build a shareable party retrospective summary for a session (or current)."""
+        target_uuid = session_uuid
+        session_row = None
+        if target_uuid:
+            rows = self.db.query(
+                f"SELECT id, uuid, name, {_local('started_at', 'started_at')}, "
+                f"{_local('ended_at', 'ended_at')} FROM sessions WHERE uuid = ?",
+                (target_uuid,),
+            )
+            session_row = dict(rows[0]) if rows else None
+        else:
+            session_row = self.get_current_session()
+            if session_row is None:
+                recent = self.get_sessions(limit=1, offset=0, include_unnamed=True)
+                if recent:
+                    session_row = recent[0]
+            target_uuid = session_row["uuid"] if session_row else None
+
+        if not target_uuid or not session_row:
+            return {
+                "has_data": False,
+                "session_name": None,
+                "total_plays": 0,
+                "unique_singers": 0,
+                "podium": [],
+                "top_songs": [],
+                "crowd_favorite": None,
+                "awards": [],
+            }
+
+        singers = self.get_singers(target_uuid, limit=10, completed_only=True)
+        top_songs = self.get_top_songs(limit=10, session_uuid=target_uuid)
+        total_row = self.db.query(
+            f"SELECT COUNT(*) AS total_plays, COUNT(DISTINCT singer_id) AS unique_singers "
+            f"FROM plays p WHERE p.session_id = ? AND {_SUNG}",
+            (session_row["id"],),
+        )
+        total_plays = int(total_row[0]["total_plays"]) if total_row else 0
+        unique_singers = int(total_row[0]["unique_singers"]) if total_row else 0
+
+        fav_rows = self.db.query(
+            """
+            SELECT p.song_title AS song, si.name AS performer,
+                   ROUND(AVG(v.rating), 1) AS avg_rating, COUNT(v.id) AS vote_count
+            FROM play_votes v
+            JOIN plays p ON p.id = v.play_id
+            JOIN singers si ON si.id = p.singer_id
+            WHERE p.session_id = ?
+            GROUP BY p.id
+            HAVING vote_count > 0
+            ORDER BY avg_rating DESC, vote_count DESC
+            LIMIT 1
+            """,
+            (session_row["id"],),
+        )
+        crowd_favorite = dict(fav_rows[0]) if fav_rows else None
+
+        awards = []
+        if singers:
+            awards.append(
+                {
+                    "icon": "👑",
+                    "title": "Rei / Rainha do Palco",
+                    "winner": singers[0]["performer"],
+                    "detail": f"{singers[0]['play_count']} música(s) cantada(s)",
+                }
+            )
+        if crowd_favorite:
+            awards.append(
+                {
+                    "icon": "⭐",
+                    "title": "Estrela da Plateia",
+                    "winner": crowd_favorite["performer"],
+                    "detail": f"{crowd_favorite['avg_rating']}★ em {crowd_favorite['song']}",
+                }
+            )
+        if len(singers) >= 2:
+            awards.append(
+                {
+                    "icon": "🎤",
+                    "title": "Sem Medo do Microfone",
+                    "winner": singers[-1]["performer"],
+                    "detail": "Representou a galera na festa!",
+                }
+            )
+
+        return {
+            "has_data": total_plays > 0 or bool(top_songs) or bool(singers),
+            "session_uuid": target_uuid,
+            "session_name": session_row.get("name") or f"Sessão #{session_row['id']}",
+            "started_at": session_row.get("started_at"),
+            "ended_at": session_row.get("ended_at"),
+            "total_plays": total_plays,
+            "unique_singers": unique_singers,
+            "podium": singers[:3],
+            "singers": singers,
+            "top_songs": top_songs[:5],
+            "crowd_favorite": crowd_favorite,
+            "awards": awards,
+        }

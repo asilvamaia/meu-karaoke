@@ -926,4 +926,44 @@
 		</div>
 	</div>
 </div>
-{% else %} {% endif %} {% endblock %}
+{% else %}
+<div class="columns mt-3" id="search-discover-panels">
+	<div class="column">
+		<div class="box">
+			<h3 class="title is-6 mb-3">🔥 Populares da Casa</h3>
+			<div id="popular-songs-list" class="is-size-7 has-text-grey-light">Carregando músicas populares...</div>
+		</div>
+	</div>
+	<div class="column">
+		<div class="box">
+			<h3 class="title is-6 mb-3">⭐ Minhas Favoritas</h3>
+			<div id="favorite-songs-list" class="is-size-7 has-text-grey-light">Carregando suas favoritas...</div>
+		</div>
+	</div>
+</div>
+<script>
+	$(function () {
+		function renderQuickList($target, songs, emptyMsg, countKey) {
+			if (!songs || !songs.length) {
+				$target.html('<p class="has-text-grey-light">' + escapeHtml(emptyMsg) + '</p>');
+				return;
+			}
+			var html = songs.map(function (s) {
+				var badge = countKey && s[countKey] ? ' <span class="tag is-dark is-rounded ml-1">' + s[countKey] + 'x</span>' : '';
+				return '<div class="is-flex is-justify-content-space-between is-align-items-center py-2" style="border-bottom:1px solid var(--bulma-border-weak);gap:8px;">' +
+					'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(s.title) + badge + '</span>' +
+					'<a class="button is-small is-success add-song-link" href="#" data-song="' + encodeURIComponent(s.file_path) + '">+ Fila</a>' +
+					'</div>';
+			}).join('');
+			$target.html(html);
+		}
+		$.getJSON(window.pikaraokeConfig.basePath + "/api/popular", { limit: 10 }, function (data) {
+			renderQuickList($("#popular-songs-list"), data && data.songs, "Nenhuma música tocada ainda.", "play_count");
+		});
+		$.getJSON(window.pikaraokeConfig.basePath + "/api/favorites", function (data) {
+			var empty = data && data.singer ? "Você ainda não favoritou nenhuma música." : "Entre com seu nome para ver suas favoritas.";
+			renderQuickList($("#favorite-songs-list"), data && data.songs, empty, null);
+		});
+	});
+</script>
+{% endif %} {% endblock %}
